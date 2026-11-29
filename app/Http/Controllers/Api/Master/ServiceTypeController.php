@@ -9,6 +9,24 @@ use Illuminate\Validation\Rule;
 
 class ServiceTypeController extends Controller
 {
+    public function options()
+    {
+        $serviceTypes = ServiceType::query()
+            ->select(['serviceTypeId', 'name', 'icon', 'isActive'])
+            ->where('isActive', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($item) => [
+                'serviceTypeId' => $item->serviceTypeId,
+                'name' => $item->name,
+                'icon' => $item->icon,
+                'isActive' => (bool) $item->isActive,
+            ])
+            ->values();
+
+        return response()->json(['data' => $serviceTypes]);
+    }
+
     public function index(Request $request)
     {
         $query = ServiceType::query()
