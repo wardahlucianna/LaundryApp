@@ -324,11 +324,13 @@ const IncentiveSchemeForm = () => {
                                             width: '1.25rem',
                                             height: '1.25rem',
                                             borderWidth: '2px',
-                                            accentColor: 'var(--cui-primary)',
+                                            accentColor: '#0d6efd',
+                                            backgroundColor: rate.enabled ? '#0d6efd' : 'var(--cui-form-check-bg)',
+                                            borderColor: rate.enabled ? '#0d6efd' : '#6c757d',
                                             cursor: saving ? 'default' : 'pointer',
                                           }}
                                         />
-                                        <span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span>
+                                        <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
                                       </label>
                                     </td>
                                     <td>{service?.unit?.symbol || '-'}</td>
