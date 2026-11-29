@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Master\Access\PermissionGroupController;
 use App\Http\Controllers\Api\Master\Access\RoleController;
 use App\Http\Controllers\Api\Master\OutletController;
 use App\Http\Controllers\Api\Master\ServiceTypeController;
+use App\Http\Controllers\Api\Master\ServiceController;
 use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
 
