@@ -88,12 +88,13 @@ class IncentiveSchemeController extends Controller
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
     {
         $validated = $request->validate([
-            'serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($q) => $q->where('isActive', true))],
-            'periods' => ['required', 'array', 'min:1'],
+            'serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($q) => $q->where('isActive', true)), Rule::unique('incentiveSchemes', 'serviceId')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
+            'periods' => ['required', 'array', 'min:1', ...($scheme ? [] : ['max:1'])],
             'periods.*.startDate' => ['required', 'date'],
             'periods.*.endDate' => ['nullable', 'date'],
             'periods.*.rates' => ['required', 'array', 'min:1'],
-            'periods.*.rates.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId'],
+            'periods.*.rates.*.processStageId' => ['distinct'],
+            'periods.*.rates.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId', 'distinct'],
             'periods.*.rates.*.amount' => ['required', 'numeric', 'min:0'],
         ]);
 
