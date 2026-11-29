@@ -62,16 +62,18 @@ const ServiceForm = () => {
     const load = async () => {
       setMasterLoading(true)
       try {
-        const [optionsResponse, serviceResponse] = await Promise.all([
-          getDeduped('/services/form-options'),
+        const [typesResponse, unitsResponse, outletsResponse, stagesResponse, serviceResponse] = await Promise.all([
+          getDeduped('/service-types/options'),
+          getDeduped('/units/options'),
+          getDeduped('/outlets/options'),
+          getDeduped('/process-stages/options'),
           id ? apiClient.get(`/services/${id}`) : Promise.resolve(null),
         ])
         if (!active) return
-        const options = optionsResponse.data?.data || {}
-        const types = options.serviceTypes || []
-        const outletRows = options.outlets || []
-        const unitRows = options.units || []
-        const stageRows = options.processStages || []
+        const types = typesResponse.data?.data || []
+        const unitRows = unitsResponse.data?.data || []
+        const outletRows = outletsResponse.data?.data || []
+        const stageRows = stagesResponse.data?.data || []
         const service = serviceResponse?.data?.data || null
         setServiceTypes(types)
         setOutlets(outletRows)
