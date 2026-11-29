@@ -92,7 +92,7 @@ const UnitList = () => {
   const columns = [
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * 10 + index + 1 },
     { key: 'name', title: 'Nama Satuan', render: (row) => <span className="fw-semibold">{row.name}</span> },
-    { key: 'symbol', title: 'Simbol', render: (row) => <span className="fw-semibold">{row.symbol || '-'}</span> },
+    { key: 'symbol', title: 'Simbol', render: (row) => <span>{row.symbol || '-'}</span> },
     { key: 'status', title: 'Status', render: (row) => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
     { key: 'actions', title: 'Aksi', width: 100, className: 'text-center', headerClassName: 'text-center', render: (row) => <div className="table-actions d-inline-flex gap-2"><CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/units/form/${row.unitId}`)} title="Ubah satuan" aria-label={`Ubah ${row.name}`}><CIcon icon={cilPencil} /></CButton><CButton color="danger" variant="outline" size="sm" onClick={() => setTarget(row)} title="Hapus satuan" aria-label={`Hapus ${row.name}`}><CIcon icon={cilTrash} /></CButton></div> },
   ]
