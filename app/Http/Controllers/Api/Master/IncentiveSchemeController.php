@@ -89,7 +89,7 @@ class IncentiveSchemeController extends Controller
     {
         $validated = $request->validate([
             'serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($q) => $q->where('isActive', true)), Rule::unique('incentiveSchemes', 'serviceId')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
-            'periods' => ['required', 'array', 'min:1', ...($scheme ? [] : ['max:1'])],
+            'periods' => ['required', 'array', 'min:1', 'max:1'],
             'periods.*.startDate' => ['required', 'date'],
             'periods.*.endDate' => ['nullable', 'date'],
             'periods.*.rates' => ['required', 'array', 'min:1'],
