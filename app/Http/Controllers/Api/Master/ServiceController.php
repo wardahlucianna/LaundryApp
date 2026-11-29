@@ -61,7 +61,6 @@ class ServiceController extends Controller
     public function show(Service $service)
     {
         $service->load([
-            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol',
             'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
         ]);
         return response()->json(['data' => $this->resource($service)]);
@@ -161,10 +160,6 @@ class ServiceController extends Controller
     {
         return [
             'serviceId' => $service->serviceId,
-            'serviceTypeId' => $service->serviceTypeId,
-            'serviceType' => $service->serviceType,
-            'unitId' => $service->unitId,
-            'unit' => $service->unit,
             'name' => $service->name,
             'hasMinimumOrder' => (bool) $service->hasMinimumOrder,
             'minimumOrder' => $service->hasMinimumOrder ? (int) $service->minimumOrder : null,
