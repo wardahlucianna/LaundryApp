@@ -93,7 +93,7 @@ class RoleController extends Controller
             ->mapWithKeys(fn ($featureId) => [strtolower((string) $featureId) => true]);
 
         $features = PermissionFeature::query()
-            ->select(['featureId', 'groupFeatureId', 'name', 'ordering', 'isActive'])
+            ->select(['featureId', 'groupFeatureId', 'name', 'ordering'])
             ->with(['group' => function ($query) {
                 $query->select(['groupFeatureId', 'name', 'ordering']);
             }])
@@ -104,7 +104,6 @@ class RoleController extends Controller
                 'featureId' => $feature->featureId,
                 'name' => $feature->name,
                 'ordering' => $feature->ordering,
-                'isActive' => (bool) $feature->isActive,
                 'group' => $feature->group ? [
                     'groupFeatureId' => $feature->group->groupFeatureId,
                     'name' => $feature->group->name,
