@@ -55,7 +55,7 @@ const IncentiveSchemeList = () => {
         <CCard className="role-panel role-list-panel mb-4">
           <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <strong className="fs-5">Daftar Tarif Insentif</strong>
-            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/incentive-schemes/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Master Insentif</CButton>
+            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/incentive-schemes/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Tarif Insentif</CButton>
           </CCardHeader>
           <CCardBody>
             <GlobalTable columns={columns} rows={rows} rowKey="incentiveSchemeId" loading={loading} emptyMessage="Tarif insentif belum tersedia." hover responsive className="role-table" />
