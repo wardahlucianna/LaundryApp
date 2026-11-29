@@ -141,7 +141,6 @@ const ServiceList = () => {
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit?.symbol || row.unit?.name || '-' },
     { key: 'minimumOrder', title: 'Minimal Order', width: 130, render: (row) => row.hasMinimumOrder ? `${formatQuantity(row.minimumOrder)} ${row.unit?.symbol || row.unit?.name || ''}`.trim() : '-' },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => `${row.duration} ${row.durationUnit}` },
-    { key: 'processStages', title: 'Tahapan Proses', render: (row) => row.processStages?.length ? <small>{row.processStages.map((stage) => stage.name).join(' → ')}</small> : <small className="text-body-secondary">Belum diatur</small> },
     { key: 'status', title: 'Status', width: 100, render: (row) => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
     {
       key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center',
@@ -187,7 +186,6 @@ const ServiceList = () => {
                 <div className="d-flex flex-wrap align-items-center gap-2 pb-3 border-bottom">
                   <CButton color="primary" size="sm" className="role-search-button role-compact-button" onClick={applySearch}><CIcon icon={cilSearch} className="me-1" />Cari</CButton>
                   <CButton color="secondary" variant="outline" size="sm" className="role-reset-button role-compact-button" onClick={resetSearch}><CIcon icon={cilReload} className="me-1" />Reset</CButton>
-                  <CButton color="secondary" variant="outline" size="sm" onClick={loadServices} disabled={loading}><CIcon icon={cilReload} className="me-1" />Muat Ulang</CButton>
                 </div>
               </div>
             </CCol></CRow>
