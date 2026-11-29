@@ -166,13 +166,25 @@ const FeatureFormPage = () => {
         setFeature(loadedFeature)
 
         const selectedGroupId = String(loadedFeature?.groupFeatureId ?? '')
+        const optionsPath = selectedGroupId
+          ? `/permission-groups/options?selectedId=${encodeURIComponent(selectedGroupId)}`
+          : '/permission-groups/options'
 
-        // Detail API no longer embeds the group relation. Load the selected
-        // group label from the lightweight options endpoint for edit forms.
-        if (id && selectedGroupId) {
-          const optionsPath = `/permission-groups/options?selectedId=${encodeURIComponent(selectedGroupId)}`
-          try {
-            const groupPayload = await request(optionsPath)
+        // Load all group options as soon as the form opens, not when the
+        // user clicks the dropdown. Keep this request independent so the
+        // remaining form fields can become usable immediately.
+        setGroupOptionsLoading(true)
+        let pendingOptions = pendingGroupOptionsRequests.get(optionsPath)
+        if (!pendingOptions) {
+          pendingOptions = request(optionsPath).finally(() => {
+            pendingGroupOptionsRequests.delete(optionsPath)
+          })
+          pendingGroupOptionsRequests.set(optionsPath, pendingOptions)
+        }
+
+        pendingOptions
+          .then((groupPayload) => {
+            if (!active) return
             const rows = groupPayload?.data?.data ?? groupPayload?.data ?? groupPayload
             const groupRows = Array.isArray(rows)
               ? rows
@@ -181,10 +193,15 @@ const FeatureFormPage = () => {
                 : []
             setGroups(groupRows)
             setGroupsLoaded(true)
-          } catch {
-            // Keep the form usable; the dropdown can retry loading options.
-          }
-        }
+          })
+          .catch((groupLoadError) => {
+            if (active) {
+              setError(groupLoadError.message || 'Gagal memuat pilihan kelompok fitur.')
+            }
+          })
+          .finally(() => {
+            if (active) setGroupOptionsLoading(false)
+          })
 
         setValues({
           groupFeatureId: selectedGroupId,
@@ -382,54 +399,8 @@ const FeatureFormPage = () => {
                           setGroupDropdownOpen(shouldOpen)
                           setGroupSearch('')
 
-                          // Open the dropdown immediately. Fetch its options in the
-                          // background so the first click is responsive.
-                          if (shouldOpen && !groupsLoaded) {
-                            setGroupOptionsLoading(true)
-                            const selectedId = id ? String(values.groupFeatureId || '') : ''
-                            const optionsPath = selectedId
-                              ? `/permission-groups/options?selectedId=${encodeURIComponent(selectedId)}`
-                              : '/permission-groups/options'
-
-                            let pending = pendingGroupOptionsRequests.get(optionsPath)
-                            if (!pending) {
-                              pending = request(optionsPath).finally(() => {
-                                pendingGroupOptionsRequests.delete(optionsPath)
-                              })
-                              pendingGroupOptionsRequests.set(optionsPath, pending)
-                            }
-
-                            pending
-                              .then((payload) => {
-                                const rows = payload?.data?.data ?? payload?.data ?? payload
-                                const groupRows = Array.isArray(rows)
-                                  ? rows
-                                  : rows && typeof rows === 'object'
-                                    ? [rows]
-                                    : []
-                                setGroups((current) => {
-                                  const selectedGroup = current.find(
-                                    (group) => String(getGroupId(group)) === String(values.groupFeatureId),
-                                  )
-                                  const merged = selectedGroup
-                                    ? [
-                                        selectedGroup,
-                                        ...groupRows.filter(
-                                          (group) => String(getGroupId(group)) !== String(values.groupFeatureId),
-                                        ),
-                                      ]
-                                    : groupRows
-                                  return merged
-                                })
-                                setGroupsLoaded(true)
-                              })
-                              .catch((groupLoadError) => {
-                                setError(groupLoadError.message || 'Gagal memuat pilihan kelompok fitur.')
-                              })
-                              .finally(() => {
-                                setGroupOptionsLoading(false)
-                              })
-                          }
+                          // Options are fetched when the page opens.
+                          // Clicking only opens the already-populated dropdown.
                         }}
                       >
                         <span className={values.groupFeatureId ? '' : 'text-body-secondary'}>
