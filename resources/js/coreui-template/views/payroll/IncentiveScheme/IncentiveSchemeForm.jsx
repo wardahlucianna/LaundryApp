@@ -8,7 +8,14 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
-const initialValues = () => ({ details: [], rateGroups: [] })
+const createRateGroup = () => ({
+  groupId: `${Date.now()}-${Math.random()}`,
+  serviceId: '',
+  startDate: today(),
+  endDate: '',
+  rates: [],
+})
+const initialValues = () => ({ details: [], rateGroups: [createRateGroup()] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
@@ -48,7 +55,7 @@ const IncentiveSchemeForm = () => {
               endDate: rate.endDate || '',
               isNew: false,
             })),
-            rateGroups: [],
+            rateGroups: [createRateGroup()],
           })
         } else {
           setValues(initialValues())
@@ -56,7 +63,7 @@ const IncentiveSchemeForm = () => {
       } catch (e) {
         if (!active || e.code === 'ERR_CANCELED') return
         const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
-        setError(validation || e.response?.data?.message || 'Gagal memuat data master insentif.')
+        setError(validation || e.response?.data?.message || 'Gagal memuat tarif insentif.')
       } finally {
         if (active) setLoading(false)
       }
@@ -68,7 +75,7 @@ const IncentiveSchemeForm = () => {
   const change = (key, value) => setValues(current => ({ ...initialValues(), ...current, [key]: value }))
   const addRateGroup = () => setValues(current => ({
     ...current,
-    rateGroups: [...(current.rateGroups || []), { groupId: `${Date.now()}-${Math.random()}`, serviceId: '', startDate: today(), endDate: '', rates: [] }],
+    rateGroups: [...(current.rateGroups || []), createRateGroup()],
   }))
   const changeGroupService = (groupId, serviceId) => {
     const service = options.services.find(item => item.serviceId === serviceId)
@@ -128,13 +135,13 @@ const IncentiveSchemeForm = () => {
   }
 
   return (
-    <MasterPageLayout title={id ? 'Ubah Tarif Insentif' : 'Tambah Tarif Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
+    <MasterPageLayout title={id ? 'Ubah Insentif' : 'Tambah Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader className="d-flex align-items-center py-3" style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}>
-          <strong className="fs-5">{id ? 'Ubah Tarif Insentif' : 'Tambah Tarif Insentif'}</strong>
+          <strong className="fs-5">{id ? 'Ubah Insentif' : 'Tambah Insentif'}</strong>
         </CCardHeader>
         <CCardBody className="p-4">
-          {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" /><span>Memuat data master insentif...</span></div> : (
+          {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" /><span>Memuat tarif insentif...</span></div> : (
             <CForm onSubmit={save}>
               {error && <CAlert color="danger">{error}</CAlert>}
               <div className="mb-3">
