@@ -160,28 +160,52 @@ const ServiceForm = () => {
                   <CButton color="secondary" size="sm" variant="outline" type="button" onClick={() => navigate('/process-stages')}>Kelola Tahapan</CButton>
                 </div>
                 {processStages.length ? (
-                  <div className="d-flex flex-column gap-2">
-                    {processStages.map((stage) => {
-                      const selectedIndex = values.processStageIds.indexOf(stage.processStageId)
-                      const selected = selectedIndex >= 0
-                      return (
-                        <div key={stage.processStageId} className="border rounded p-3 d-flex align-items-center gap-3">
-                          <input className="form-check-input mt-0" type="checkbox" checked={selected} disabled={!stage.isActive && !selected} onChange={() => toggleProcessStage(stage.processStageId)} id={`stage-${stage.processStageId}`} />
-                          <label htmlFor={`stage-${stage.processStageId}`} className="flex-grow-1 mb-0">
-                            <span className="fw-semibold">{stage.name}</span>{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}
-                            {stage.description && <span className="d-block small text-body-secondary">{stage.description}</span>}
-                          </label>
-                          {selected && <div className="d-flex align-items-center gap-1">
-                            <span className="badge bg-primary me-1">{selectedIndex + 1}</span>
-                            <CButton size="sm" color="secondary" variant="outline" type="button" disabled={selectedIndex === 0} onClick={() => moveProcessStage(selectedIndex, -1)} aria-label={`Naikkan ${stage.name}`}>↑</CButton>
-                            <CButton size="sm" color="secondary" variant="outline" type="button" disabled={selectedIndex === values.processStageIds.length - 1} onClick={() => moveProcessStage(selectedIndex, 1)} aria-label={`Turunkan ${stage.name}`}>↓</CButton>
-                          </div>}
+                  <div className="d-flex flex-column gap-3">
+                    <div>
+                      <div className="small fw-semibold mb-2">Urutan Tahapan Layanan</div>
+                      {values.processStageIds.length ? (
+                        <div className="d-flex flex-column gap-2">
+                          {values.processStageIds.map((stageId, index) => {
+                            const stage = processStages.find((item) => item.processStageId === stageId)
+                            if (!stage) return null
+                            return (
+                              <div key={stage.processStageId} className="border rounded p-3 d-flex align-items-center gap-3">
+                                <span className="badge bg-primary">{index + 1}</span>
+                                <div className="flex-grow-1">
+                                  <div className="fw-semibold">{stage.name}{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}</div>
+                                  {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
+                                </div>
+                                <div className="d-flex align-items-center gap-1">
+                                  <CButton size="sm" color="secondary" variant="outline" type="button" disabled={index === 0} onClick={() => moveProcessStage(index, -1)} aria-label={`Naikkan ${stage.name}`}>↑</CButton>
+                                  <CButton size="sm" color="secondary" variant="outline" type="button" disabled={index === values.processStageIds.length - 1} onClick={() => moveProcessStage(index, 1)} aria-label={`Turunkan ${stage.name}`}>↓</CButton>
+                                  <CButton size="sm" color="danger" variant="ghost" type="button" onClick={() => toggleProcessStage(stage.processStageId)} aria-label={`Hapus ${stage.name}`}>Hapus</CButton>
+                                </div>
+                              </div>
+                            )
+                          })}
                         </div>
-                      )
-                    })}
+                      ) : <div className="small text-body-secondary border rounded p-3">Belum ada tahapan yang dipilih untuk layanan ini.</div>}
+                    </div>
+                    <div className="border-top pt-3">
+                      <div className="small fw-semibold mb-2">Tambahkan Tahapan</div>
+                      {processStages.filter((stage) => !values.processStageIds.includes(stage.processStageId)).length ? (
+                        <div className="d-flex flex-column gap-2">
+                          {processStages.filter((stage) => !values.processStageIds.includes(stage.processStageId)).map((stage) => (
+                            <label key={stage.processStageId} htmlFor={`stage-${stage.processStageId}`} className="border rounded p-3 d-flex align-items-center gap-3 mb-0">
+                              <input className="form-check-input mt-0" type="checkbox" id={`stage-${stage.processStageId}`} checked={false} disabled={!stage.isActive} onChange={() => toggleProcessStage(stage.processStageId)} />
+                              <span className="flex-grow-1">
+                                <span className="fw-semibold">{stage.name}</span>{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}
+                                {stage.description && <span className="d-block small text-body-secondary">{stage.description}</span>}
+                              </span>
+                              {!stage.isActive && <span className="small text-body-secondary">Tidak tersedia</span>}
+                            </label>
+                          ))}
+                        </div>
+                      ) : <div className="small text-body-secondary">Semua tahapan tersedia sudah dipilih.</div>}
+                    </div>
                   </div>
                 ) : <CAlert color="warning" className="mb-0">Belum ada tahapan proses aktif. Tambahkan melalui Master Tahapan Proses.</CAlert>}
-                <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan ini akan digunakan sebagai alur proses layanan.</div>
+                <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
               </div>
               <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div><div className="fw-semibold">Harga per Outlet</div><div className="small text-body-secondary">Outlet diambil dari Master Outlet. Harga outlet aktif wajib diisi.</div></div><span className="small text-body-secondary">Harga dapat berbeda antar outlet</span></div>
