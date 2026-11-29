@@ -27,6 +27,7 @@ const IncentiveSchemeForm = () => {
   const [error, setError] = useState('')
   const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false)
   const [serviceSearch, setServiceSearch] = useState('')
+  const [editingPeriodId, setEditingPeriodId] = useState('')
   const serviceDropdownRef = useRef(null)
 
   useEffect(() => {
@@ -126,6 +127,11 @@ const IncentiveSchemeForm = () => {
     })),
   }))
 
+  const editPeriod = period => {
+    setEditingPeriodId(period.incentivePeriodId)
+    setValues(current => ({ ...current, rateGroups: [{ ...createRateGroup(), incentivePeriodId: period.incentivePeriodId, serviceId: current.serviceId, startDate: period.startDate, endDate: period.endDate, rates: period.rates.map(rate => ({ ...rate, enabled: true, isNew: false })) }] }))
+  }
+
   const addRateGroup = () => setValues(current => {
     if ((current.rateGroups || []).length >= 1) return current
     const serviceId = current.serviceId || current.rateGroups?.[0]?.serviceId || ''
@@ -176,6 +182,7 @@ const IncentiveSchemeForm = () => {
       const payload = {
         serviceId: selectedServiceId,
         periods: (values.rateGroups || []).map(group => ({
+          incentivePeriodId: group.incentivePeriodId || null,
           startDate: group.startDate,
           endDate: group.endDate || null,
           rates: (group.rates || []).filter(rate => rate.enabled).map(rate => ({
@@ -250,6 +257,7 @@ const IncentiveSchemeForm = () => {
                           <th>Mulai Berlaku</th>
                           <th>Akhir Berlaku</th>
                           <th>Satuan</th>
+                          <th className="text-center">Aksi</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -260,6 +268,7 @@ const IncentiveSchemeForm = () => {
                             <td>{rate.startDate || '-'}</td>
                             <td>{rate.endDate || 'Tidak dibatasi'}</td>
                             <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
+                            <td className="text-center"><CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(values.periods.find(period => period.rates.some(item => item.processStageId === rate.processStageId)))} disabled={saving || Boolean(editingPeriodId)}>Koreksi</CButton></td>
                           </tr>
                         ))}
                       </tbody>
@@ -271,8 +280,8 @@ const IncentiveSchemeForm = () => {
               {selectedServiceId && (
                 <div className="mb-3">
                   <div className="d-flex justify-content-between align-items-center mb-3">
-                    <strong>Periode Tarif</strong>
-                    {id && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
+                    <strong>{editingPeriodId ? 'Koreksi Periode Tarif' : 'Periode Tarif'}</strong>
+                    {id && !editingPeriodId && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
                       Tambah Periode Tarif
                     </CButton>}
                   </div>
@@ -282,7 +291,7 @@ const IncentiveSchemeForm = () => {
                     return (
                       <div key={group.groupId} className="border rounded p-3 mb-3">
                         <div className="d-flex justify-content-between align-items-center mb-3">
-                          <strong>Periode {groupIndex + 1}</strong>
+                          <strong>{group.incentivePeriodId ? 'Koreksi Periode' : 'Periode Baru'}</strong>
                           {groupIndex > 0 && (
                             <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
                               Hapus
