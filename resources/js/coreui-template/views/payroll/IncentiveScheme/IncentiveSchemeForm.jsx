@@ -15,7 +15,7 @@ const createRateGroup = () => ({
   endDate: '',
   rates: [],
 })
-const initialValues = () => ({ details: [], rateGroups: [createRateGroup()] })
+const initialValues = () => ({ serviceId: '', periods: [], rateGroups: [createRateGroup()] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
@@ -40,22 +40,21 @@ const IncentiveSchemeForm = () => {
         setOptions({ services: optionData.data || [] })
         if (id) {
           const scheme = results[1].data.data || {}
-          setValues({
-            details: (scheme.details || []).map(rate => ({
-              incentiveSchemeDetailId: rate.incentiveSchemeDetailId,
-              serviceId: rate.serviceId || '',
-              serviceName: rate.serviceName || '',
-              serviceTypeName: rate.serviceTypeName || '',
-              unitName: rate.unitName || '',
-              unitSymbol: rate.unitSymbol || rate.calculationUnit || '',
+          const periods = (scheme.periods || []).map(period => ({
+            incentivePeriodId: period.incentivePeriodId,
+            startDate: period.startDate || today(),
+            endDate: period.endDate || '',
+            rates: (period.rates || []).map(rate => ({
               processStageId: rate.processStageId,
               processStageName: rate.processStageName || '',
               amount: rate.amount ?? '',
-              startDate: rate.startDate || today(),
-              endDate: rate.endDate || '',
               isNew: false,
             })),
-            rateGroups: [{ ...createRateGroup(), serviceId: scheme.details?.[0]?.serviceId || '' }],
+          }))
+          setValues({
+            serviceId: scheme.serviceId || '',
+            periods,
+            rateGroups: [{ ...createRateGroup(), serviceId: scheme.serviceId || '' }],
           })
         } else {
           setValues(initialValues())
@@ -86,10 +85,11 @@ const IncentiveSchemeForm = () => {
     }))
   }
 
-  const selectedServiceId = values.rateGroups?.[0]?.serviceId || values.details?.[0]?.serviceId || ''
+  const selectedServiceId = values.serviceId || values.rateGroups?.[0]?.serviceId || ''
 
   const changeService = serviceId => setValues(current => ({
     ...current,
+    serviceId,
     rateGroups: (current.rateGroups || []).map(group => ({
       ...group,
       serviceId,
@@ -98,7 +98,7 @@ const IncentiveSchemeForm = () => {
   }))
 
   const addRateGroup = () => setValues(current => {
-    const serviceId = current.rateGroups?.[0]?.serviceId || current.details?.[0]?.serviceId || ''
+    const serviceId = current.serviceId || current.rateGroups?.[0]?.serviceId || ''
     return {
       ...current,
       rateGroups: [...(current.rateGroups || []), {
@@ -131,10 +131,15 @@ const IncentiveSchemeForm = () => {
     setError('')
     try {
       const payload = {
-        details: [
-          ...(values.details || []).filter(rate => Boolean(rate.serviceId)),
-          ...(values.rateGroups || []).flatMap(group => group.rates || []),
-        ].map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
+        serviceId: selectedServiceId,
+        periods: (values.rateGroups || []).map(group => ({
+          startDate: group.startDate,
+          endDate: group.endDate || null,
+          rates: (group.rates || []).map(rate => ({
+            processStageId: rate.processStageId,
+            amount: Number(rate.amount),
+          })),
+        })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       navigate('/incentive-schemes', { state: { notice: id ? 'Tarif insentif berhasil diperbarui.' : 'Tarif insentif berhasil ditambahkan.' } })
@@ -164,13 +169,13 @@ const IncentiveSchemeForm = () => {
                     onChange={e => changeService(e.target.value)}
                     options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(item => ({ label: item.name, value: item.serviceId }))]}
                     required
-                    disabled={saving || Boolean(values.details?.length)}
+                    disabled={saving || Boolean(values.periods?.length)}
                   />
                   <div className="form-text">Satu pengaturan insentif hanya berlaku untuk satu layanan.</div>
                 </CCol>
               </CRow>
 
-              {selectedServiceId && (values.details || []).length > 0 && (
+              {selectedServiceId && (values.periods || []).length > 0 && (
                 <div className="mb-4">
                   <div className="fw-semibold mb-2">Riwayat Tarif</div>
                   <div className="table-responsive">
@@ -185,13 +190,13 @@ const IncentiveSchemeForm = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {values.details.map((rate, index) => (
-                          <tr key={rate.incentiveSchemeDetailId || index}>
+                        {values.periods.flatMap(period => period.rates.map(rate => ({ ...rate, startDate: period.startDate, endDate: period.endDate }))).map((rate, index) => (
+                          <tr key={index}>
                             <td>{rate.processStageName || '-'}</td>
                             <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
                             <td>{rate.startDate || '-'}</td>
                             <td>{rate.endDate || 'Tidak dibatasi'}</td>
-                            <td>{rate.unitSymbol || rate.calculationUnit || '-'}</td>
+                            <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
                           </tr>
                         ))}
                       </tbody>
