@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CAlert, CButton, CCard, CCardBody, CCardHeader, CCol,
-  CForm, CFormInput, CFormSelect, CFormSwitch, CRow, CSpinner,
+  CForm, CFormInput, CFormSelect, CRow, CSpinner,
 } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
-const initialValues = () => ({ name: '', description: '', isActive: true, details: [], rateGroups: [] })
+const initialValues = () => ({ details: [], rateGroups: [] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
@@ -34,9 +34,6 @@ const IncentiveSchemeForm = () => {
         if (id) {
           const scheme = results[1].data.data || {}
           setValues({
-            name: scheme.name || '',
-            description: scheme.description || '',
-            isActive: scheme.isActive ?? true,
             details: (scheme.details || []).map(rate => ({
               incentiveSchemeDetailId: rate.incentiveSchemeDetailId,
               serviceId: rate.serviceId || '',
@@ -115,16 +112,13 @@ const IncentiveSchemeForm = () => {
     setError('')
     try {
       const payload = {
-        name: values.name.trim(),
-        description: values.description.trim() || null,
-        isActive: Boolean(values.isActive),
         details: [
           ...(values.details || []).filter(rate => Boolean(rate.serviceId)),
           ...(values.rateGroups || []).flatMap(group => group.rates || []),
         ].map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
-      navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
+      navigate('/incentive-schemes', { state: { notice: id ? 'Tarif insentif berhasil diperbarui.' : 'Tarif insentif berhasil ditambahkan.' } })
     } catch (e) {
       const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
       setError(validation || e.response?.data?.message || 'Gagal menyimpan master insentif.')
@@ -134,31 +128,20 @@ const IncentiveSchemeForm = () => {
   }
 
   return (
-    <MasterPageLayout title={id ? 'Ubah Master Insentif' : 'Tambah Master Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
+    <MasterPageLayout title={id ? 'Ubah Tarif Insentif' : 'Tambah Tarif Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader className="d-flex align-items-center py-3" style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}>
-          <strong className="fs-5">{id ? 'Ubah Master Insentif' : 'Tambah Master Insentif'}</strong>
+          <strong className="fs-5">{id ? 'Ubah Tarif Insentif' : 'Tambah Tarif Insentif'}</strong>
         </CCardHeader>
         <CCardBody className="p-4">
           {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" /><span>Memuat data master insentif...</span></div> : (
             <CForm onSubmit={save}>
               {error && <CAlert color="danger">{error}</CAlert>}
-              <div className="mb-4">
-                <div className="fw-semibold mb-3">Informasi Master</div>
-                <CRow className="g-3">
-                  <CCol xs={12} md={6}>
-                    <CFormInput label={<span>Nama Master Insentif <span className="text-danger">*</span></span>} placeholder="Contoh: Insentif Operator Reguler" value={values.name} onChange={e => change('name', e.target.value)} maxLength={120} required disabled={saving} />
-                  </CCol>
-                  <CCol xs={12} md={6}>
-                    <CFormInput label="Keterangan (Opsional)" placeholder="Keterangan master insentif" value={values.description} onChange={e => change('description', e.target.value)} maxLength={500} disabled={saving} />
-                  </CCol>
-                  <CCol xs={12} md={6}>
-                    <div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100">
-                      <div className="role-status-copy"><div className="fw-semibold mb-1">Status</div><div className="role-status-note">Skema nonaktif tidak tersedia untuk penetapan baru.</div></div>
-                      <CFormSwitch className={`role-status-switch ${values.isActive ? 'is-active' : 'is-inactive'}`} label={values.isActive ? 'Aktif' : 'Nonaktif'} checked={Boolean(values.isActive)} onChange={e => change('isActive', e.target.checked)} disabled={saving} />
-                    </div>
-                  </CCol>
-                </CRow>
+              <div className="mb-3">
+                <div className="fw-semibold">Pengaturan Tarif Layanan</div>
+                <div className="small text-body-secondary">
+                  Pilih layanan, tentukan periode berlakunya, lalu isi nominal untuk setiap tahapan proses. Tidak perlu membuat nama master insentif.
+                </div>
               </div>
               <hr className="my-4" />
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
