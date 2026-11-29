@@ -27,6 +27,18 @@ class Role extends Model
         static::updating(function (Role $role) {
             $role->updateBy = auth()->id();
         });
+
+        static::created(function (Role $role) {
+            $updatedAt = $role->getUpdatedAtColumn();
+
+            $role->getConnection()
+                ->table($role->getTable())
+                ->where($role->getKeyName(), $role->getKey())
+                ->update([$updatedAt => null]);
+
+            $role->setAttribute($updatedAt, null);
+            $role->syncOriginal();
+        });
     }
 
     public function features()
