@@ -355,7 +355,7 @@ const PosisiFormPage = () => {
               </CCol>
 
               <CCol xs={12} md={6}>
-                <div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100">
+                <div className="role-status-box d-flex align-items-center justify-content-between rounded h-100">
                   <div className="role-status-copy">
                     <div className="fw-semibold mb-1">Status</div>
                     <div className="role-status-note">
