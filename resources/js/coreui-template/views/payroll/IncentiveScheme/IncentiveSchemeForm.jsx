@@ -83,7 +83,9 @@ const IncentiveSchemeForm = () => {
       const payload = {
         name: values.name.trim(),
         isActive: Boolean(values.isActive),
-        details: values.details.map(({ isNew, incentiveSchemeDetailId, serviceName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
+        details: values.details
+          .filter(rate => Boolean(rate.serviceId))
+          .map(({ isNew, incentiveSchemeDetailId, serviceName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
@@ -126,7 +128,7 @@ const IncentiveSchemeForm = () => {
               </div>
               {values.details.map((rate, index) => (
                 <CCard key={rate.incentiveSchemeDetailId || `new-${index}`} className="border mb-3">
-                  <CCardHeader className="d-flex justify-content-between align-items-center py-2"><strong className="small">Tarif {index + 1}{!rate.isNew && <span className="text-body-secondary fw-normal ms-2">Riwayat tersimpan</span>}</strong>{rate.isNew && values.details.length > 1 && <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeNewRate(index)} disabled={saving}>Hapus Baris</CButton>}</CCardHeader>
+                  <CCardHeader className="d-flex justify-content-between align-items-center py-2"><strong className="small">Tarif {index + 1}{!rate.isNew && <span className="text-body-secondary fw-normal ms-2">{rate.serviceId ? 'Riwayat tersimpan' : 'Tarif lama belum terhubung ke layanan'}</span>}</strong>{rate.isNew && values.details.length > 1 && <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeNewRate(index)} disabled={saving}>Hapus Baris</CButton>}</CCardHeader>
                   <CCardBody>
                     <CRow className="g-3">
                       <CCol xs={12} md={4}>
