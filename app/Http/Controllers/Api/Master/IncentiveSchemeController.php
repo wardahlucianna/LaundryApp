@@ -90,6 +90,7 @@ class IncentiveSchemeController extends Controller
         $validated = $request->validate([
             'serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($q) => $q->where('isActive', true)), Rule::unique('incentiveSchemes', 'serviceId')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
             'periods' => ['required', 'array', 'min:1', 'max:1'],
+            'periods.*.incentivePeriodId' => ['nullable', 'uuid', 'exists:incentivePeriods,incentivePeriodId'],
             'periods.*.startDate' => ['required', 'date'],
             'periods.*.endDate' => ['nullable', 'date'],
             'periods.*.rates' => ['required', 'array', 'min:1'],
@@ -135,7 +136,12 @@ class IncentiveSchemeController extends Controller
     private function createPeriods(IncentiveScheme $scheme, array $periods, ?string $actorId): void
     {
         foreach ($periods as $periodData) {
-            $existing = $scheme->periods()->whereDate('startDate', $periodData['startDate'])->first();
+            $existing = !empty($periodData['incentivePeriodId'])
+                ? $scheme->periods()->where('incentivePeriodId', $periodData['incentivePeriodId'])->first()
+                : $scheme->periods()->whereDate('startDate', $periodData['startDate'])->first();
+            if (!empty($periodData['incentivePeriodId']) && !$existing) {
+                throw ValidationException::withMessages(['periods' => 'Periode tarif tidak ditemukan pada layanan ini.']);
+            }
             if (!$existing) {
                 $newEnd = $periodData['endDate'] ?? '9999-12-31';
                 $overlap = $scheme->periods()
@@ -150,11 +156,21 @@ class IncentiveSchemeController extends Controller
                 }
             }
             if ($existing) {
+                if ($this->isPeriodUsed($existing->incentivePeriodId)) {
+                    throw ValidationException::withMessages(['periods' => 'Periode ini sudah digunakan dalam transaksi sehingga tidak dapat dikoreksi. Tambahkan periode tarif baru.']);
+                }
+                $existing->update([
+                    'startDate' => $periodData['startDate'],
+                    'endDate' => $periodData['endDate'] ?? null,
+                    'updateBy' => $actorId,
+                ]);
+                $submittedStageIds = collect($periodData['rates'])->pluck('processStageId')->all();
+                $existing->details()->whereNotIn('processStageId', $submittedStageIds)->delete();
                 foreach ($periodData['rates'] as $rate) {
-                    $detail = $existing->details()->where('processStageId', $rate['processStageId'])->first();
-                    if (!$detail || (float) $detail->amount !== (float) $rate['amount']) {
-                        throw ValidationException::withMessages(['periods' => 'Tarif periode yang sudah tersimpan tidak dapat diubah. Tambahkan periode baru untuk perubahan tarif.']);
-                    }
+                    $existing->details()->updateOrCreate(
+                        ['processStageId' => $rate['processStageId']],
+                        ['amount' => $rate['amount'], 'updateBy' => $actorId]
+                    );
                 }
                 continue;
             }
@@ -172,6 +188,22 @@ class IncentiveSchemeController extends Controller
                 ]);
             }
         }
+    }
+
+    private function isPeriodUsed(string $periodId): bool
+    {
+        $references = DB::select("SELECT table_schema, table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema() AND column_name IN ('incentivePeriodId', 'incentivePeriodDetailId') AND table_name NOT IN ('incentivePeriods', 'incentivePeriodDetails')");
+        foreach ($references as $reference) {
+            $column = $reference->column_name;
+            $table = $reference->table_schema . '.' . $reference->table_name;
+            $query = DB::table($table);
+            if ($column === 'incentivePeriodId' && $query->where($column, $periodId)->exists()) return true;
+            if ($column === 'incentivePeriodDetailId') {
+                $detailIds = DB::table('incentivePeriodDetails')->where('incentivePeriodId', $periodId)->pluck('incentivePeriodDetailId');
+                if ($detailIds->isNotEmpty() && $query->whereIn($column, $detailIds)->exists()) return true;
+            }
+        }
+        return false;
     }
 
     private function resource(IncentiveScheme $scheme): array
