@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput, CFormSelect, CFormSwitch, CRow, CSpinner } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
@@ -16,9 +16,46 @@ const ServiceForm = () => {
   const [outlets, setOutlets] = useState([])
   const [units, setUnits] = useState([])
   const [processStages, setProcessStages] = useState([])
+  const [serviceTypeDropdownOpen, setServiceTypeDropdownOpen] = useState(false)
+  const [serviceTypeSearch, setServiceTypeSearch] = useState('')
+  const [unitDropdownOpen, setUnitDropdownOpen] = useState(false)
+  const [unitSearch, setUnitSearch] = useState('')
+  const serviceTypeDropdownRef = useRef(null)
+  const unitDropdownRef = useRef(null)
   const [masterLoading, setMasterLoading] = useState(true)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!serviceTypeDropdownOpen && !unitDropdownOpen) return undefined
+
+    const handleOutsideClick = (event) => {
+      if (!serviceTypeDropdownRef.current?.contains(event.target)) {
+        setServiceTypeDropdownOpen(false)
+        setServiceTypeSearch('')
+      }
+      if (!unitDropdownRef.current?.contains(event.target)) {
+        setUnitDropdownOpen(false)
+        setUnitSearch('')
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setServiceTypeDropdownOpen(false)
+        setServiceTypeSearch('')
+        setUnitDropdownOpen(false)
+        setUnitSearch('')
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [serviceTypeDropdownOpen, unitDropdownOpen])
 
   useEffect(() => {
     let active = true
@@ -70,6 +107,26 @@ const ServiceForm = () => {
     ...current,
     [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value,
   }))
+
+  const filteredServiceTypes = serviceTypes.filter((type) =>
+    String(type.name || '').toLocaleLowerCase().includes(serviceTypeSearch.trim().toLocaleLowerCase()),
+  )
+
+  const filteredUnits = units.filter((unit) =>
+    `${unit.name || ''} ${unit.symbol || ''}`.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()),
+  )
+
+  const selectServiceType = (serviceTypeId) => {
+    setValues((current) => ({ ...current, serviceTypeId }))
+    setServiceTypeDropdownOpen(false)
+    setServiceTypeSearch('')
+  }
+
+  const selectUnit = (unitId) => {
+    setValues((current) => ({ ...current, unitId }))
+    setUnitDropdownOpen(false)
+    setUnitSearch('')
+  }
 
   const changePrice = (outletId, value) => setValues((current) => ({
     ...current,
@@ -143,12 +200,84 @@ const ServiceForm = () => {
                 <div className="fw-semibold mb-3">Informasi Layanan</div>
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
-                    <CFormSelect label={<span>Jenis Layanan <span className="text-danger">*</span></span>} value={values.serviceTypeId} onChange={change('serviceTypeId')} options={[{ label: 'Pilih jenis layanan', value: '' }, ...serviceTypes.map((type) => ({ label: `${type.icon || '🧺'} ${type.name}`, value: type.serviceTypeId }))]} required />
+                    <label className="form-label">Jenis Layanan <span className="text-danger">*</span></label>
+                    <div className="position-relative" ref={serviceTypeDropdownRef}>
+                      <CButton
+                        type="button"
+                        color="secondary"
+                        variant="outline"
+                        className="d-flex align-items-center justify-content-between w-100 text-start"
+                        aria-label="Pilih jenis layanan"
+                        aria-expanded={serviceTypeDropdownOpen}
+                        disabled={masterLoading || saving}
+                        onClick={() => {
+                          setServiceTypeDropdownOpen((open) => !open)
+                          setUnitDropdownOpen(false)
+                          setUnitSearch('')
+                          setServiceTypeSearch('')
+                        }}
+                      >
+                        <span className={values.serviceTypeId ? '' : 'text-body-secondary'}>
+                          {(() => {
+                            const selected = serviceTypes.find((type) => type.serviceTypeId === values.serviceTypeId)
+                            return selected ? `${selected.icon || '🧺'} ${selected.name}` : 'Pilih Jenis Layanan'
+                          })()}
+                        </span>
+                        <span className="text-body-secondary">▾</span>
+                      </CButton>
+                      {serviceTypeDropdownOpen && (
+                        <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 1050, maxHeight: '280px', overflowY: 'auto' }} role="listbox" aria-label="Pilihan jenis layanan">
+                          <CFormInput type="search" placeholder="Cari jenis layanan..." value={serviceTypeSearch} onChange={(event) => setServiceTypeSearch(event.target.value)} className="mb-2" autoFocus aria-label="Cari jenis layanan" />
+                          {filteredServiceTypes.length ? filteredServiceTypes.map((type) => (
+                            <CButton key={type.serviceTypeId} type="button" color={type.serviceTypeId === values.serviceTypeId ? 'primary' : 'secondary'} variant={type.serviceTypeId === values.serviceTypeId ? 'outline' : 'ghost'} className="d-block w-100 text-start mb-1" role="option" aria-selected={type.serviceTypeId === values.serviceTypeId} onClick={() => selectServiceType(type.serviceTypeId)}>
+                              {type.icon || '🧺'} {type.name}
+                            </CButton>
+                          )) : <div className="small text-body-secondary p-2">Jenis layanan tidak ditemukan.</div>}
+                        </div>
+                      )}
+                    </div>
+                    <input type="hidden" name="serviceTypeId" value={values.serviceTypeId} />
                     {!serviceTypes.length && <div className="form-text text-warning">Belum ada jenis layanan aktif pada Master Jenis Layanan.</div>}
                   </CCol>
                   <CCol xs={12} md={6}><CFormInput label={<span>Nama Layanan <span className="text-danger">*</span></span>} placeholder="Masukkan nama layanan" value={values.name} onChange={change('name')} maxLength={120} required /></CCol>
                   <CCol xs={12} md={6}>
-                    <CFormSelect label={<span>Satuan <span className="text-danger">*</span></span>} value={values.unitId} onChange={change('unitId')} options={[{ label: 'Pilih satuan', value: '' }, ...units.map((unit) => ({ label: `${unit.name} (${unit.symbol})`, value: unit.unitId }))]} required />
+                    <label className="form-label">Satuan <span className="text-danger">*</span></label>
+                    <div className="position-relative" ref={unitDropdownRef}>
+                      <CButton
+                        type="button"
+                        color="secondary"
+                        variant="outline"
+                        className="d-flex align-items-center justify-content-between w-100 text-start"
+                        aria-label="Pilih satuan"
+                        aria-expanded={unitDropdownOpen}
+                        disabled={masterLoading || saving}
+                        onClick={() => {
+                          setUnitDropdownOpen((open) => !open)
+                          setServiceTypeDropdownOpen(false)
+                          setServiceTypeSearch('')
+                          setUnitSearch('')
+                        }}
+                      >
+                        <span className={values.unitId ? '' : 'text-body-secondary'}>
+                          {(() => {
+                            const selected = units.find((unit) => unit.unitId === values.unitId)
+                            return selected ? `${selected.name} (${selected.symbol})` : 'Pilih Satuan'
+                          })()}
+                        </span>
+                        <span className="text-body-secondary">▾</span>
+                      </CButton>
+                      {unitDropdownOpen && (
+                        <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 1050, maxHeight: '280px', overflowY: 'auto' }} role="listbox" aria-label="Pilihan satuan">
+                          <CFormInput type="search" placeholder="Cari satuan..." value={unitSearch} onChange={(event) => setUnitSearch(event.target.value)} className="mb-2" autoFocus aria-label="Cari satuan" />
+                          {filteredUnits.length ? filteredUnits.map((unit) => (
+                            <CButton key={unit.unitId} type="button" color={unit.unitId === values.unitId ? 'primary' : 'secondary'} variant={unit.unitId === values.unitId ? 'outline' : 'ghost'} className="d-block w-100 text-start mb-1" role="option" aria-selected={unit.unitId === values.unitId} onClick={() => selectUnit(unit.unitId)}>
+                              {unit.name} ({unit.symbol})
+                            </CButton>
+                          )) : <div className="small text-body-secondary p-2">Satuan tidak ditemukan.</div>}
+                        </div>
+                      )}
+                    </div>
+                    <input type="hidden" name="unitId" value={values.unitId} />
                     {!units.length && <div className="form-text text-warning">Belum ada satuan aktif pada Master Satuan.</div>}
                   </CCol>
                   <CCol xs={12} md={6}>
