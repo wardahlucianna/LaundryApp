@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\Master\IncentiveScheme;
+use App\Models\Master\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -16,16 +17,6 @@ class IncentiveSchemeController extends Controller
         return response()->json(['data' => IncentiveScheme::query()
             ->where('isActive', true)->orderBy('name')
             ->get(['incentiveSchemeId', 'name'])]);
-    }
-
-    public function formOptions()
-    {
-        return response()->json([
-            'serviceTypes' => DB::table('serviceTypes')->where('isActive', true)
-                ->orderBy('name')->get(['serviceTypeId', 'name']),
-            'processStages' => DB::table('processStages')->where('isActive', true)
-                ->orderBy('name')->get(['processStageId', 'name']),
-        ]);
     }
 
     public function index(Request $request)
@@ -95,28 +86,44 @@ class IncentiveSchemeController extends Controller
             'name' => ['required', 'string', 'max:120', Rule::unique('incentiveSchemes', 'name')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
             'isActive' => ['required', 'boolean'],
             'details' => ['required', 'array', 'min:1'],
-            'details.*.serviceTypeId' => ['required', 'uuid', 'exists:serviceTypes,serviceTypeId'],
-            'details.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId'],
-            'details.*.calculationUnit' => ['required', Rule::in(['Kg', 'Piece'])],
+            'details.*.serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($query) => $query->where('isActive', true))],
+            'details.*.processStageId' => ['required', 'uuid', Rule::exists('processStages', 'processStageId')->where(fn ($query) => $query->where('isActive', true))],
             'details.*.amount' => ['required', 'numeric', 'min:0'],
             'details.*.startDate' => ['required', 'date'],
             'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
         ]);
 
-        foreach ($validated['details'] as $rate) {
+        foreach ($validated['details'] as $index => $rate) {
             if (!empty($rate['endDate']) && $rate['endDate'] < $rate['startDate']) {
                 throw ValidationException::withMessages(['details' => 'Tanggal akhir tarif tidak boleh lebih awal dari tanggal mulai berlaku.']);
             }
+
+            $service = Service::query()->with(['unit', 'processStages'])
+                ->where('serviceId', $rate['serviceId'])
+                ->where('isActive', true)
+                ->first();
+
+            if (!$service || !$service->unit) {
+                throw ValidationException::withMessages(["details.{$index}.serviceId" => 'Layanan tidak aktif atau satuan layanan belum tersedia.']);
+            }
+
+            $stage = $service->processStages->firstWhere('processStageId', $rate['processStageId']);
+            if (!$stage || !$stage->isActive) {
+                throw ValidationException::withMessages(["details.{$index}.processStageId" => 'Tahapan yang dipilih tidak aktif atau tidak termasuk dalam layanan tersebut.']);
+            }
+
+            $validated['details'][$index]['serviceTypeId'] = $service->serviceTypeId;
+            $validated['details'][$index]['calculationUnit'] = $service->unit->symbol;
         }
 
         // Close an earlier rate automatically when a later rate for the same
-        // service type and process stage is introduced.
+        // service and process stage is introduced.
         $rates = $validated['details'];
         foreach ($rates as $index => $rate) {
             $nextStart = null;
             foreach ($rates as $otherIndex => $other) {
                 if ($index === $otherIndex
-                    || $rate['serviceTypeId'] !== $other['serviceTypeId']
+                    || $rate['serviceId'] !== $other['serviceId']
                     || $rate['processStageId'] !== $other['processStageId']
                     || $other['startDate'] <= $rate['startDate']) {
                     continue;
@@ -136,7 +143,7 @@ class IncentiveSchemeController extends Controller
 
         foreach ($rates as $index => $rate) {
             foreach (array_slice($rates, $index + 1, null, true) as $other) {
-                if ($rate['serviceTypeId'] !== $other['serviceTypeId'] || $rate['processStageId'] !== $other['processStageId']) continue;
+                if ($rate['serviceId'] !== $other['serviceId'] || $rate['processStageId'] !== $other['processStageId']) continue;
                 $aEnd = $rate['endDate'] ?? '9999-12-31';
                 $bEnd = $other['endDate'] ?? '9999-12-31';
                 if ($rate['startDate'] <= $bEnd && $other['startDate'] <= $aEnd) {
@@ -158,7 +165,7 @@ class IncentiveSchemeController extends Controller
         // Keep history: existing rates are not overwritten or deleted.
         foreach ($rates as $rate) {
             $same = $scheme->details()
-                ->where('serviceTypeId', $rate['serviceTypeId'])
+                ->where('serviceId', $rate['serviceId'])
                 ->where('processStageId', $rate['processStageId'])
                 ->whereDate('startDate', $rate['startDate'])
                 ->first();
@@ -182,11 +189,13 @@ class IncentiveSchemeController extends Controller
             'incentiveSchemeId' => $scheme->incentiveSchemeId,
             'name' => $scheme->name,
             'isActive' => (bool) $scheme->isActive,
-            'details' => $scheme->details()->with(['serviceType:serviceTypeId,name', 'processStage:processStageId,name'])
+            'details' => $scheme->details()->with(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'processStage:processStageId,name'])
                 ->orderBy('startDate')->get()->map(fn ($rate) => [
                     'incentiveSchemeDetailId' => $rate->incentiveSchemeDetailId,
-                    'serviceTypeId' => $rate->serviceTypeId,
-                    'serviceTypeName' => $rate->serviceType?->name,
+                    'serviceId' => $rate->serviceId,
+                    'serviceName' => $rate->service?->name,
+                    'unitName' => $rate->service?->unit?->name,
+                    'unitSymbol' => $rate->service?->unit?->symbol,
                     'processStageId' => $rate->processStageId,
                     'processStageName' => $rate->processStage?->name,
                     'calculationUnit' => $rate->calculationUnit,
