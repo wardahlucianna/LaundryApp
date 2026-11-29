@@ -1,14 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSelect, CRow, CSpinner } from '@coreui/react'
+import {
+  CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput,
+  CFormSelect, CModal, CModalBody, CModalFooter, CModalHeader,
+  CModalTitle, CRow, CSpinner,
+} from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilPencil, cilPlus, cilSearch, cilReload } from '@coreui/icons'
+import { cilInfo, cilPencil, cilPlus, cilSearch, cilReload, cilTrash } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
+import ConfirmModal from '../../../components/ConfirmModal'
 import { getDeduped } from '../../../../services/api'
 
-const sampleRows = [
+const initialRows = [
   { serviceId: '1', name: 'Cuci Reguler', type: 'Cuci', unit: 'Kg', duration: '2 Hari', prices: [{ outlet: 'Gresik', price: 7000 }, { outlet: 'Nganjuk', price: 8000 }, { outlet: 'Surabaya', price: 9000 }], isActive: true },
   { serviceId: '2', name: 'Cuci Express', type: 'Cuci', unit: 'Kg', duration: '1 Hari', prices: [{ outlet: 'Gresik', price: 12000 }, { outlet: 'Nganjuk', price: 13000 }, { outlet: 'Surabaya', price: 14000 }], isActive: true },
   { serviceId: '3', name: 'Cuci Bed Cover', type: 'Cuci', unit: 'Pcs', duration: '3 Hari', prices: [{ outlet: 'Gresik', price: 25000 }, { outlet: 'Nganjuk', price: 27000 }, { outlet: 'Surabaya', price: 30000 }], isActive: true },
@@ -23,6 +28,7 @@ const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currenc
 const ServiceList = () => {
   const navigate = useNavigate()
   const location = useLocation()
+  const [rows, setRows] = useState(initialRows)
   const [serviceTypes, setServiceTypes] = useState([])
   const [serviceTypesLoading, setServiceTypesLoading] = useState(true)
   const [serviceTypesError, setServiceTypesError] = useState('')
@@ -33,6 +39,8 @@ const ServiceList = () => {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [notice, setNotice] = useState(location.state?.notice || '')
+  const [detailService, setDetailService] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -54,12 +62,12 @@ const ServiceList = () => {
   }, [])
 
   const tabs = [{ name: 'Semua', icon: '▦' }, ...serviceTypes]
-  const filteredRows = useMemo(() => sampleRows.filter((row) => {
+  const filteredRows = useMemo(() => rows.filter((row) => {
     const matchesType = activeType === 'Semua' || row.type === activeType
     const matchesSearch = !search || row.name.toLowerCase().includes(search.toLowerCase())
     const matchesStatus = status === '' || String(Number(row.isActive)) === status
     return matchesType && matchesSearch && matchesStatus
-  }), [activeType, search, status])
+  }), [rows, activeType, search, status])
 
   const pageSize = 10
   const pageRows = filteredRows.slice((page - 1) * pageSize, page * pageSize)
@@ -68,14 +76,40 @@ const ServiceList = () => {
   const applySearch = () => { setSearch(searchInput.trim()); setStatus(statusInput); setPage(1) }
   const resetSearch = () => { setSearchInput(''); setSearch(''); setStatusInput(''); setStatus(''); setPage(1) }
 
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    setRows((current) => current.filter((row) => row.serviceId !== deleteTarget.serviceId))
+    setNotice(`Layanan "${deleteTarget.name}" dihapus dari daftar contoh.`)
+    setDeleteTarget(null)
+    setPage(1)
+  }
+
   const columns = [
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (page - 1) * pageSize + index + 1 },
     { key: 'name', title: 'Nama Layanan', render: (row) => <div><div className="fw-semibold">{row.name}</div><small className="text-body-secondary">{row.type}</small></div> },
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => row.duration },
-    { key: 'prices', title: 'Harga per Outlet', render: (row) => <div className="d-flex flex-column gap-1">{row.prices.map((item) => <div key={item.outlet} className="d-flex justify-content-between gap-3"><span className="text-body-secondary">{item.outlet}</span><span className="fw-semibold text-nowrap">{formatRupiah(item.price)}</span></div>)}</div> },
     { key: 'status', title: 'Status', width: 100, render: (row) => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
-    { key: 'actions', title: 'Aksi', width: 90, className: 'text-center', headerClassName: 'text-center', render: (row) => <CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/services/form/${row.serviceId}`, { state: { service: row } })} title="Ubah layanan"> <CIcon icon={cilPencil} /> </CButton> },
+    {
+      key: 'actions',
+      title: 'Aksi',
+      width: 150,
+      className: 'text-center',
+      headerClassName: 'text-center',
+      render: (row) => (
+        <div className="table-actions d-inline-flex gap-2">
+          <CButton color="info" variant="outline" size="sm" onClick={() => setDetailService(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}>
+            <CIcon icon={cilInfo} />
+          </CButton>
+          <CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/services/form/${row.serviceId}`, { state: { service: row } })} title="Ubah layanan" aria-label={`Ubah ${row.name}`}>
+            <CIcon icon={cilPencil} />
+          </CButton>
+          <CButton color="danger" variant="outline" size="sm" onClick={() => setDeleteTarget(row)} title="Hapus layanan" aria-label={`Hapus ${row.name}`}>
+            <CIcon icon={cilTrash} />
+          </CButton>
+        </div>
+      ),
+    },
   ]
 
   return (
@@ -83,7 +117,7 @@ const ServiceList = () => {
       <div className="role-list-page">
         <CCard className="role-panel role-list-panel mb-4">
           <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div><strong className="fs-5">Daftar Layanan</strong><div className="small text-body-secondary mt-1">Kelola layanan dan harga pada setiap outlet.</div></div>
+            <div><strong className="fs-5">Daftar Layanan</strong><div className="small text-body-secondary mt-1">Kelola layanan dan jenis layanan pada setiap outlet.</div></div>
             <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/services/form', { state: { serviceType: activeType === 'Semua' ? '' : activeType } })}><CIcon icon={cilPlus} className="me-1" />Tambah Layanan</CButton>
           </CCardHeader>
           <CCardBody>
@@ -129,6 +163,68 @@ const ServiceList = () => {
           </CCardBody>
         </CCard>
       </div>
+
+      <CModal visible={Boolean(detailService)} onClose={() => setDetailService(null)} alignment="center" size="lg">
+        <CModalHeader>
+          <CModalTitle>Detail Layanan</CModalTitle>
+        </CModalHeader>
+        <CModalBody>
+          {detailService && (
+            <div className="d-flex flex-column gap-4">
+              <CRow className="g-3">
+                <CCol xs={12} md={6}>
+                  <div className="small text-body-secondary mb-1">Nama Layanan</div>
+                  <div className="fw-semibold">{detailService.name}</div>
+                </CCol>
+                <CCol xs={12} md={6}>
+                  <div className="small text-body-secondary mb-1">Jenis Layanan</div>
+                  <div className="fw-semibold">{detailService.type}</div>
+                </CCol>
+                <CCol xs={12} md={4}>
+                  <div className="small text-body-secondary mb-1">Satuan</div>
+                  <div className="fw-semibold">{detailService.unit}</div>
+                </CCol>
+                <CCol xs={12} md={4}>
+                  <div className="small text-body-secondary mb-1">Estimasi Pengerjaan</div>
+                  <div className="fw-semibold">{detailService.duration}</div>
+                </CCol>
+                <CCol xs={12} md={4}>
+                  <div className="small text-body-secondary mb-1">Status</div>
+                  <CBadge color={detailService.isActive ? 'success' : 'secondary'}>{detailService.isActive ? 'Aktif' : 'Nonaktif'}</CBadge>
+                </CCol>
+              </CRow>
+              <div className="border-top pt-3">
+                <div className="fw-semibold mb-2">Harga per Outlet</div>
+                {detailService.prices?.length ? (
+                  <div className="d-flex flex-column gap-2">
+                    {detailService.prices.map((price) => (
+                      <div key={price.outlet} className="d-flex justify-content-between align-items-center border rounded px-3 py-2">
+                        <span>{price.outlet}</span>
+                        <span className="fw-semibold">{formatRupiah(price.price)}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : <div className="text-body-secondary small">Belum ada informasi harga outlet.</div>}
+              </div>
+            </div>
+          )}
+        </CModalBody>
+        <CModalFooter>
+          <CButton color="secondary" variant="outline" onClick={() => setDetailService(null)}>Tutup</CButton>
+          {detailService && <CButton color="primary" onClick={() => { const row = detailService; setDetailService(null); navigate(`/services/form/${row.serviceId}`, { state: { service: row } }) }}><CIcon icon={cilPencil} className="me-1" />Ubah</CButton>}
+        </CModalFooter>
+      </CModal>
+
+      <ConfirmModal
+        visible={Boolean(deleteTarget)}
+        title="Konfirmasi Hapus Layanan"
+        message={deleteTarget ? `Yakin ingin menghapus layanan "${deleteTarget.name}"?` : ''}
+        confirmText="Hapus"
+        cancelText="Batal"
+        color="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </MasterPageLayout>
   )
 }
