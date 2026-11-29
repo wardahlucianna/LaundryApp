@@ -15,6 +15,15 @@ use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:web')->group(function () {
+    Route::get('/customers', [CustomerController::class, 'index'])->middleware('permission:ROLE_VIEW');
+    Route::post('/customers', [CustomerController::class, 'store'])->middleware('permission:ROLE_MANAGE');
+    Route::get('/customers/{customer}/points', [CustomerController::class, 'pointHistory'])->middleware('permission:ROLE_VIEW');
+    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:ROLE_VIEW');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:ROLE_MANAGE');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('permission:ROLE_MANAGE');
+
+    Route::get('/point-reward-settings', [PointRewardSettingController::class, 'show'])->middleware('permission:ROLE_VIEW');
+    Route::put('/point-reward-settings', [PointRewardSettingController::class, 'update'])->middleware('permission:ROLE_MANAGE');
     Route::get('/incentive-schemes/options', [IncentiveSchemeController::class, 'options'])->middleware('permission:INCENTIVE_VIEW');
     Route::get('/incentive-schemes', [IncentiveSchemeController::class, 'index'])->middleware('permission:INCENTIVE_VIEW');
     Route::post('/incentive-schemes', [IncentiveSchemeController::class, 'store'])->middleware('permission:INCENTIVE_MANAGE');
