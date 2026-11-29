@@ -331,7 +331,7 @@ const ServiceForm = () => {
                                 <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
                                   <span className="badge bg-primary">{index + 1}</span>
                                   <div className="flex-grow-1 min-w-0">
-                                    <div className="fw-semibold">{stage.name}{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}</div>
+                                    <div className="fw-semibold">{stage.name}</div>
                                     {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
                                   </div>
                                   <div className="d-flex align-items-center gap-1 flex-shrink-0">
@@ -353,12 +353,10 @@ const ServiceForm = () => {
                           <div className="d-flex flex-column gap-2">
                             {processStages.filter((stage) => !values.processStageIds.includes(stage.processStageId)).map((stage) => (
                               <label key={stage.processStageId} htmlFor={`stage-${stage.processStageId}`} className="border rounded p-2 d-flex align-items-center gap-2 mb-0">
-                                <input className="form-check-input mt-0" type="checkbox" id={`stage-${stage.processStageId}`} checked={false} disabled={!stage.isActive || saving} onChange={() => toggleProcessStage(stage.processStageId)} />
+                                <input className="form-check-input mt-0" type="checkbox" id={`stage-${stage.processStageId}`} checked={false} disabled={saving} onChange={() => toggleProcessStage(stage.processStageId)} />
                                 <span className="flex-grow-1">
-                                  <span className="fw-semibold">{stage.name}</span>{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}
-                                  {stage.description && <span className="d-block small text-body-secondary">{stage.description}</span>}
+                                  <span className="fw-semibold">{stage.name}</span>
                                 </span>
-                                {!stage.isActive && <span className="small text-body-secondary">Nonaktif</span>}
                               </label>
                             ))}
                           </div>
@@ -366,7 +364,7 @@ const ServiceForm = () => {
                       </div>
                     </CCol>
                   </CRow>
-                ) : <CAlert color="warning" className="mb-0">Belum ada tahapan proses aktif. Tambahkan melalui Master Tahapan Proses.</CAlert>}
+                ) : <CAlert color="warning" className="mb-0">Belum ada tahapan proses. Tambahkan melalui Master Tahapan Proses.</CAlert>}
                 <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
               </div>
               <div className="border-top pt-4 mb-4">
