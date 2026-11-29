@@ -14,7 +14,7 @@ class IncentiveScheme extends Model
     const CREATED_AT = 'createdAt';
     const UPDATED_AT = 'updatedAt';
 
-    protected $fillable = ['name', 'description', 'isActive'];
+    protected $fillable = ['name', 'description', 'isActive', 'createBy', 'updateBy'];
     protected $casts = ['isActive' => 'boolean'];
 
     protected static function booted(): void
