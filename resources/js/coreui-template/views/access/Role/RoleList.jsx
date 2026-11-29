@@ -263,7 +263,10 @@ const PosisiListPage = () => {
 
 
       <CCard className="role-panel role-list-panel mb-4">
-        <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <CCardHeader
+          className="d-flex flex-wrap justify-content-between align-items-center gap-2"
+          style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}
+        >
           <div>
             <strong className="fs-5">Daftar Posisi</strong>
           </div>
@@ -279,7 +282,7 @@ const PosisiListPage = () => {
           </CButton>
         </CCardHeader>
 
-        <CCardBody>
+        <CCardBody style={{ backgroundColor: '#fff' }}>
           <CRow className="mb-3">
             <CCol xs={12}>
               <div className="d-flex flex-column gap-2 w-100">
