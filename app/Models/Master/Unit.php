@@ -30,5 +30,17 @@ class Unit extends Model
         static::updating(function (Unit $unit) {
             $unit->updateBy = auth()->id();
         });
+
+        static::created(function (Unit $unit) {
+            $updatedAt = $unit->getUpdatedAtColumn();
+
+            $unit->getConnection()
+                ->table($unit->getTable())
+                ->where($unit->getKeyName(), $unit->getKey())
+                ->update([$updatedAt => null]);
+
+            $unit->setAttribute($updatedAt, null);
+            $unit->syncOriginal();
+        });
     }
 }
