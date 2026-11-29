@@ -283,6 +283,10 @@ const ServiceForm = () => {
                     {!units.length && <div className="form-text text-warning">Belum ada satuan aktif pada Master Satuan.</div>}
                   </CCol>
                   <CCol xs={12} md={6}>
+                    <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
+                    <div className="d-flex gap-2"><CFormInput type="number" min="1" max="3650" placeholder="Contoh: 2" value={values.duration} onChange={change('duration')} required /><CFormSelect value={values.durationUnit} onChange={change('durationUnit')} style={{ maxWidth: 150 }} options={[{ label: 'Jam', value: 'Jam' }, { label: 'Hari', value: 'Hari' }]} /></div>
+                  </CCol>
+                  <CCol xs={12} md={6}>
                     <div className="form-check mb-2">
                       <input className="form-check-input" type="checkbox" id="hasMinimumOrder" checked={Boolean(values.hasMinimumOrder)} onChange={change('hasMinimumOrder')} disabled={saving} />
                       <label className="form-check-label fw-semibold" htmlFor="hasMinimumOrder">Terapkan Minimal Order</label>
@@ -300,10 +304,6 @@ const ServiceForm = () => {
                       />
                       <div className="form-text">Jumlah minimum pesanan dalam satuan layanan yang dipilih.</div>
                     </>}
-                  </CCol>
-                  <CCol xs={12} md={6}>
-                    <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
-                    <div className="d-flex gap-2"><CFormInput type="number" min="1" max="3650" placeholder="Contoh: 2" value={values.duration} onChange={change('duration')} required /><CFormSelect value={values.durationUnit} onChange={change('durationUnit')} style={{ maxWidth: 150 }} options={[{ label: 'Jam', value: 'Jam' }, { label: 'Hari', value: 'Hari' }]} /></div>
                   </CCol>
                 </CRow>
               </div>
