@@ -25,7 +25,14 @@ class Service extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (Service $service) => $service->serviceId ??= (string) Str::uuid());
+        static::creating(function (Service $service) {
+            $service->serviceId ??= (string) Str::uuid();
+            $service->createBy ??= auth()->id();
+        });
+
+        static::updating(function (Service $service) {
+            $service->updateBy = auth()->id();
+        });
     }
 
     public function serviceType()
