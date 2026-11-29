@@ -137,7 +137,7 @@ const ServiceList = () => {
 
   const columns = [
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * pageSize + index + 1 },
-    { key: 'name', title: 'Nama Layanan', render: (row) => <div><div className="fw-semibold">{row.name}</div><small className="text-body-secondary">{row.serviceType?.name || '-'}</small></div> },
+    { key: 'name', title: 'Nama Layanan', render: (row) => <div className="fw-semibold">{row.name}</div> },
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit?.symbol || row.unit?.name || '-' },
     { key: 'minimumOrder', title: 'Minimal Order', width: 130, render: (row) => row.hasMinimumOrder ? `${formatQuantity(row.minimumOrder)} ${row.unit?.symbol || row.unit?.name || ''}`.trim() : '-' },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => `${row.duration} ${row.durationUnit}` },
