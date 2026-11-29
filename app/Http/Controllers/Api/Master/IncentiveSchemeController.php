@@ -7,7 +7,6 @@ use App\Models\Master\IncentiveScheme;
 use App\Models\Master\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
@@ -22,7 +21,7 @@ class IncentiveSchemeController extends Controller
 
     public function index(Request $request)
     {
-        $query = IncentiveScheme::query()->withCount('details')->orderBy('name');
+        $query = IncentiveScheme::query()->with(['details.service:serviceId,name'])->withCount('details')->orderBy('createdAt', 'desc');
         if ($search = trim($request->string('search')->toString())) {
             $query->where('name', 'ilike', "%{$search}%");
         }
@@ -34,9 +33,7 @@ class IncentiveSchemeController extends Controller
         return response()->json([
             'data' => $paginator->getCollection()->map(fn ($scheme) => [
                 'incentiveSchemeId' => $scheme->incentiveSchemeId,
-                'name' => $scheme->name,
-                'description' => $scheme->description,
-                'isActive' => (bool) $scheme->isActive,
+                'service_names' => $scheme->details->pluck('service.name')->filter()->unique()->values(),
                 'details_count' => $scheme->details_count,
             ])->values(),
             'current_page' => $paginator->currentPage(),
