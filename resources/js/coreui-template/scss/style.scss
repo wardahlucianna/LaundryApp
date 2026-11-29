@@ -598,3 +598,93 @@ small {
     padding: .9rem;
   }
 }
+
+
+/* Polished data table appearance for list pages */
+.role-list-page .role-table {
+  --cui-table-bg: #FFFFFF;
+  --cui-table-color: #26364B;
+  --cui-table-hover-bg: #F5F8FC;
+  --cui-table-hover-color: #172A45;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+  background: #FFFFFF;
+}
+
+.role-list-page .role-table thead th {
+  padding: .95rem 1rem;
+  background: #F3F6FA;
+  color: #52647B;
+  border-top: 1px solid #E7ECF2;
+  border-bottom: 1px solid #E1E7EF;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.role-list-page .role-table thead th:first-child {
+  border-top-left-radius: .55rem;
+}
+
+.role-list-page .role-table thead th:last-child {
+  border-top-right-radius: .55rem;
+}
+
+.role-list-page .role-table tbody td {
+  padding: .95rem 1rem;
+  background: #FFFFFF;
+  color: #334155;
+  border-bottom: 1px solid #EDF1F5;
+  vertical-align: middle;
+  transition: background-color .15s ease;
+}
+
+.role-list-page .role-table tbody tr:nth-child(even) > td {
+  background: #FAFBFD;
+}
+
+.role-list-page .role-table tbody tr:hover > td {
+  background: #F1F5FA;
+  color: #172A45;
+}
+
+.role-list-page .role-table tbody tr:last-child td {
+  border-bottom-color: #E7ECF2;
+}
+
+.role-list-page .role-table .fw-semibold {
+  color: #243B59;
+  font-weight: 650 !important;
+}
+
+.role-list-page .role-table .badge {
+  padding: .35rem .6rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+.role-list-page .role-table .table-actions .btn {
+  border-radius: .55rem;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.role-list-page .role-table .table-actions .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(23, 42, 69, .10);
+}
+
+.role-list-page .role-table + * {
+  margin-top: .25rem;
+}
+
+@media (max-width: 576px) {
+  .role-list-page .role-table thead th,
+  .role-list-page .role-table tbody td {
+    padding: .75rem .7rem;
+  }
+}
