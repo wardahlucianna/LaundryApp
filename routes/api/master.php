@@ -52,6 +52,7 @@ Route::middleware('auth:web')->group(function () {
 
     Route::get('/permission-groups/options', [PermissionGroupController::class, 'options'])->middleware('permission:FEATURE_VIEW');
     Route::get('/permission-groups/management', [PermissionGroupController::class, 'managementIndex'])->middleware('permission:FEATURE_VIEW');
+    Route::get('/permission-groups/management/paginated', [PermissionGroupController::class, 'managementPaginatedIndex'])->middleware('permission:FEATURE_VIEW');
     Route::get('/permission-groups/{permissionGroup}/form', [PermissionGroupController::class, 'managementForm'])->middleware('permission:FEATURE_VIEW');
     Route::get('/permission-groups', [PermissionGroupController::class, 'index'])->middleware('permission:FEATURE_VIEW');
     Route::get('/permission-groups/{permissionGroup}', [PermissionGroupController::class, 'show'])->middleware('permission:FEATURE_VIEW');
