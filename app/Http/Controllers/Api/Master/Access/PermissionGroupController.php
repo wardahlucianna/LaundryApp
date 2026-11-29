@@ -38,7 +38,7 @@ class PermissionGroupController extends Controller
         $selectedId = $request->query('selectedId');
 
         $groups = PermissionGroup::query()
-            ->select(['groupFeatureId', 'name', 'isActive'])
+            ->select(['groupFeatureId', 'name'])
             ->where(function ($query) use ($selectedId) {
                 $query->where('isActive', true);
 
@@ -52,7 +52,6 @@ class PermissionGroupController extends Controller
             ->map(fn (PermissionGroup $group) => [
                 'groupFeatureId' => $group->groupFeatureId,
                 'name' => $group->name,
-                'isActive' => $group->isActive,
             ]);
 
         return response()->json(['data' => $groups]);
