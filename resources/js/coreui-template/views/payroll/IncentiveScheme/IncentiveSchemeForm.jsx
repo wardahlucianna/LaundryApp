@@ -345,27 +345,29 @@ const IncentiveSchemeForm = () => {
                         <strong>Periode Tarif {periodIndex + 1}</strong>
                         <CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi Periode</CButton>
                       </div>
-                      <CRow className="g-3 mb-3">
-                        <CCol xs={12} md={4}>
-                          <label className="form-label fw-semibold">Mulai Berlaku</label>
-                          <div className="position-relative">
-                            <div className="form-control bg-body-secondary">{formatDate(period.startDate) || '-'}</div>
-                            <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
-                            </span>
-                          </div>
-                        </CCol>
-                        <CCol xs={12} md={4}>
-                          <label className="form-label fw-semibold">Akhir Berlaku</label>
-                          <div className="position-relative">
-                            <div className="form-control bg-body-secondary">{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
-                            <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
-                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
-                            </span>
-                          </div>
-                          <div className="form-text">{period.endDate ? 'Tarif berakhir pada tanggal ini.' : 'Tidak dibatasi sampai ada periode tarif baru.'}</div>
-                        </CCol>
-                      </CRow>
+                      {!isEditingThisPeriod && (
+                        <CRow className="g-3 mb-3">
+                          <CCol xs={12} md={4}>
+                            <label className="form-label fw-semibold">Mulai Berlaku</label>
+                            <div className="position-relative">
+                              <div className="form-control bg-body-secondary">{formatDate(period.startDate) || '-'}</div>
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                              </span>
+                            </div>
+                          </CCol>
+                          <CCol xs={12} md={4}>
+                            <label className="form-label fw-semibold">Akhir Berlaku</label>
+                            <div className="position-relative">
+                              <div className="form-control bg-body-secondary">{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                              </span>
+                            </div>
+                            <div className="form-text">{period.endDate ? 'Tarif berakhir pada tanggal ini.' : 'Tidak dibatasi sampai ada periode tarif baru.'}</div>
+                          </CCol>
+                        </CRow>
+                      )}
                       {editingPeriodId === period.incentivePeriodId ? (
                         <div className="border-top pt-3 mt-3">
                           {(values.rateGroups || []).map(group => {
@@ -403,7 +405,7 @@ const IncentiveSchemeForm = () => {
                                                 <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
                                               </label>
                                             </td>
-                                            <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{service?.unit?.symbol || '-'}</span></td>
+                                            <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
                                             <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                           </tr>
                                         ))}
@@ -433,7 +435,7 @@ const IncentiveSchemeForm = () => {
                               {period.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3 fw-semibold">{rate.processStageName || '-'}</td>
-                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
+                                  <td className="py-3"><span>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
                                   <td className="pe-3 py-3"><span className="d-inline-flex align-items-center rounded-2 px-2 py-1 fw-semibold text-primary" style={{ backgroundColor: "var(--cui-primary-bg-subtle)", minWidth: "120px", justifyContent: "flex-end" }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
                                 </tr>
                               ))}
@@ -478,7 +480,7 @@ const IncentiveSchemeForm = () => {
                               {group.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
-                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{service?.unit?.symbol || '-'}</span></td>
+                                  <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
                                   <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
                               ))}
