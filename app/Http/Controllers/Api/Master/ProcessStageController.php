@@ -9,6 +9,23 @@ use Illuminate\Validation\Rule;
 
 class ProcessStageController extends Controller
 {
+    public function options()
+    {
+        $processStages = ProcessStage::query()
+            ->select(['processStageId', 'name', 'description', 'isActive'])
+            ->orderBy('name')
+            ->get()
+            ->map(fn (ProcessStage $stage) => [
+                'processStageId' => $stage->processStageId,
+                'name' => $stage->name,
+                'description' => $stage->description,
+                'isActive' => (bool) $stage->isActive,
+            ])
+            ->values();
+
+        return response()->json(['data' => $processStages]);
+    }
+
     public function index(Request $request)
     {
         $query = ProcessStage::query()->orderBy('name');
