@@ -1,36 +1,36 @@
 <?php
 
-namespace App\Http\Controllers\Api\Master\Access;
+namespace App\\Http\\Controllers\\Api\\Master\\Access;
 
-use App\Http\Controllers\Controller;
-use App\Models\Access\PermissionGroup;
-use Illuminate\Http\Request;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Access\\PermissionGroup;
+use Illuminate\\Http\\Request;
 
 class PermissionGroupController extends Controller
 {
     public function index(Request $request)
     {
-        // Field yang digunakan tabel FE: ID untuk aksi, ikon, nama,
-        // urutan, status, dan jumlah fitur. Kolom lainnya tidak dikirim.
-        $paginator = PermissionGroup::query()
+        // FE melakukan pencarian, filter status, dan pagination secara lokal.
+        // Karena itu BE cukup mengirim daftar data tanpa metadata paginator.
+        $perPage = min(max($request->integer('per_page', 100), 1), 100);
+
+        $groups = PermissionGroup::query()
             ->select(['groupFeatureId', 'icon', 'name', 'ordering', 'isActive'])
             ->withCount('features')
             ->orderBy('ordering')
             ->orderBy('name')
-            ->paginate(min(max($request->integer('per_page', 100), 1), 100));
-
-        $paginator->setCollection(
-            $paginator->getCollection()->map(fn (PermissionGroup $group) => [
+            ->limit($perPage)
+            ->get()
+            ->map(fn (PermissionGroup $group) => [
                 'groupFeatureId' => $group->groupFeatureId,
                 'icon' => $group->icon,
                 'name' => $group->name,
                 'ordering' => $group->ordering,
                 'isActive' => $group->isActive,
                 'features_count' => $group->features_count,
-            ])
-        );
+            ]);
 
-        return response()->json($paginator);
+        return response()->json(['data' => $groups]);
     }
 
     public function options(Request $request)
@@ -38,9 +38,10 @@ class PermissionGroupController extends Controller
         $selectedId = $request->query('selectedId');
 
         $groups = PermissionGroup::query()
-            ->select('groupFeatureId', 'name', 'isActive', 'ordering')
+            ->select(['groupFeatureId', 'name', 'isActive'])
             ->where(function ($query) use ($selectedId) {
                 $query->where('isActive', true);
+
                 if ($selectedId) {
                     $query->orWhere('groupFeatureId', $selectedId);
                 }
@@ -59,18 +60,14 @@ class PermissionGroupController extends Controller
 
     public function show(PermissionGroup $permissionGroup)
     {
-        $group = $permissionGroup->fresh();
-        $group->loadCount('features');
-
-        // Fields used by the edit form and group detail view.
+        // Form edit hanya membutuhkan field berikut.
         return response()->json([
             'data' => [
-                'groupFeatureId' => $group->groupFeatureId,
-                'name' => $group->name,
-                'icon' => $group->icon,
-                'ordering' => $group->ordering,
-                'isActive' => $group->isActive,
-                'features_count' => $group->features_count,
+                'groupFeatureId' => $permissionGroup->groupFeatureId,
+                'name' => $permissionGroup->name,
+                'icon' => $permissionGroup->icon,
+                'ordering' => $permissionGroup->ordering,
+                'isActive' => $permissionGroup->isActive,
             ],
         ]);
     }
@@ -83,6 +80,7 @@ class PermissionGroupController extends Controller
             'ordering' => ['required', 'integer', 'min:1'],
             'isActive' => ['sometimes', 'boolean'],
         ]);
+
         PermissionGroup::create($data);
 
         return response()->json(['message' => 'Kelompok fitur berhasil ditambahkan.'], 201);
@@ -96,6 +94,7 @@ class PermissionGroupController extends Controller
             'ordering' => ['sometimes', 'required', 'integer', 'min:1'],
             'isActive' => ['sometimes', 'boolean'],
         ]);
+
         $permissionGroup->update($data);
 
         return response()->json(['message' => 'Kelompok fitur berhasil diperbarui.']);
@@ -104,9 +103,13 @@ class PermissionGroupController extends Controller
     public function destroy(PermissionGroup $permissionGroup)
     {
         if ($permissionGroup->features()->exists()) {
-            return response()->json(['message' => 'Kelompok masih memiliki fitur. Pindahkan atau hapus fiturnya terlebih dahulu.'], 422);
+            return response()->json([
+                'message' => 'Kelompok masih memiliki fitur. Pindahkan atau hapus fiturnya terlebih dahulu.',
+            ], 422);
         }
+
         $permissionGroup->delete();
+
         return response()->json(['message' => 'Kelompok fitur berhasil dihapus.']);
     }
 }
