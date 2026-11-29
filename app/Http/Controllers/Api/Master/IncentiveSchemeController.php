@@ -181,21 +181,45 @@ class IncentiveSchemeController extends Controller
 
     private function syncRates(IncentiveScheme $scheme, array $rates, ?string $actorId): void
     {
-        // Keep history: existing rates are not overwritten or deleted.
         foreach ($rates as $rate) {
             $same = $scheme->details()
                 ->where('serviceId', $rate['serviceId'])
                 ->where('processStageId', $rate['processStageId'])
                 ->whereDate('startDate', $rate['startDate'])
+                ->lockForUpdate()
                 ->first();
 
             if ($same) {
-                $same->update([
-                    'calculationUnit' => $rate['calculationUnit'],
-                    'amount' => $rate['amount'],
-                    'endDate' => $rate['endDate'] ?? null,
-                    'updateBy' => $actorId,
-                ]);
+                // A rate's amount and identity are historical facts. Only allow
+                // its end date to be shortened when a newer rate is introduced.
+                if (
+                    (float) $same->amount !== (float) $rate['amount']
+                    || $same->calculationUnit !== $rate['calculationUnit']
+                ) {
+                    throw ValidationException::withMessages([
+                        'details' => 'Tarif yang sudah tersimpan tidak dapat diubah. Tambahkan tarif baru dengan tanggal mulai berlaku yang baru.',
+                    ]);
+                }
+
+                $requestedEndDate = $rate['endDate'] ?? null;
+                $currentEndDate = $same->endDate?->format('Y-m-d');
+
+                if ($requestedEndDate !== $currentEndDate) {
+                    $canShorten = $requestedEndDate !== null
+                        && ($currentEndDate === null || $requestedEndDate < $currentEndDate);
+
+                    if (!$canShorten) {
+                        throw ValidationException::withMessages([
+                            'details' => 'Periode tarif lama tidak dapat diperpanjang atau dibuka kembali. Buat tarif baru untuk perubahan berikutnya.',
+                        ]);
+                    }
+
+                    $same->update([
+                        'endDate' => $requestedEndDate,
+                        'updateBy' => $actorId,
+                    ]);
+                }
+
                 continue;
             }
 
