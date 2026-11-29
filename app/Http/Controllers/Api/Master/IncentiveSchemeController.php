@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 
 class IncentiveSchemeController extends Controller
 {
@@ -97,9 +98,6 @@ class IncentiveSchemeController extends Controller
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120', Rule::unique('incentiveSchemes', 'name')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
-            'description' => ['nullable', 'string', 'max:500'],
-            'isActive' => ['required', 'boolean'],
             'details' => ['required', 'array'],
             'details.*.serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($query) => $query->where('isActive', true))],
             'details.*.processStageId' => ['required', 'uuid', Rule::exists('processStages', 'processStageId')->where(fn ($query) => $query->where('isActive', true))],
@@ -174,7 +172,12 @@ class IncentiveSchemeController extends Controller
         $validated['details'] = $rates;
 
         return [
-            'scheme' => ['name' => $validated['name'], 'description' => $validated['description'] ?? null, 'isActive' => $validated['isActive']],
+            'scheme' => [
+                // Internal identifier only; users manage rates by service and effective period.
+                'name' => $scheme?->name ?? ('INS-' . Str::uuid()),
+                'description' => null,
+                'isActive' => $scheme?->isActive ?? true,
+            ],
             'details' => $validated['details'],
         ];
     }
