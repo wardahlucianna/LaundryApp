@@ -26,6 +26,13 @@ class Outlet extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (Outlet $outlet) => $outlet->outletId ??= (string) Str::uuid());
+        static::creating(function (Outlet $outlet) {
+            $outlet->outletId ??= (string) Str::uuid();
+            $outlet->createBy ??= auth()->id();
+        });
+
+        static::updating(function (Outlet $outlet) {
+            $outlet->updateBy = auth()->id();
+        });
     }
 }
