@@ -437,7 +437,7 @@ const IncentiveSchemeForm = () => {
                                   </div>
                                 )}
                                 <div className="d-flex justify-content-end gap-2 mt-3">
-                                  <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Batal</CButton>
+                                  <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Kembali</CButton>
                                   <CButton size="sm" color="primary" type="button" onClick={event => save(event, group.groupId)} disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan Koreksi'}</CButton>
                                 </div>
                               </div>
