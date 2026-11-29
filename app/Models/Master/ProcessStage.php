@@ -20,7 +20,14 @@ class ProcessStage extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (ProcessStage $stage) => $stage->processStageId ??= (string) Str::uuid());
+        static::creating(function (ProcessStage $stage) {
+            $stage->processStageId ??= (string) Str::uuid();
+            $stage->createBy ??= auth()->id();
+        });
+
+        static::updating(function (ProcessStage $stage) {
+            $stage->updateBy = auth()->id();
+        });
     }
 
     public function services()
