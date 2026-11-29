@@ -382,11 +382,11 @@ const IncentiveSchemeForm = () => {
                                 ) : (
                                   <div className="table-responsive border rounded-3 overflow-hidden">
                                     <table className="table table-hover align-middle mb-0">
-                                      <thead className="table-light">
+                                      <thead>
                                         <tr>
-                                          <th className="py-3 ps-3 text-uppercase small text-body-secondary">Tahapan Proses</th>
-                                          <th className="py-3 text-uppercase small text-body-secondary" style={{ width: '150px' }}>Satuan</th>
-                                          <th className="py-3 pe-3 text-uppercase small text-body-secondary" style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
+                                          <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                          <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '150px' }}>Satuan</th>
+                                          <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -416,11 +416,11 @@ const IncentiveSchemeForm = () => {
                       ) : (
                         <div className="table-responsive border rounded-3 overflow-hidden">
                           <table className="table table-hover align-middle mb-0">
-                            <thead className="table-light">
+                            <thead>
                               <tr>
-                                <th className="py-3 ps-3 text-uppercase small text-body-secondary">Tahapan Proses</th>
-                                <th className="py-3 text-uppercase small text-body-secondary">Satuan</th>
-                                <th className="py-3 pe-3 text-uppercase small text-body-secondary">Nominal Insentif</th>
+                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Satuan</th>
+                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Nominal Insentif</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -428,7 +428,7 @@ const IncentiveSchemeForm = () => {
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3 fw-semibold">{rate.processStageName || '-'}</td>
                                   <td className="py-3"><span className="badge bg-body-secondary text-body fw-normal">{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
-                                  <td className="pe-3 py-3"><span className="fw-semibold text-primary">Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
+                                  <td className="pe-3 py-3"><span className="d-inline-flex align-items-center rounded-2 px-2 py-1 fw-semibold text-primary" style={{ backgroundColor: "var(--cui-primary-bg-subtle)", minWidth: "120px", justifyContent: "flex-end" }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -461,11 +461,11 @@ const IncentiveSchemeForm = () => {
                         </CRow>
                         <div className="table-responsive border rounded-3 overflow-hidden">
                           <table className="table table-hover align-middle mb-0">
-                            <thead className="table-light">
+                            <thead>
                               <tr>
-                                <th className="py-3 ps-3 text-uppercase small text-body-secondary">Tahapan Proses</th>
-                                <th className="py-3 text-uppercase small text-body-secondary" style={{ width: '150px' }}>Satuan</th>
-                                <th className="py-3 pe-3 text-uppercase small text-body-secondary" style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
+                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '150px' }}>Satuan</th>
+                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
                               </tr>
                             </thead>
                             <tbody>
