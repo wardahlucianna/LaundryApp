@@ -15,7 +15,7 @@ class IncentivePeriodDetail extends Model
     const UPDATED_AT = 'updatedAt';
 
     protected $fillable = ['incentivePeriodId', 'processStageId', 'amount', 'createBy', 'updateBy'];
-    protected $casts = ['amount' => 'decimal:2'];
+    protected $casts = ['amount' => 'integer'];
 
     protected static function booted(): void
     {
