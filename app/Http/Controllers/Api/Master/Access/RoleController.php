@@ -174,6 +174,17 @@ class RoleController extends Controller
                 ->delete();
         }
 
+        $featureIdsToUpdate = array_values(array_intersect($existingFeatureIds, $featureIds));
+        if ($featureIdsToUpdate !== []) {
+            DB::table('roleFeatures')
+                ->where('roleId', $role->roleId)
+                ->whereIn('featureId', $featureIdsToUpdate)
+                ->update([
+                    'updateBy' => auth()->id(),
+                    'updatedAt' => now(),
+                ]);
+        }
+
         if ($featureIdsToInsert !== []) {
             $createdAt = now();
             $userId = auth()->id();
