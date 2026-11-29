@@ -248,32 +248,43 @@ const IncentiveSchemeForm = () => {
               {selectedServiceId && (values.periods || []).length > 0 && (
                 <div className="mb-4">
                   <div className="fw-semibold mb-2">Riwayat Tarif</div>
-                  <div className="table-responsive">
-                    <table className="table table-sm align-middle">
-                      <thead>
-                        <tr>
-                          <th>Tahapan Proses</th>
-                          <th>Nominal Insentif</th>
-                          <th>Mulai Berlaku</th>
-                          <th>Akhir Berlaku</th>
-                          <th>Satuan</th>
-                          <th className="text-center">Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {values.periods.flatMap(period => period.rates.map(rate => ({ ...rate, period, startDate: period.startDate, endDate: period.endDate }))).map((rate, index) => (
-                          <tr key={index}>
-                            <td>{rate.processStageName || '-'}</td>
-                            <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
-                            <td>{rate.startDate || '-'}</td>
-                            <td>{rate.endDate || 'Tidak dibatasi'}</td>
-                            <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
-                            <td className="text-center"><CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(rate.period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi</CButton></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  {(values.periods || []).map((period, periodIndex) => (
+                    <div key={period.incentivePeriodId || periodIndex} className="border rounded p-3 mb-3">
+                      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <strong>Periode Tarif {periodIndex + 1}</strong>
+                        <CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi Periode</CButton>
+                      </div>
+                      <CRow className="g-3 mb-3">
+                        <CCol xs={12} md={4}>
+                          <CFormInput type="date" label="Mulai Berlaku" value={period.startDate || ''} readOnly disabled />
+                        </CCol>
+                        <CCol xs={12} md={4}>
+                          <CFormInput type="date" label="Akhir Berlaku" value={period.endDate || ''} readOnly disabled placeholder="Tidak dibatasi" />
+                          {!period.endDate && <div className="form-text">Tidak dibatasi</div>}
+                        </CCol>
+                      </CRow>
+                      <div className="table-responsive">
+                        <table className="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>Tahapan Proses</th>
+                              <th>Satuan</th>
+                              <th>Nominal Insentif</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {period.rates.map(rate => (
+                              <tr key={rate.processStageId}>
+                                <td>{rate.processStageName || '-'}</td>
+                                <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
+                                <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
 
