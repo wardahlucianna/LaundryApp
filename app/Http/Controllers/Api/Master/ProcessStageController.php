@@ -42,18 +42,18 @@ class ProcessStageController extends Controller
     public function store(Request $request)
     {
         $stage = ProcessStage::create($this->validatedData($request));
-        return response()->json(['data' => $stage], 201);
+        return response()->json(['data' => $this->resource($stage)], 201);
     }
 
     public function show(ProcessStage $processStage)
     {
-        return response()->json(['data' => $processStage]);
+        return response()->json(['data' => $this->resource($processStage)]);
     }
 
     public function update(Request $request, ProcessStage $processStage)
     {
         $processStage->update($this->validatedData($request, $processStage));
-        return response()->json(['data' => $processStage->fresh()]);
+        return response()->json(['data' => $this->resource($processStage->fresh())]);
     }
 
     public function destroy(ProcessStage $processStage)
@@ -66,6 +66,16 @@ class ProcessStageController extends Controller
 
         $processStage->delete();
         return response()->json(['message' => 'Tahapan proses berhasil dihapus.']);
+    }
+
+    private function resource(ProcessStage $stage): array
+    {
+        return [
+            'processStageId' => $stage->processStageId,
+            'name' => $stage->name,
+            'description' => $stage->description,
+            'isActive' => (bool) $stage->isActive,
+        ];
     }
 
     private function validatedData(Request $request, ?ProcessStage $processStage = null): array
