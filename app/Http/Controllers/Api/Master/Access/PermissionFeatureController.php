@@ -16,7 +16,6 @@ class PermissionFeatureController extends Controller
             ->select(['featureId', 'groupFeatureId', 'name', 'path', 'menuType', 'isActive'])
             ->with(['group' => fn ($groupQuery) => $groupQuery->select(['groupFeatureId', 'name'])])
             ->withCount('roles')
-            ->orderBy('ordering')
             ->orderBy('name');
         if ($search = $request->string('search')->toString()) {
             $query->where(fn ($q) => $q->where('name', 'ilike', "%{$search}%")
