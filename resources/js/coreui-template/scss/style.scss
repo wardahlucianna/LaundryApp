@@ -786,3 +786,28 @@ body {
 .role-list-page .form-select:focus {
   border-color: #8EADD1;
 }
+
+/* Rounded outer corners for the Role list table */
+.role-list-page .role-table {
+  border: 1px solid #DCE4EF;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: .75rem;
+  overflow: hidden;
+}
+
+.role-list-page .role-table thead th:first-child {
+  border-top-left-radius: .7rem;
+}
+
+.role-list-page .role-table thead th:last-child {
+  border-top-right-radius: .7rem;
+}
+
+.role-list-page .role-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: .7rem;
+}
+
+.role-list-page .role-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: .7rem;
+}
