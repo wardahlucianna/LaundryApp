@@ -902,3 +902,74 @@ main {
 .role-form-page .role-status-box .role-status-switch .form-check-input {
   margin-top: .1rem;
 }
+
+
+/* Consistent permission checklist borders and controls on Role forms */
+.role-form-page .role-permission-checkbox .form-check-input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: .15rem;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD7E5;
+  border-radius: .3rem;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:checked {
+  background-color: #2F5F98;
+  border-color: #2F5F98;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:focus {
+  border-color: #8EADD1;
+  box-shadow: 0 0 0 .2rem rgba(47, 95, 152, .12);
+}
+
+.role-form-page .role-permission-checkbox .form-check-label {
+  padding-left: .25rem;
+  color: #26364B;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:disabled {
+  background-color: #F5F7FA;
+  border-color: #DCE4EF;
+  opacity: .8;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:checked:disabled {
+  background-color: #7895B8;
+  border-color: #7895B8;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:checked:disabled ~ .form-check-label {
+  color: #64748B;
+}
+
+.role-form-page .role-permission-checkbox .form-check-label {
+  cursor: pointer;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:not(:disabled) {
+  cursor: pointer;
+}
+
+.role-form-page .role-permission-checkbox .form-check-input:not(:checked):hover {
+  border-color: #8EADD1;
+}
+
+.role-form-page .role-form-card .card {
+  border-color: #D4DFEC !important;
+  border-radius: .75rem;
+  box-shadow: 0 2px 8px rgba(35, 58, 87, .035);
+}
+
+.role-form-page .role-form-card .card > .card-header {
+  background: #F5F8FC;
+  border-bottom: 1px solid #D4DFEC;
+  color: #263B5A;
+}
