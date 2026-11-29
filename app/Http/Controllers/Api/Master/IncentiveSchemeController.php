@@ -103,6 +103,12 @@ class IncentiveSchemeController extends Controller
             'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
         ]);
 
+        foreach ($validated['details'] as $rate) {
+            if (!empty($rate['endDate']) && $rate['endDate'] < $rate['startDate']) {
+                throw ValidationException::withMessages(['details' => 'Tanggal akhir tarif tidak boleh lebih awal dari tanggal mulai berlaku.']);
+            }
+        }
+
         // Close an earlier rate automatically when a later rate for the same
         // service type and process stage is introduced.
         $rates = $validated['details'];
