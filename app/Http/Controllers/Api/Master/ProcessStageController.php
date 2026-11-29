@@ -12,14 +12,12 @@ class ProcessStageController extends Controller
     public function options()
     {
         $processStages = ProcessStage::query()
-            ->select(['processStageId', 'name', 'description', 'isActive'])
+            ->select(['processStageId', 'name'])
             ->orderBy('name')
             ->get()
             ->map(fn (ProcessStage $stage) => [
                 'processStageId' => $stage->processStageId,
                 'name' => $stage->name,
-                'description' => $stage->description,
-                'isActive' => (bool) $stage->isActive,
             ])
             ->values();
 
