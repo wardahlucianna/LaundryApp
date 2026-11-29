@@ -163,10 +163,12 @@ const IncentiveSchemeForm = () => {
               <hr className="my-4" />
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div>
-                  <div className="fw-semibold">Daftar Tarif Insentif</div>
-                  <div className="small text-body-secondary">Pilih layanan untuk menampilkan seluruh tahapan prosesnya. Kamu cukup mengisi nominal insentif pada setiap tahapan. Satuan mengikuti layanan.</div>
+                  <div className="fw-semibold">Tarif Insentif per Layanan</div>
+                  <div className="small text-body-secondary">
+                    Setiap periode layanan memiliki tarif untuk masing-masing tahapan proses. Layanan yang sama boleh ditambahkan kembali dengan tanggal mulai berlaku yang berbeda. Satuan otomatis mengikuti satuan layanan.
+                  </div>
                 </div>
-                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Layanan</CButton>
+                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Periode Tarif</CButton>
               </div>
 
               {(values.details || []).length > 0 && (
@@ -211,14 +213,17 @@ const IncentiveSchemeForm = () => {
                 return (
                   <CCard key={group.groupId} className="border mb-3">
                     <CCardHeader className="d-flex justify-content-between align-items-center py-2">
-                      <strong className="small">Layanan {groupIndex + 1}{service ? ` — ${service.name}` : ''}</strong>
+                      <div>
+                        <strong className="small">{service ? service.name : `Periode Tarif ${groupIndex + 1}`}</strong>
+                        <div className="small text-body-secondary">Satu periode berlaku untuk seluruh tahapan layanan ini</div>
+                      </div>
                       <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Hapus</CButton>
                     </CCardHeader>
                     <CCardBody>
                       <CRow className="g-3 mb-3">
                         <CCol xs={12} md={6}>
                           <CFormSelect
-                            label={<span>Layanan <span className="text-danger">*</span></span>}
+                            label={<span>Pilih Layanan <span className="text-danger">*</span></span>}
                             value={group.serviceId}
                             onChange={e => changeGroupService(group.groupId, e.target.value)}
                             options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(item => ({ label: item.name, value: item.serviceId }))]}
@@ -227,7 +232,7 @@ const IncentiveSchemeForm = () => {
                           />
                         </CCol>
                         <CCol xs={12} md={3}>
-                          <CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving || !group.serviceId} />
+                          <CFormInput type="date" label={<span>Tanggal Mulai Berlaku <span className="text-danger">*</span></span>} value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving || !group.serviceId} />
                         </CCol>
                         <CCol xs={12} md={3}>
                           <CFormInput type="date" label="Akhir Berlaku (Opsional)" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving || !group.serviceId} />
@@ -240,7 +245,7 @@ const IncentiveSchemeForm = () => {
                         <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
                       ) : (
                         <>
-                          <div className="small fw-semibold mb-2">Tahapan Proses</div>
+                          <div className="small fw-semibold mb-2">Rincian Insentif per Tahapan</div>
                           <div className="table-responsive">
                             <table className="table table-sm align-middle mb-0">
                               <thead>
