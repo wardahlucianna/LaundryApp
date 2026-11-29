@@ -9,33 +9,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Str;
 
 class IncentiveSchemeController extends Controller
 {
     public function options()
     {
-        return response()->json(['data' => IncentiveScheme::query()
-            ->where('isActive', true)->orderBy('name')
-            ->get(['incentiveSchemeId', 'name'])]);
+        return response()->json(['data' => IncentiveScheme::with('service:serviceId,name')
+            ->orderBy('createdAt', 'desc')->get()->map(fn ($scheme) => [
+                'incentiveSchemeId' => $scheme->incentiveSchemeId,
+                'serviceId' => $scheme->serviceId,
+                'name' => $scheme->service?->name,
+            ])]);
     }
 
     public function index(Request $request)
     {
-        $query = IncentiveScheme::query()->with(['details.service:serviceId,name'])->withCount('details')->orderBy('createdAt', 'desc');
+        $query = IncentiveScheme::with(['service:serviceId,name', 'periods.details'])
+            ->orderBy('createdAt', 'desc');
         if ($search = trim($request->string('search')->toString())) {
-            $query->where('name', 'ilike', "%{$search}%");
-        }
-        if ($request->has('isActive')) {
-            $query->where('isActive', $request->boolean('isActive'));
+            $query->whereHas('service', fn ($q) => $q->where('name', 'ilike', "%{$search}%"));
         }
         $paginator = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
 
         return response()->json([
             'data' => $paginator->getCollection()->map(fn ($scheme) => [
                 'incentiveSchemeId' => $scheme->incentiveSchemeId,
-                'service_names' => $scheme->details->pluck('service.name')->filter()->unique()->values(),
-                'details_count' => $scheme->details_count,
+                'serviceId' => $scheme->serviceId,
+                'service_name' => $scheme->service?->name,
+                'period_count' => $scheme->periods->count(),
+                'details_count' => $scheme->periods->sum(fn ($period) => $period->details->count()),
             ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
@@ -52,15 +54,12 @@ class IncentiveSchemeController extends Controller
         $actorId = $request->user()?->getAuthIdentifier();
 
         $scheme = DB::transaction(function () use ($data, $actorId) {
-            $scheme = IncentiveScheme::create([
-                ...$data['scheme'],
-                'createBy' => $actorId,
-            ]);
-            $this->syncRates($scheme, $data['details'], $actorId);
+            $scheme = IncentiveScheme::create(['serviceId' => $data['serviceId'], 'createBy' => $actorId]);
+            $this->createPeriods($scheme, $data['periods'], $actorId);
             return $scheme;
         });
 
-        return response()->json(['data' => $this->resource($scheme->fresh()), 'message' => 'Master insentif berhasil dibuat.'], 201);
+        return response()->json(['data' => $this->resource($scheme), 'message' => 'Master insentif berhasil dibuat.'], 201);
     }
 
     public function show(IncentiveScheme $incentiveScheme)
@@ -74,193 +73,114 @@ class IncentiveSchemeController extends Controller
         $actorId = $request->user()?->getAuthIdentifier();
 
         DB::transaction(function () use ($incentiveScheme, $data, $actorId) {
-            $incentiveScheme->update([
-                ...$data['scheme'],
-                'updateBy' => $actorId,
-            ]);
-            $this->syncRates($incentiveScheme, $data['details'], $actorId);
+            $this->createPeriods($incentiveScheme, $data['periods'], $actorId);
         });
 
-        return response()->json(['data' => $this->resource($incentiveScheme->fresh()), 'message' => 'Master insentif berhasil diperbarui.']);
+        return response()->json(['data' => $this->resource($incentiveScheme), 'message' => 'Tarif insentif berhasil diperbarui.']);
     }
 
     public function destroy(IncentiveScheme $incentiveScheme)
     {
-        $incentiveScheme->update([
-            'isActive' => false,
-            'updateBy' => request()->user()?->getAuthIdentifier(),
-        ]);
-        return response()->json(['message' => 'Master insentif berhasil dinonaktifkan.']);
+        $incentiveScheme->delete();
+        return response()->json(['message' => 'Master insentif berhasil dihapus.']);
     }
 
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
     {
         $validated = $request->validate([
-            'details' => ['required', 'array'],
-            'details.*.serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($query) => $query->where('isActive', true))],
-            'details.*.processStageId' => ['required', 'uuid', Rule::exists('processStages', 'processStageId')->where(fn ($query) => $query->where('isActive', true))],
-            'details.*.amount' => ['required', 'numeric', 'min:0'],
-            'details.*.startDate' => ['required', 'date'],
-            'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
+            'serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($q) => $q->where('isActive', true))],
+            'periods' => ['required', 'array', 'min:1'],
+            'periods.*.startDate' => ['required', 'date'],
+            'periods.*.endDate' => ['nullable', 'date'],
+            'periods.*.rates' => ['required', 'array', 'min:1'],
+            'periods.*.rates.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId'],
+            'periods.*.rates.*.amount' => ['required', 'numeric', 'min:0'],
         ]);
 
-        if (!$scheme && count($validated['details']) < 1) {
-            throw ValidationException::withMessages(['details' => 'Tambahkan minimal satu tarif insentif.']);
+        if ($scheme && $scheme->serviceId !== $validated['serviceId']) {
+            throw ValidationException::withMessages(['serviceId' => 'Layanan pada master insentif tidak dapat diganti.']);
         }
 
-        $serviceIds = collect($validated['details'])->pluck('serviceId')->unique();
-        if ($serviceIds->count() > 1) {
-            throw ValidationException::withMessages([
-                'details' => 'Satu pengaturan insentif hanya boleh menggunakan satu layanan. Tambahkan periode tarif untuk layanan yang sama.',
-            ]);
+        $service = Service::with(['unit', 'processStages'])->findOrFail($validated['serviceId']);
+        if (!$service->unit) {
+            throw ValidationException::withMessages(['serviceId' => 'Satuan layanan belum tersedia.']);
         }
 
-        foreach ($validated['details'] as $index => $rate) {
-            if (!empty($rate['endDate']) && $rate['endDate'] < $rate['startDate']) {
-                throw ValidationException::withMessages(['details' => 'Tanggal akhir tarif tidak boleh lebih awal dari tanggal mulai berlaku.']);
+        foreach ($validated['periods'] as $i => $period) {
+            if (!empty($period['endDate']) && $period['endDate'] < $period['startDate']) {
+                throw ValidationException::withMessages(["periods.$i.endDate" => 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai.']);
             }
-
-            $service = Service::query()->with(['unit', 'processStages'])
-                ->where('serviceId', $rate['serviceId'])
-                ->where('isActive', true)
-                ->first();
-
-            if (!$service || !$service->unit) {
-                throw ValidationException::withMessages(["details.{$index}.serviceId" => 'Layanan tidak aktif atau satuan layanan belum tersedia.']);
-            }
-
-            $stage = $service->processStages->firstWhere('processStageId', $rate['processStageId']);
-            if (!$stage || !$stage->isActive) {
-                throw ValidationException::withMessages(["details.{$index}.processStageId" => 'Tahapan yang dipilih tidak aktif atau tidak termasuk dalam layanan tersebut.']);
-            }
-
-            $validated['details'][$index]['serviceTypeId'] = $service->serviceTypeId;
-            $validated['details'][$index]['calculationUnit'] = $service->unit->symbol;
-        }
-
-        // Close an earlier rate automatically when a later rate for the same
-        // service and process stage is introduced.
-        $rates = $validated['details'];
-        foreach ($rates as $index => $rate) {
-            $nextStart = null;
-            foreach ($rates as $otherIndex => $other) {
-                if ($index === $otherIndex
-                    || $rate['serviceId'] !== $other['serviceId']
-                    || $rate['processStageId'] !== $other['processStageId']
-                    || $other['startDate'] <= $rate['startDate']) {
-                    continue;
-                }
-                if ($nextStart === null || $other['startDate'] < $nextStart) {
-                    $nextStart = $other['startDate'];
-                }
-            }
-
-            if ($nextStart !== null) {
-                $lastValidDate = date('Y-m-d', strtotime($nextStart . ' -1 day'));
-                if (empty($rate['endDate']) || $rate['endDate'] > $lastValidDate) {
-                    $rates[$index]['endDate'] = $lastValidDate;
+            foreach ($period['rates'] as $j => $rate) {
+                $stage = $service->processStages->firstWhere('processStageId', $rate['processStageId']);
+                if (!$stage || !$stage->isActive) {
+                    throw ValidationException::withMessages(["periods.$i.rates.$j.processStageId" => 'Tahapan tidak aktif atau bukan bagian dari layanan ini.']);
                 }
             }
         }
 
-        foreach ($rates as $index => $rate) {
-            foreach (array_slice($rates, $index + 1, null, true) as $other) {
-                if ($rate['serviceId'] !== $other['serviceId'] || $rate['processStageId'] !== $other['processStageId']) continue;
-                $aEnd = $rate['endDate'] ?? '9999-12-31';
+        $periods = $validated['periods'];
+        foreach ($periods as $i => $period) {
+            foreach (array_slice($periods, $i + 1) as $other) {
+                $aEnd = $period['endDate'] ?? '9999-12-31';
                 $bEnd = $other['endDate'] ?? '9999-12-31';
-                if ($rate['startDate'] <= $bEnd && $other['startDate'] <= $aEnd) {
-                    throw ValidationException::withMessages(['details' => 'Periode tarif untuk layanan dan tahapan yang sama tidak boleh tumpang tindih.']);
+                if ($period['startDate'] <= $bEnd && $other['startDate'] <= $aEnd) {
+                    throw ValidationException::withMessages(['periods' => 'Periode tarif tidak boleh tumpang tindih.']);
                 }
             }
         }
 
-        $validated['details'] = $rates;
-
-        return [
-            'scheme' => [
-                // Internal identifier only; users manage rates by service and effective period.
-                'name' => $scheme?->name ?? ('INS-' . Str::uuid()),
-                'description' => null,
-                'isActive' => $scheme?->isActive ?? true,
-            ],
-            'details' => $validated['details'],
-        ];
+        return ['serviceId' => $validated['serviceId'], 'periods' => $periods];
     }
 
-    private function syncRates(IncentiveScheme $scheme, array $rates, ?string $actorId): void
+    private function createPeriods(IncentiveScheme $scheme, array $periods, ?string $actorId): void
     {
-        foreach ($rates as $rate) {
-            $same = $scheme->details()
-                ->where('serviceId', $rate['serviceId'])
-                ->where('processStageId', $rate['processStageId'])
-                ->whereDate('startDate', $rate['startDate'])
-                ->lockForUpdate()
-                ->first();
-
-            if ($same) {
-                // A rate's amount and identity are historical facts. Only allow
-                // its end date to be shortened when a newer rate is introduced.
-                if (
-                    (float) $same->amount !== (float) $rate['amount']
-                    || $same->calculationUnit !== $rate['calculationUnit']
-                ) {
-                    throw ValidationException::withMessages([
-                        'details' => 'Tarif yang sudah tersimpan tidak dapat diubah. Tambahkan tarif baru dengan tanggal mulai berlaku yang baru.',
-                    ]);
-                }
-
-                $requestedEndDate = $rate['endDate'] ?? null;
-                $currentEndDate = $same->endDate?->format('Y-m-d');
-
-                if ($requestedEndDate !== $currentEndDate) {
-                    $canShorten = $requestedEndDate !== null
-                        && ($currentEndDate === null || $requestedEndDate < $currentEndDate);
-
-                    if (!$canShorten) {
-                        throw ValidationException::withMessages([
-                            'details' => 'Periode tarif lama tidak dapat diperpanjang atau dibuka kembali. Buat tarif baru untuk perubahan berikutnya.',
-                        ]);
+        foreach ($periods as $periodData) {
+            $existing = $scheme->periods()->whereDate('startDate', $periodData['startDate'])->first();
+            if ($existing) {
+                foreach ($periodData['rates'] as $rate) {
+                    $detail = $existing->details()->where('processStageId', $rate['processStageId'])->first();
+                    if (!$detail || (float) $detail->amount !== (float) $rate['amount']) {
+                        throw ValidationException::withMessages(['periods' => 'Tarif periode yang sudah tersimpan tidak dapat diubah. Tambahkan periode baru untuk perubahan tarif.']);
                     }
-
-                    $same->update([
-                        'endDate' => $requestedEndDate,
-                        'updateBy' => $actorId,
-                    ]);
                 }
-
                 continue;
             }
 
-            $scheme->details()->create([
-                ...$rate,
+            $period = $scheme->periods()->create([
+                'startDate' => $periodData['startDate'],
+                'endDate' => $periodData['endDate'] ?? null,
                 'createBy' => $actorId,
             ]);
+            foreach ($periodData['rates'] as $rate) {
+                $period->details()->create([
+                    'processStageId' => $rate['processStageId'],
+                    'amount' => $rate['amount'],
+                    'createBy' => $actorId,
+                ]);
+            }
         }
     }
 
     private function resource(IncentiveScheme $scheme): array
     {
+        $scheme->load(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'periods.details.processStage']);
         return [
             'incentiveSchemeId' => $scheme->incentiveSchemeId,
-            'name' => $scheme->name,
-            'description' => $scheme->description,
-            'isActive' => (bool) $scheme->isActive,
-            'details' => $scheme->details()->with(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'serviceType:serviceTypeId,name', 'processStage:processStageId,name'])
-                ->orderBy('startDate')->get()->map(fn ($rate) => [
-                    'incentiveSchemeDetailId' => $rate->incentiveSchemeDetailId,
-                    'serviceId' => $rate->serviceId,
-                    'serviceName' => $rate->service?->name,
-                    'serviceTypeName' => $rate->serviceType?->name,
-                    'processStageName' => $rate->processStage?->name,
-                    'unitName' => $rate->service?->unit?->name,
-                    'unitSymbol' => $rate->calculationUnit,
-                    'processStageId' => $rate->processStageId,
-                    'processStageName' => $rate->processStage?->name,
-                    'calculationUnit' => $rate->calculationUnit,
-                    'amount' => (string) $rate->amount,
-                    'startDate' => $rate->startDate?->format('Y-m-d'),
-                    'endDate' => $rate->endDate?->format('Y-m-d'),
+            'serviceId' => $scheme->serviceId,
+            'serviceName' => $scheme->service?->name,
+            'unitName' => $scheme->service?->unit?->name,
+            'unitSymbol' => $scheme->service?->unit?->symbol,
+            'periods' => $scheme->periods->sortBy('startDate')->values()->map(fn ($period) => [
+                'incentivePeriodId' => $period->incentivePeriodId,
+                'startDate' => $period->startDate?->format('Y-m-d'),
+                'endDate' => $period->endDate?->format('Y-m-d'),
+                'rates' => $period->details->map(fn ($detail) => [
+                    'incentivePeriodDetailId' => $detail->incentivePeriodDetailId,
+                    'processStageId' => $detail->processStageId,
+                    'processStageName' => $detail->processStage?->name,
+                    'amount' => (string) $detail->amount,
                 ])->values(),
+            ]),
         ];
     }
 }
