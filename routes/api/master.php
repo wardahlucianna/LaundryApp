@@ -14,7 +14,6 @@ use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:web')->group(function () {
-    Route::get('/incentive-schemes/form-options', [IncentiveSchemeController::class, 'formOptions'])->middleware('permission:INCENTIVE_VIEW');
     Route::get('/incentive-schemes/options', [IncentiveSchemeController::class, 'options'])->middleware('permission:INCENTIVE_VIEW');
     Route::get('/incentive-schemes', [IncentiveSchemeController::class, 'index'])->middleware('permission:INCENTIVE_VIEW');
     Route::post('/incentive-schemes', [IncentiveSchemeController::class, 'store'])->middleware('permission:INCENTIVE_MANAGE');
