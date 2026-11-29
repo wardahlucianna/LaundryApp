@@ -23,6 +23,8 @@ const GroupFeatureList = () => {
   const [statusInput, setStatusInput] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
+  const [perPage, setPerPage] = useState(10)
+  const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -31,7 +33,6 @@ const GroupFeatureList = () => {
   const [deleteError, setDeleteError] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
-  const perPage = 10
 
   useEffect(() => {
     if (!location.state?.notice) return
@@ -76,24 +77,33 @@ const GroupFeatureList = () => {
     setLoading(true)
     setError('')
     try {
-      const payload = await request('/permission-groups/management?per_page=100')
+      const params = new URLSearchParams({
+        page: String(page),
+        per_page: String(perPage),
+      })
+      if (search.trim()) params.set('search', search.trim())
+      if (statusFilter !== '') params.set('isActive', statusFilter)
+
+      const payload = await request(`/permission-groups/management/paginated?${params.toString()}`)
       setGroups(payload.data || [])
+      setPagination({
+        current_page: payload.current_page || 1,
+        last_page: payload.last_page || 1,
+        total: payload.total || 0,
+      })
+
+      if (page > (payload.last_page || 1)) {
+        setPage(payload.last_page || 1)
+      }
     } catch (loadError) {
       setError(loadError.message || 'Gagal memuat kelompok fitur.')
     } finally {
       setLoading(false)
     }
-  }, [request])
+  }, [page, perPage, search, statusFilter, request])
   useEffect(() => { loadGroups() }, [loadGroups])
 
-  const filteredGroups = groups.filter((group) => {
-    const keyword = search.trim().toLowerCase()
-    const matchesSearch = !keyword || String(group.name || '').toLowerCase().includes(keyword) || String(group.description || '').toLowerCase().includes(keyword)
-    const matchesStatus = statusFilter === '' || String(Number(getGroupStatus(group))) === statusFilter
-    return matchesSearch && matchesStatus
-  })
-  const pagination = { current_page: page, last_page: Math.max(1, Math.ceil(filteredGroups.length / perPage)), total: filteredGroups.length }
-  const rows = filteredGroups.slice((page - 1) * perPage, page * perPage)
+  const rows = groups
 
   const goTo = async (suffix = '') => {
     try {
@@ -120,28 +130,16 @@ const GroupFeatureList = () => {
     finally { setDeleting(false) }
   }
   const applySearch = () => {
-    const nextSearch = searchInput.trim()
-    const nextStatus = statusInput
-    if (nextSearch === search && nextStatus === statusFilter && page === 1) {
-      loadGroups()
-      return
-    }
     setPage(1)
-    setSearch(nextSearch)
-    setStatusFilter(nextStatus)
-    loadGroups()
+    setSearch(searchInput.trim())
+    setStatusFilter(statusInput)
   }
   const resetSearch = () => {
     setSearchInput('')
     setStatusInput('')
-    if (search === '' && statusFilter === '' && page === 1) {
-      loadGroups()
-      return
-    }
     setSearch('')
     setStatusFilter('')
     setPage(1)
-    loadGroups()
   }
 
   const columns = [
@@ -171,7 +169,7 @@ const GroupFeatureList = () => {
             </div>
           </CCol></CRow>
           <GlobalTable columns={columns} rows={rows} rowKey="groupFeatureId" loading={loading} emptyMessage="Data kelompok fitur tidak ditemukan." hover responsive className="role-table" />
-          <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={perPage} onPageChange={setPage} loading={loading} />
+          <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={perPage} onPageChange={setPage} onPerPageChange={(value) => { setPerPage(value); setPage(1) }} showPageSize loading={loading} />
         </CCardBody>
       </CCard>
       <CModal visible={Boolean(deleteTarget)} onClose={() => !deleting && setDeleteTarget(null)} alignment="center">
