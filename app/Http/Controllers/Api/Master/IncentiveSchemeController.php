@@ -93,7 +93,6 @@ class IncentiveSchemeController extends Controller
             'periods.*.startDate' => ['required', 'date'],
             'periods.*.endDate' => ['nullable', 'date'],
             'periods.*.rates' => ['required', 'array', 'min:1'],
-            'periods.*.rates.*.processStageId' => ['distinct'],
             'periods.*.rates.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId', 'distinct'],
             'periods.*.rates.*.amount' => ['required', 'numeric', 'min:0'],
         ]);
