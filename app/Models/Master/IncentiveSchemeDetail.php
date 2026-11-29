@@ -16,7 +16,7 @@ class IncentiveSchemeDetail extends Model
 
     protected $fillable = [
         'incentiveSchemeId', 'serviceId', 'serviceTypeId', 'processStageId',
-        'calculationUnit', 'amount', 'startDate', 'endDate',
+        'calculationUnit', 'amount', 'startDate', 'endDate', 'createBy', 'updateBy',
     ];
 
     protected $casts = [
