@@ -109,10 +109,6 @@ const ServiceTypeForm = () => {
                     disabled={saving}
                     required
                   />
-                  <div className="d-flex align-items-center gap-2 mt-2 small text-body-secondary">
-                    <span className="fs-3" aria-hidden="true">{values.icon}</span>
-                    <span>Pratinjau ikon jenis layanan</span>
-                  </div>
                 </CCol>
               </CRow>
 
