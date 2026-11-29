@@ -750,3 +750,39 @@ body {
   border-color: #8EADD1;
   box-shadow: 0 0 0 .2rem rgba(47, 95, 152, .12);
 }
+
+/* Slightly stronger cool-blue borders for clearer page separation */
+:root {
+  --cui-border-color: #D5DFEB;
+}
+
+.role-panel {
+  border: 1px solid #D5DFEB;
+  box-shadow: 0 7px 24px rgba(25, 47, 77, .075);
+}
+
+.role-panel > .card-header {
+  border-bottom: 1px solid #C9D8EA;
+}
+
+.role-list-page .role-table {
+  border: 1px solid #DCE4EF;
+}
+
+.role-list-page .role-table thead th {
+  border-bottom: 1px solid #C9D8EA;
+}
+
+.role-list-page .role-table tbody td {
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.role-list-page .form-control,
+.role-list-page .form-select {
+  border: 1px solid #CBD7E5;
+}
+
+.role-list-page .form-control:focus,
+.role-list-page .form-select:focus {
+  border-color: #8EADD1;
+}
