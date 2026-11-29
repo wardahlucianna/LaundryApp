@@ -360,7 +360,14 @@ const FeatureFormPage = () => {
 
       <div className="role-form-page">
         <CCard className="role-panel role-form-card mb-4">
-            <CCardHeader>
+            <CCardHeader
+              className="d-flex align-items-center py-3"
+              style={{
+                backgroundColor: '#EAF1F8',
+                borderBottom: '1px solid #D4DFEC',
+                color: '#192F4D',
+              }}
+            >
               <div>
                 <strong className="fs-5">
                   {id ? 'Ubah Fitur' : 'Tambah Fitur'}
