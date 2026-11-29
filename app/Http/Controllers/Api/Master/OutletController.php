@@ -9,6 +9,24 @@ use Illuminate\Support\Facades\DB;
 
 class OutletController extends Controller
 {
+    public function options()
+    {
+        $outlets = Outlet::query()
+            ->select(['outletId', 'name', 'isActive', 'isPrimary'])
+            ->orderByDesc('isPrimary')
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($item) => [
+                'outletId' => $item->outletId,
+                'name' => $item->name,
+                'isActive' => (bool) $item->isActive,
+                'isPrimary' => (bool) $item->isPrimary,
+            ])
+            ->values();
+
+        return response()->json(['data' => $outlets]);
+    }
+
     public function index(Request $request)
     {
         $query = Outlet::query()
