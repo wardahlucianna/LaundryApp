@@ -9,7 +9,7 @@ import apiClient from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const emptyRate = () => ({ serviceId: '', processStageId: '', amount: '', startDate: today(), endDate: '', isNew: true })
-const initialValues = () => ({ name: '', isActive: true, details: [emptyRate()] })
+const initialValues = () => ({ name: '', description: '', isActive: true, details: [emptyRate()] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
@@ -36,6 +36,7 @@ const IncentiveSchemeForm = () => {
           const scheme = results[1].data.data || {}
           setValues({
             name: scheme.name || '',
+            description: scheme.description || '',
             isActive: scheme.isActive ?? true,
             details: (scheme.details || []).map(rate => ({
               incentiveSchemeDetailId: rate.incentiveSchemeDetailId,
@@ -58,7 +59,7 @@ const IncentiveSchemeForm = () => {
       } catch (e) {
         if (!active || e.code === 'ERR_CANCELED') return
         const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
-        setError(validation || e.response?.data?.message || 'Gagal memuat data skema insentif.')
+        setError(validation || e.response?.data?.message || 'Gagal memuat data master insentif.')
       } finally {
         if (active) setLoading(false)
       }
@@ -84,6 +85,7 @@ const IncentiveSchemeForm = () => {
     try {
       const payload = {
         name: values.name.trim(),
+        description: values.description.trim() || null,
         isActive: Boolean(values.isActive),
         details: values.details
           .filter(rate => Boolean(rate.serviceId))
@@ -93,27 +95,30 @@ const IncentiveSchemeForm = () => {
       navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
     } catch (e) {
       const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
-      setError(validation || e.response?.data?.message || 'Gagal menyimpan skema insentif.')
+      setError(validation || e.response?.data?.message || 'Gagal menyimpan master insentif.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <MasterPageLayout title={id ? 'Ubah Skema Insentif' : 'Tambah Skema Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
+    <MasterPageLayout title={id ? 'Ubah Master Insentif' : 'Tambah Master Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader className="d-flex align-items-center py-3" style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}>
-          <strong className="fs-5">{id ? 'Ubah Skema Insentif' : 'Tambah Skema Insentif'}</strong>
+          <strong className="fs-5">{id ? 'Ubah Master Insentif' : 'Tambah Master Insentif'}</strong>
         </CCardHeader>
         <CCardBody className="p-4">
-          {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" /><span>Memuat data skema insentif...</span></div> : (
+          {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" /><span>Memuat data master insentif...</span></div> : (
             <CForm onSubmit={save}>
               {error && <CAlert color="danger">{error}</CAlert>}
               <div className="mb-4">
-                <div className="fw-semibold mb-3">Informasi Skema</div>
+                <div className="fw-semibold mb-3">Informasi Master</div>
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
-                    <CFormInput label={<span>Nama Skema Insentif <span className="text-danger">*</span></span>} placeholder="Contoh: Insentif Operator Reguler" value={values.name} onChange={e => change('name', e.target.value)} maxLength={120} required disabled={saving} />
+                    <CFormInput label={<span>Nama Master Insentif <span className="text-danger">*</span></span>} placeholder="Contoh: Insentif Operator Reguler" value={values.name} onChange={e => change('name', e.target.value)} maxLength={120} required disabled={saving} />
+                  </CCol>
+                  <CCol xs={12} md={6}>
+                    <CFormInput label="Keterangan (Opsional)" placeholder="Keterangan master insentif" value={values.description} onChange={e => change('description', e.target.value)} maxLength={500} disabled={saving} />
                   </CCol>
                   <CCol xs={12} md={6}>
                     <div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100">
@@ -125,7 +130,7 @@ const IncentiveSchemeForm = () => {
               </div>
               <hr className="my-4" />
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div><div className="fw-semibold">Daftar Tarif Insentif</div><div className="small text-body-secondary">Tarif ditentukan berdasarkan layanan dan tahapan proses yang digunakan. Satuan hitung mengikuti satuan pada Master Layanan. Periode berlaku diatur pada tarif insentif.</div></div>
+                <div><div className="fw-semibold">Daftar Tarif Insentif</div><div className="small text-body-secondary">Tarif ditentukan berdasarkan kombinasi layanan dan tahapan proses. Nominal dihitung per satuan layanan; satuannya otomatis mengikuti Master Layanan. Periode berlaku diatur pada setiap tarif.</div></div>
                 <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRate} disabled={saving}>Tambah Tarif</CButton>
               </div>
               {values.details.map((rate, index) => (
@@ -176,7 +181,7 @@ const IncentiveSchemeForm = () => {
                           {rate.unitSymbol || options.services.find(x => x.serviceId === rate.serviceId)?.unit?.symbol || 'Mengikuti layanan'}
                         </div>
                       </CCol>
-                      <CCol xs={12} md={2}><CFormInput type="number" min="0" step="0.01" label={<span>Nominal Insentif (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
+                      <CCol xs={12} md={2}><CFormInput type="number" min="0" step="0.01" label={<span>Insentif per Satuan (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
                       <CCol xs={12} md={6}><CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={rate.startDate} onChange={e => changeRate(index, 'startDate', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
                       <CCol xs={12} md={6}><CFormInput type="date" label="Akhir Berlaku (Opsional)" value={rate.endDate} min={rate.startDate} onChange={e => changeRate(index, 'endDate', e.target.value)} disabled={saving || !rate.isNew} /></CCol>
                     </CRow>
