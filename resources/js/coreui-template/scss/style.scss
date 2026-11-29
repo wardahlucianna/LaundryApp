@@ -688,3 +688,65 @@ small {
     padding: .75rem .7rem;
   }
 }
+
+/* Cool navy + soft blue palette */
+:root {
+  --cui-primary: #2F5F98;
+  --cui-primary-rgb: 47, 95, 152;
+  --cui-body-bg: #FFFFFF;
+  --cui-tertiary-bg: #F5F7FB;
+  --cui-body-color: #26364B;
+  --cui-border-color: #DCE6F2;
+}
+
+body {
+  background-color: #F5F7FB;
+}
+
+.sidebar {
+  --cui-sidebar-nav-link-active-bg: #EAF1FA;
+  --cui-sidebar-nav-link-active-color: #FFFFFF;
+  --cui-sidebar-nav-link-active-icon-color: #FFFFFF;
+}
+
+.role-list-page .role-panel {
+  border-color: #E1E9F3;
+  box-shadow: 0 6px 24px rgba(25, 47, 77, .06);
+}
+
+.role-list-page .role-panel > .card-header {
+  background: #EAF1FA;
+  border-bottom-color: #DCE6F2;
+  color: #192F4D;
+}
+
+.role-list-page .role-panel > .card-body {
+  background: #FFFFFF;
+}
+
+.role-list-page .role-table thead th {
+  background: #EAF1FA;
+  color: #385575;
+  border-bottom: 1px solid #DCE6F2;
+}
+
+.role-list-page .role-table tbody td {
+  background: #FFFFFF;
+  border-color: #EDF2F8;
+}
+
+.role-list-page .role-table tbody tr:hover > * {
+  --cui-table-bg-state: #F0F5FC;
+}
+
+.role-list-page .form-control,
+.role-list-page .form-select {
+  background-color: #FFFFFF;
+  border-color: #DCE6F2;
+}
+
+.role-list-page .form-control:focus,
+.role-list-page .form-select:focus {
+  border-color: #8EADD1;
+  box-shadow: 0 0 0 .2rem rgba(47, 95, 152, .12);
+}
