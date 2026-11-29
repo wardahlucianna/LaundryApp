@@ -103,8 +103,33 @@ class IncentiveSchemeController extends Controller
             'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
         ]);
 
-        foreach ($validated['details'] as $index => $rate) {
-            foreach (array_slice($validated['details'], $index + 1, null, true) as $other) {
+        // Close an earlier rate automatically when a later rate for the same
+        // service type and process stage is introduced.
+        $rates = $validated['details'];
+        foreach ($rates as $index => $rate) {
+            $nextStart = null;
+            foreach ($rates as $otherIndex => $other) {
+                if ($index === $otherIndex
+                    || $rate['serviceTypeId'] !== $other['serviceTypeId']
+                    || $rate['processStageId'] !== $other['processStageId']
+                    || $other['startDate'] <= $rate['startDate']) {
+                    continue;
+                }
+                if ($nextStart === null || $other['startDate'] < $nextStart) {
+                    $nextStart = $other['startDate'];
+                }
+            }
+
+            if ($nextStart !== null) {
+                $lastValidDate = date('Y-m-d', strtotime($nextStart . ' -1 day'));
+                if (empty($rate['endDate']) || $rate['endDate'] > $lastValidDate) {
+                    $rates[$index]['endDate'] = $lastValidDate;
+                }
+            }
+        }
+
+        foreach ($rates as $index => $rate) {
+            foreach (array_slice($rates, $index + 1, null, true) as $other) {
                 if ($rate['serviceTypeId'] !== $other['serviceTypeId'] || $rate['processStageId'] !== $other['processStageId']) continue;
                 $aEnd = $rate['endDate'] ?? '9999-12-31';
                 $bEnd = $other['endDate'] ?? '9999-12-31';
@@ -113,6 +138,8 @@ class IncentiveSchemeController extends Controller
                 }
             }
         }
+
+        $validated['details'] = $rates;
 
         return [
             'scheme' => ['name' => $validated['name'], 'isActive' => $validated['isActive']],
