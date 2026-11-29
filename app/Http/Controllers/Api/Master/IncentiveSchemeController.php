@@ -85,8 +85,8 @@ class IncentiveSchemeController extends Controller
 
     public function destroy(IncentiveScheme $incentiveScheme)
     {
-        $incentiveScheme->delete();
-        return response()->json(['message' => 'Skema insentif berhasil dihapus.']);
+        $incentiveScheme->update(['isActive' => false]);
+        return response()->json(['message' => 'Skema insentif berhasil dinonaktifkan.']);
     }
 
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
