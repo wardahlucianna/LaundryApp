@@ -290,7 +290,11 @@ const IncentiveSchemeForm = () => {
   return (
     <MasterPageLayout title={id ? 'Ubah Insentif' : 'Tambah Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
-        <CCardHeader className="d-flex align-items-center py-3" style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}>
+        <CCardHeader className="d-flex align-items-center py-3" style={{
+            backgroundColor: '#EAF1F8',
+            borderBottom: '1px solid #D4DFEC',
+            color: '#192F4D',
+          }}>
           <strong className="fs-5">{id ? 'Ubah Insentif' : 'Tambah Insentif'}</strong>
         </CCardHeader>
         <CCardBody className="p-4">
