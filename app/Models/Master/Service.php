@@ -15,10 +15,11 @@ class Service extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'serviceTypeId', 'unitId', 'name', 'duration', 'durationUnit', 'isActive',
+        'serviceTypeId', 'unitId', 'name', 'minimumOrder', 'duration', 'durationUnit', 'isActive',
     ];
 
     protected $casts = [
+        'minimumOrder' => 'decimal:2',
         'duration' => 'integer',
         'isActive' => 'boolean',
     ];
