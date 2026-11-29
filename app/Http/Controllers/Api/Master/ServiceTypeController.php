@@ -12,7 +12,7 @@ class ServiceTypeController extends Controller
     public function index(Request $request)
     {
         $query = ServiceType::query()
-            ->select(['serviceTypeId', 'name', 'icon', 'isActive', 'createBy', 'updateBy'])
+            ->select(['serviceTypeId', 'name', 'icon', 'isActive'])
             ->orderBy('name');
 
         if ($search = trim($request->string('search')->toString())) {
