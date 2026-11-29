@@ -28,6 +28,18 @@ class ProcessStage extends Model
         static::updating(function (ProcessStage $stage) {
             $stage->updateBy = auth()->id();
         });
+
+        static::created(function (ProcessStage $stage) {
+            $updatedAt = $stage->getUpdatedAtColumn();
+
+            $stage->getConnection()
+                ->table($stage->getTable())
+                ->where($stage->getKeyName(), $stage->getKey())
+                ->update([$updatedAt => null]);
+
+            $stage->setAttribute($updatedAt, null);
+            $stage->syncOriginal();
+        });
     }
 
     public function services()
