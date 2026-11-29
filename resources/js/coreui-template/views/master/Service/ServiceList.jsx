@@ -186,7 +186,7 @@ const ServiceList = () => {
               <div className="d-flex flex-nowrap gap-2 overflow-auto pb-2" role="group" aria-label="Filter jenis layanan">
                 {tabs.map((type) => {
                   const selected = activeType === type.name
-                  return <button key={type.name} type="button" aria-pressed={selected} onClick={() => { setActiveType(type.name); setPage(1) }} className={`btn d-inline-flex align-items-center gap-2 rounded-pill px-3 py-2 text-nowrap flex-shrink-0 ${selected ? 'btn-primary shadow-sm' : 'btn-light border text-body'}`} style={{ transition: 'all 160ms ease', fontWeight: selected ? 600 : 500 }}><span className="fs-6" aria-hidden="true">{type.icon || '🧺'}</span><span>{type.name}</span></button>
+                  return <button key={type.name} type="button" aria-pressed={selected} onClick={() => { setActiveType(type.name); setSearchInput(''); setSearch(''); setStatusInput(''); setStatus(''); setPage(1) }} className={`btn d-inline-flex align-items-center gap-2 rounded-pill px-3 py-2 text-nowrap flex-shrink-0 ${selected ? 'btn-primary shadow-sm' : 'btn-light border text-body'}`} style={{ transition: 'all 160ms ease', fontWeight: selected ? 600 : 500 }}><span className="fs-6" aria-hidden="true">{type.icon || '🧺'}</span><span>{type.name}</span></button>
                 })}
               </div>
               {(serviceTypesLoading || loading) && <div className="d-flex align-items-center gap-2 small text-body-secondary mt-1"><CSpinner size="sm" />Memuat data layanan...</div>}
