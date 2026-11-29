@@ -370,11 +370,9 @@ const IncentiveSchemeForm = () => {
                                 <div className="fw-semibold mb-3">Koreksi Tarif Periode Ini</div>
                                 <CRow className="g-3 mb-3">
                                   <CCol xs={12} md={4}>
-                                    <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
                                     <DatePicker label="Mulai Berlaku" value={group.startDate} onChange={date => changeGroupField(group.groupId, 'startDate', date)} required disabled={saving} />
                                   </CCol>
                                   <CCol xs={12} md={4}>
-                                    <label className="form-label fw-semibold">Akhir Berlaku</label>
                                     <DatePicker label="Akhir Berlaku" value={group.endDate} min={group.startDate} onChange={date => changeGroupField(group.groupId, 'endDate', date)} disabled={saving} clearable />
                                     <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                                   </CCol>
@@ -410,10 +408,27 @@ const IncentiveSchemeForm = () => {
                           })}
                         </div>
                       ) : (
-                        <> 
-                          /* current saved-period summary table */
-                        </>
-                      )
+                        <div className="table-responsive">
+                          <table className="table table-sm align-middle mb-0">
+                            <thead>
+                              <tr>
+                                <th>Tahapan Proses</th>
+                                <th>Satuan</th>
+                                <th>Nominal Insentif</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {period.rates.map(rate => (
+                                <tr key={rate.processStageId}>
+                                  <td>{rate.processStageName || '-'}</td>
+                                  <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
+                                  <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -431,11 +446,9 @@ const IncentiveSchemeForm = () => {
                         <strong className="d-block mb-3">Periode Tarif Baru</strong>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
-                            <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
                             <DatePicker label="Mulai Berlaku" value={group.startDate} onChange={date => changeGroupField(group.groupId, 'startDate', date)} required disabled={saving} />
                           </CCol>
                           <CCol xs={12} md={4}>
-                            <label className="form-label fw-semibold">Akhir Berlaku</label>
                             <DatePicker label="Akhir Berlaku" value={group.endDate} min={group.startDate} onChange={date => changeGroupField(group.groupId, 'endDate', date)} disabled={saving} clearable />
                             <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                           </CCol>
