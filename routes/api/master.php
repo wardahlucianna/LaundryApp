@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Master\IncentiveSchemeController;
 use App\Http\Controllers\Api\Master\ProcessStageController;
 use App\Http\Controllers\Api\Master\ServiceTypeController;
 use App\Http\Controllers\Api\Master\ServiceController;
+use App\Http\Controllers\Api\Master\ServiceOptionController;
 use App\Http\Controllers\Api\Master\ServiceFormOptionsController;
 use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
