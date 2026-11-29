@@ -261,14 +261,14 @@ const IncentiveSchemeForm = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {values.periods.flatMap(period => period.rates.map(rate => ({ ...rate, startDate: period.startDate, endDate: period.endDate }))).map((rate, index) => (
+                        {values.periods.flatMap(period => period.rates.map(rate => ({ ...rate, period, startDate: period.startDate, endDate: period.endDate }))).map((rate, index) => (
                           <tr key={index}>
                             <td>{rate.processStageName || '-'}</td>
                             <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
                             <td>{rate.startDate || '-'}</td>
                             <td>{rate.endDate || 'Tidak dibatasi'}</td>
                             <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
-                            <td className="text-center"><CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(values.periods.find(period => period.rates.some(item => item.processStageId === rate.processStageId)))} disabled={saving || Boolean(editingPeriodId)}>Koreksi</CButton></td>
+                            <td className="text-center"><CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(rate.period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi</CButton></td>
                           </tr>
                         ))}
                       </tbody>
@@ -291,7 +291,7 @@ const IncentiveSchemeForm = () => {
                     return (
                       <div key={group.groupId} className="border rounded p-3 mb-3">
                         <div className="d-flex justify-content-between align-items-center mb-3">
-                          <strong>{group.incentivePeriodId ? 'Koreksi Periode' : 'Periode Baru'}</strong>
+                          <div className="d-flex align-items-center gap-2"><strong>{group.incentivePeriodId ? 'Koreksi Periode' : 'Periode Baru'}</strong>{group.incentivePeriodId && <CButton size="sm" color="secondary" variant="ghost" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Batal Koreksi</CButton>}</div>
                           {groupIndex > 0 && (
                             <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
                               Hapus
