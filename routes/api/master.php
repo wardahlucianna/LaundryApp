@@ -22,7 +22,7 @@ Route::middleware('auth:web')->group(function () {
     Route::put('/units/{unit}', [UnitController::class, 'update'])->middleware('permission:UNIT_MANAGE');
     Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->middleware('permission:UNIT_MANAGE');
 
-    Route::get('/service-types', [ServiceTypeController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
+    Route::get('/services', [ServiceController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');\n    Route::post('/services', [ServiceController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');\n    Route::get('/services/{service}', [ServiceController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');\n    Route::put('/services/{service}', [ServiceController::class, 'update'])->middleware('permission:SERVICE_TYPE_MANAGE');\n    Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->middleware('permission:SERVICE_TYPE_MANAGE');\n\n    Route::get('/service-types', [ServiceTypeController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::post('/service-types', [ServiceTypeController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::get('/service-types/{serviceType}', [ServiceTypeController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::put('/service-types/{serviceType}', [ServiceTypeController::class, 'update'])->middleware('permission:SERVICE_TYPE_MANAGE');
