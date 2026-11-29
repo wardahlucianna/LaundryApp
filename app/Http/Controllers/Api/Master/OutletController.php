@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Master;
+namespace App\Http\\Controllers\\Api\\Master;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Master\\Outlet;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
+use App\Http\\Controllers\\Controller;
+use App\Models\\Master\\Outlet;
+use Illuminate\Http\\Request;
+use Illuminate\Support\\Facades\\DB;
 
 class OutletController extends Controller
 {
