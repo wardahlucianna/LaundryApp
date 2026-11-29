@@ -6,7 +6,7 @@ import {
   CModalTitle, CRow, CSpinner,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilPencil, cilPlus, cilSearch, cilReload, cilTrash, cilEye } from '@coreui/icons'
+import { cilPencil, cilPlus, cilSearch, cilReload, cilTrash } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
@@ -115,7 +115,9 @@ const ServiceList = () => {
       key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center',
       render: (row) => (
         <div className="table-actions d-inline-flex gap-2">
-          <CButton color="info" variant="outline" size="sm" onClick={() => setDetailService(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}><CIcon icon={cilEye} /></CButton>
+          <CButton color="info" variant="outline" size="sm" onClick={() => setDetailService(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />
+            </svg></CButton>
           <CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/services/form/${row.serviceId}`)} title="Ubah layanan" aria-label={`Ubah ${row.name}`}><CIcon icon={cilPencil} /></CButton>
           <CButton color="danger" variant="outline" size="sm" onClick={() => setDeleteTarget(row)} title="Hapus layanan" aria-label={`Hapus ${row.name}`}><CIcon icon={cilTrash} /></CButton>
         </div>
