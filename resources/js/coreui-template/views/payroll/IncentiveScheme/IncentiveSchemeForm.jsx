@@ -22,6 +22,12 @@ const formatRupiah = value => {
   return digits ? Number(digits).toLocaleString('id-ID') : ''
 }
 
+const isPeriodActive = period => {
+  const now = new Date()
+  const currentDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return Boolean(period.startDate && period.startDate <= currentDate && (!period.endDate || period.endDate >= currentDate))
+}
+
 const formatDate = value => {
   if (!value) return ''
   const [year, month, day] = value.split('-')
@@ -356,7 +362,10 @@ const IncentiveSchemeForm = () => {
                   {(values.periods || []).map((period, periodIndex) => (
                     <div key={period.incentivePeriodId || periodIndex} className="border rounded p-3 mb-3">
                       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <strong>Periode Tarif {periodIndex + 1}</strong>
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                          <strong>Periode Tarif {periodIndex + 1}</strong>
+                          {isPeriodActive(period) && <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Aktif</span>}
+                        </div>
                         <CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi Periode</CButton>
                       </div>
                       {editingPeriodId !== period.incentivePeriodId && (
