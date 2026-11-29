@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\Master\Access\PermissionFeatureController;
 use App\Http\Controllers\Api\Master\Access\PermissionGroupController;
 use App\Http\Controllers\Api\Master\Access\RoleController;
 use App\Http\Controllers\Api\Master\OutletController;
+use App\Http\Controllers\Api\Master\CustomerController;
+use App\Http\Controllers\Api\Master\PointRewardSettingController;
 use App\Http\Controllers\Api\Master\IncentiveSchemeController;
 use App\Http\Controllers\Api\Master\ProcessStageController;
 use App\Http\Controllers\Api\Master\ServiceTypeController;
