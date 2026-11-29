@@ -165,10 +165,26 @@ const PosisiDetailPage = () => {
 
   const grantedCount = permissions.filter((feature) => feature.hasAccess).length
 
+  const headingActions = (
+    <>
+      <CButton color="secondary" size="sm" variant="outline" onClick={goBack}>
+        <CIcon icon={cilArrowLeft} className="me-1" />
+        Kembali
+      </CButton>
+      {role && (
+        <CButton color="primary" size="sm" onClick={openEdit}>
+          <CIcon icon={cilPencil} className="me-1" />
+          Edit Posisi
+        </CButton>
+      )}
+    </>
+  )
+
   return (
     <MasterPageLayout
       title="Manajemen Posisi"
       className="role-form-page"
+      headingActions={headingActions}
       error={error}
       onClearError={() => setError('')}
     >
@@ -309,16 +325,6 @@ const PosisiDetailPage = () => {
                 </div>
               )}
 
-              <div className="d-flex justify-content-end gap-2 mt-4">
-                <CButton color="secondary" size="sm" variant="outline" type="button" onClick={goBack}>
-                  <CIcon icon={cilArrowLeft} className="me-1" />
-                  Kembali
-                </CButton>
-                <CButton color="primary" size="sm" type="button" onClick={openEdit}>
-                  <CIcon icon={cilPencil} className="me-1" />
-                  Edit Posisi
-                </CButton>
-              </div>
               <div className="small text-body-secondary mt-2">
                 Jumlah pengguna pada posisi ini: {role.usersCount ?? 0}
               </div>
