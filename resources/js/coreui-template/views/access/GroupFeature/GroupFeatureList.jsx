@@ -76,7 +76,7 @@ const GroupFeatureList = () => {
     setLoading(true)
     setError('')
     try {
-      const payload = await request('/permission-groups?per_page=100')
+      const payload = await request('/permission-groups/management?per_page=100')
       setGroups(payload.data || [])
     } catch (loadError) {
       setError(loadError.message || 'Gagal memuat kelompok fitur.')
