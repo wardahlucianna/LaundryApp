@@ -23,6 +23,20 @@ class CustomerPointService
     ): array {
         return DB::transaction(function () use ($customer, $transactionId, $eligibleAmount, $usedPointsOrReward) {
             $lockedCustomer = Customer::query()->lockForUpdate()->findOrFail($customer->customerId);
+
+            // Protect the balance from duplicate processing/retries for the same transaction.
+            if (CustomerPointTransaction::query()
+                ->where('transactionId', $transactionId)
+                ->whereIn('type', ['earn', 'reward'])
+                ->exists()) {
+                return [
+                    'pointsEarned' => 0,
+                    'rewardIssued' => false,
+                    'pointBalance' => (int) $lockedCustomer->pointBalance,
+                    'alreadyProcessed' => true,
+                ];
+            }
+
             $setting = PointRewardSetting::query()->where('isActive', true)->first();
 
             if (!$setting || $usedPointsOrReward || $eligibleAmount <= 0) {
