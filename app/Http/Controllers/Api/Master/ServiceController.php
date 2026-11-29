@@ -14,12 +14,7 @@ class ServiceController extends Controller
     public function index(Request $request)
     {
         $query = Service::query()
-            ->with([
-                'serviceType:serviceTypeId,name,icon',
-                'unit:unitId,name,symbol',
-                'outletPrices.outlet:outletId,name',
-                'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
-            ])
+            ->with('unit:unitId,name,symbol')
             ->orderBy('name');
 
         if ($search = trim($request->string('search')->toString())) {
@@ -37,7 +32,7 @@ class ServiceController extends Controller
         $paginator = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
 
         return response()->json([
-            'data' => $paginator->getCollection()->map(fn (Service $service) => $this->resource($service))->values(),
+            'data' => $paginator->getCollection()->map(fn (Service $service) => $this->listResource($service))->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
@@ -143,6 +138,23 @@ class ServiceController extends Controller
                 'sequence' => $index + 1,
             ]);
         }
+    }
+
+    private function listResource(Service $service): array
+    {
+        return [
+            'serviceId' => $service->serviceId,
+            'name' => $service->name,
+            'unit' => $service->unit ? [
+                'name' => $service->unit->name,
+                'symbol' => $service->unit->symbol,
+            ] : null,
+            'hasMinimumOrder' => (bool) $service->hasMinimumOrder,
+            'minimumOrder' => $service->hasMinimumOrder ? (int) $service->minimumOrder : null,
+            'duration' => $service->duration,
+            'durationUnit' => $service->durationUnit,
+            'isActive' => (bool) $service->isActive,
+        ];
     }
 
     private function resource(Service $service): array
