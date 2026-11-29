@@ -85,7 +85,11 @@ const OutletForm = () => {
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader
           className="d-flex align-items-center py-3"
-          style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}
+          style={{
+            backgroundColor: '#EAF1F8',
+            borderBottom: '1px solid #D4DFEC',
+            color: '#192F4D',
+          }}
         >
           <strong className="fs-5">{id ? 'Ubah Outlet' : 'Tambah Outlet'}</strong>
         </CCardHeader>
