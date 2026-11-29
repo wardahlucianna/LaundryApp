@@ -136,6 +136,19 @@ class IncentiveSchemeController extends Controller
     {
         foreach ($periods as $periodData) {
             $existing = $scheme->periods()->whereDate('startDate', $periodData['startDate'])->first();
+            if (!$existing) {
+                $newEnd = $periodData['endDate'] ?? '9999-12-31';
+                $overlap = $scheme->periods()
+                    ->whereDate('startDate', '<=', $newEnd)
+                    ->where(function ($query) use ($periodData) {
+                        $query->whereNull('endDate')
+                            ->orWhereDate('endDate', '>=', $periodData['startDate']);
+                    })
+                    ->exists();
+                if ($overlap) {
+                    throw ValidationException::withMessages(['periods' => 'Periode tarif tidak boleh tumpang tindih dengan periode yang sudah tersimpan.']);
+                }
+            }
             if ($existing) {
                 foreach ($periodData['rates'] as $rate) {
                     $detail = $existing->details()->where('processStageId', $rate['processStageId'])->first();
