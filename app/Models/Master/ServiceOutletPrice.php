@@ -28,6 +28,18 @@ class ServiceOutletPrice extends Model
         static::updating(function (ServiceOutletPrice $price) {
             $price->updateBy = auth()->id();
         });
+
+        static::created(function (ServiceOutletPrice $price) {
+            $updatedAt = $price->getUpdatedAtColumn();
+
+            $price->getConnection()
+                ->table($price->getTable())
+                ->where($price->getKeyName(), $price->getKey())
+                ->update([$updatedAt => null]);
+
+            $price->setAttribute($updatedAt, null);
+            $price->syncOriginal();
+        });
     }
 
     public function outlet()
