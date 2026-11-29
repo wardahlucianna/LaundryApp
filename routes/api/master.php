@@ -13,18 +13,21 @@ use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:web')->group(function () {
+    Route::get('/outlets/options', [OutletController::class, 'options'])->middleware('permission:ROLE_VIEW');
     Route::get('/outlets', [OutletController::class, 'index'])->middleware('permission:ROLE_VIEW');
     Route::post('/outlets', [OutletController::class, 'store'])->middleware('permission:ROLE_MANAGE');
     Route::get('/outlets/{outlet}', [OutletController::class, 'show'])->middleware('permission:ROLE_VIEW');
     Route::put('/outlets/{outlet}', [OutletController::class, 'update'])->middleware('permission:ROLE_MANAGE');
     Route::delete('/outlets/{outlet}', [OutletController::class, 'destroy'])->middleware('permission:ROLE_MANAGE');
 
+    Route::get('/units/options', [UnitController::class, 'options'])->middleware('permission:UNIT_VIEW');
     Route::get('/units', [UnitController::class, 'index'])->middleware('permission:UNIT_VIEW');
     Route::post('/units', [UnitController::class, 'store'])->middleware('permission:UNIT_MANAGE');
     Route::get('/units/{unit}', [UnitController::class, 'show'])->middleware('permission:UNIT_VIEW');
     Route::put('/units/{unit}', [UnitController::class, 'update'])->middleware('permission:UNIT_MANAGE');
     Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->middleware('permission:UNIT_MANAGE');
 
+    Route::get('/process-stages/options', [ProcessStageController::class, 'options'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::get('/process-stages', [ProcessStageController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::post('/process-stages', [ProcessStageController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::get('/process-stages/{processStage}', [ProcessStageController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');
@@ -38,6 +41,7 @@ Route::middleware('auth:web')->group(function () {
     Route::put('/services/{service}', [ServiceController::class, 'update'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::delete('/services/{service}', [ServiceController::class, 'destroy'])->middleware('permission:SERVICE_TYPE_MANAGE');
 
+    Route::get('/service-types/options', [ServiceTypeController::class, 'options'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::get('/service-types', [ServiceTypeController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::post('/service-types', [ServiceTypeController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::get('/service-types/{serviceType}', [ServiceTypeController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');
