@@ -1,13 +1,12 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSelect, CNav, CNavItem, CNavLink, CRow } from '@coreui/react'
+import { CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSelect, CNav, CNavItem, CNavLink, CRow, CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilPencil, cilPlus, cilSearch, cilReload } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
-
-const serviceTypes = ['Semua', 'Cuci', 'Setrika', 'Dry Clean']
+import { getDeduped } from '../../../../services/api'
 
 const sampleRows = [
   { serviceId: '1', name: 'Cuci Reguler', type: 'Cuci', unit: 'Kg', duration: '2 Hari', prices: [{ outlet: 'Gresik', price: 7000 }, { outlet: 'Nganjuk', price: 8000 }, { outlet: 'Surabaya', price: 9000 }], isActive: true },
@@ -24,6 +23,9 @@ const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currenc
 const ServiceList = () => {
   const navigate = useNavigate()
   const location = useLocation()
+  const [serviceTypes, setServiceTypes] = useState([])
+  const [serviceTypesLoading, setServiceTypesLoading] = useState(true)
+  const [serviceTypesError, setServiceTypesError] = useState('')
   const [activeType, setActiveType] = useState(location.state?.activeType || 'Semua')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -32,6 +34,26 @@ const ServiceList = () => {
   const [page, setPage] = useState(1)
   const [notice, setNotice] = useState(location.state?.notice || '')
 
+  useEffect(() => {
+    let active = true
+    getDeduped('/service-types?isActive=1&per_page=100')
+      .then(({ data: payload }) => {
+        if (!active) return
+        const types = payload.data || []
+        setServiceTypes(types)
+        if (activeType !== 'Semua' && !types.some((type) => type.name === activeType)) {
+          setActiveType('Semua')
+        }
+      })
+      .catch((error) => {
+        if (active) setServiceTypesError(error.response?.data?.message || 'Gagal memuat jenis layanan.')
+      })
+      .finally(() => active && setServiceTypesLoading(false))
+
+    return () => { active = false }
+  }, [])
+
+  const tabs = [{ name: 'Semua', icon: '▦' }, ...serviceTypes]
   const filteredRows = useMemo(() => sampleRows.filter((row) => {
     const matchesType = activeType === 'Semua' || row.type === activeType
     const matchesSearch = !search || row.name.toLowerCase().includes(search.toLowerCase())
@@ -57,7 +79,7 @@ const ServiceList = () => {
   ]
 
   return (
-    <MasterPageLayout title="Master Layanan" className="role-list-page" notice={notice} onClearNotice={() => setNotice('')}>
+    <MasterPageLayout title="Master Layanan" className="role-list-page" notice={notice} error={serviceTypesError} onClearNotice={() => setNotice('')} onClearError={() => setServiceTypesError('')}>
       <div className="role-list-page">
         <CCard className="role-panel role-list-panel mb-4">
           <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -67,9 +89,16 @@ const ServiceList = () => {
           <CCardBody>
             <div className="border-bottom mb-3">
               <CNav variant="underline" className="flex-nowrap overflow-auto" aria-label="Filter jenis layanan">
-                {serviceTypes.map((type) => <CNavItem key={type}><CNavLink href="#" active={activeType === type} onClick={(event) => { event.preventDefault(); setActiveType(type); setPage(1) }} className="px-3 py-3 text-nowrap">{type}</CNavLink></CNavItem>)}
+                {tabs.map((type) => (
+                  <CNavItem key={type.name}>
+                    <CNavLink href="#" active={activeType === type.name} onClick={(event) => { event.preventDefault(); setActiveType(type.name); setPage(1) }} className="px-3 py-3 text-nowrap">
+                      <span className="me-2" aria-hidden="true">{type.icon || '🧺'}</span>{type.name}
+                    </CNavLink>
+                  </CNavItem>
+                ))}
               </CNav>
             </div>
+            {serviceTypesLoading && <div className="d-flex align-items-center gap-2 small text-body-secondary mb-3"><CSpinner size="sm" />Memuat jenis layanan...</div>}
             <CRow className="mb-3"><CCol xs={12}>
               <div className="d-flex flex-column gap-2 w-100">
                 <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 w-100">
