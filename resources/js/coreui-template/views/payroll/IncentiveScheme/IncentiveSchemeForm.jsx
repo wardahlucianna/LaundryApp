@@ -256,11 +256,36 @@ const IncentiveSchemeForm = () => {
                       </div>
                       <CRow className="g-3 mb-3">
                         <CCol xs={12} md={4}>
-                          <CFormInput type="date" label="Mulai Berlaku" value={period.startDate || ''} readOnly disabled />
+                          <label className="form-label fw-semibold">Mulai Berlaku</label>
+                          <div className="position-relative">
+                            <CFormInput
+                              type="date"
+                              value={period.startDate || ''}
+                              readOnly
+                              disabled
+                              className="incentive-date-input pe-5"
+                            />
+                            <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                            </span>
+                          </div>
                         </CCol>
                         <CCol xs={12} md={4}>
-                          <CFormInput type="date" label="Akhir Berlaku" value={period.endDate || ''} readOnly disabled placeholder="Tidak dibatasi" />
-                          {!period.endDate && <div className="form-text">Tidak dibatasi</div>}
+                          <label className="form-label fw-semibold">Akhir Berlaku</label>
+                          <div className="position-relative">
+                            <CFormInput
+                              type="date"
+                              value={period.endDate || ''}
+                              readOnly
+                              disabled
+                              placeholder="Tidak dibatasi"
+                              className="incentive-date-input pe-5"
+                            />
+                            <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                            </span>
+                          </div>
+                          <div className="form-text">{period.endDate ? 'Tarif berakhir pada tanggal ini.' : 'Tidak dibatasi sampai ada periode tarif baru.'}</div>
                         </CCol>
                       </CRow>
                       <div className="table-responsive">
@@ -311,10 +336,37 @@ const IncentiveSchemeForm = () => {
                         </div>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
-                            <CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving} />
+                            <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
+                            <div className="position-relative">
+                              <CFormInput
+                                type="date"
+                                value={group.startDate}
+                                onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)}
+                                required
+                                disabled={saving}
+                                className="incentive-date-input pe-5"
+                              />
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                              </span>
+                            </div>
                           </CCol>
                           <CCol xs={12} md={4}>
-                            <CFormInput type="date" label="Akhir Berlaku" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving} />
+                            <label className="form-label fw-semibold">Akhir Berlaku</label>
+                            <div className="position-relative">
+                              <CFormInput
+                                type="date"
+                                value={group.endDate}
+                                min={group.startDate}
+                                onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)}
+                                disabled={saving}
+                                className="incentive-date-input pe-5"
+                              />
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+                              </span>
+                            </div>
+                            <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                           </CCol>
                         </CRow>
                         {group.rates.length === 0 ? (
