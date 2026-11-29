@@ -2,6 +2,9 @@ import React from 'react'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const IncentiveSchemeList = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeList'))
 const IncentiveSchemeForm = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeForm'))
+const CustomerList = React.lazy(() => import('./views/master/Customer/CustomerList'))
+const CustomerForm = React.lazy(() => import('./views/master/Customer/CustomerForm'))
+const PointRewardSettingsForm = React.lazy(() => import('./views/settings/PointRewardSettings/PointRewardSettingsForm'))
 const OutletList = React.lazy(() => import('./views/master/Outlet/OutletList'))
 const OutletForm = React.lazy(() => import('./views/master/Outlet/OutletForm'))
 const UnitList = React.lazy(() => import('./views/master/Unit/UnitList'))
@@ -24,7 +27,10 @@ const FeatureFormPage = React.lazy(() => import('./views/access/Feature/FeatureF
 const Placeholder = ({ title }) => <div className="pt-4"><h2>{title}</h2><p>Halaman ini akan diintegrasikan dengan fitur Sunrise Laundry.</p></div>
 export const routes = [
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
-  { path: '/customers', name: 'Pelanggan', element: () => <Placeholder title="Pelanggan" /> },
+  { path: '/customers', name: 'Pelanggan', element: CustomerList },
+  { path: '/customers/form', name: 'Tambah Pelanggan', element: CustomerForm },
+  { path: '/customers/form/:id', name: 'Ubah Pelanggan', element: CustomerForm },
+  { path: '/point-reward-settings', name: 'Pengaturan Poin & Reward', element: PointRewardSettingsForm },
   { path: '/outlets', name: 'Manajemen Outlet', element: OutletList },
   { path: '/incentive-schemes', name: 'Master Insentif', element: IncentiveSchemeList },
   { path: '/incentive-schemes/form', name: 'Tambah Skema Insentif', element: IncentiveSchemeForm },
