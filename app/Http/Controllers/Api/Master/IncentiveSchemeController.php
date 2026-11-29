@@ -50,9 +50,14 @@ class IncentiveSchemeController extends Controller
     public function store(Request $request)
     {
         $data = $this->validatedData($request);
-        $scheme = DB::transaction(function () use ($data) {
-            $scheme = IncentiveScheme::create($data['scheme']);
-            $this->syncRates($scheme, $data['details']);
+        $actorId = $request->user()?->getAuthIdentifier();
+
+        $scheme = DB::transaction(function () use ($data, $actorId) {
+            $scheme = IncentiveScheme::create([
+                ...$data['scheme'],
+                'createBy' => $actorId,
+            ]);
+            $this->syncRates($scheme, $data['details'], $actorId);
             return $scheme;
         });
 
@@ -67,9 +72,14 @@ class IncentiveSchemeController extends Controller
     public function update(Request $request, IncentiveScheme $incentiveScheme)
     {
         $data = $this->validatedData($request, $incentiveScheme);
-        DB::transaction(function () use ($incentiveScheme, $data) {
-            $incentiveScheme->update($data['scheme']);
-            $this->syncRates($incentiveScheme, $data['details']);
+        $actorId = $request->user()?->getAuthIdentifier();
+
+        DB::transaction(function () use ($incentiveScheme, $data, $actorId) {
+            $incentiveScheme->update([
+                ...$data['scheme'],
+                'updateBy' => $actorId,
+            ]);
+            $this->syncRates($incentiveScheme, $data['details'], $actorId);
         });
 
         return response()->json(['data' => $this->resource($incentiveScheme->fresh()), 'message' => 'Master insentif berhasil diperbarui.']);
@@ -77,7 +87,10 @@ class IncentiveSchemeController extends Controller
 
     public function destroy(IncentiveScheme $incentiveScheme)
     {
-        $incentiveScheme->update(['isActive' => false]);
+        $incentiveScheme->update([
+            'isActive' => false,
+            'updateBy' => request()->user()?->getAuthIdentifier(),
+        ]);
         return response()->json(['message' => 'Master insentif berhasil dinonaktifkan.']);
     }
 
@@ -166,7 +179,7 @@ class IncentiveSchemeController extends Controller
         ];
     }
 
-    private function syncRates(IncentiveScheme $scheme, array $rates): void
+    private function syncRates(IncentiveScheme $scheme, array $rates, ?string $actorId): void
     {
         // Keep history: existing rates are not overwritten or deleted.
         foreach ($rates as $rate) {
@@ -181,11 +194,15 @@ class IncentiveSchemeController extends Controller
                     'calculationUnit' => $rate['calculationUnit'],
                     'amount' => $rate['amount'],
                     'endDate' => $rate['endDate'] ?? null,
+                    'updateBy' => $actorId,
                 ]);
                 continue;
             }
 
-            $scheme->details()->create($rate);
+            $scheme->details()->create([
+                ...$rate,
+                'createBy' => $actorId,
+            ]);
         }
     }
 
