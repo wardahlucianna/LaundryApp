@@ -24,7 +24,20 @@ class RoleController extends Controller
         if ($statusFilter !== null && $statusFilter !== '') {
             $query->where('isActive', filter_var($statusFilter, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? ((string) $statusFilter === '1'));
         }
-        return response()->json($query->paginate(min(max($request->integer('per_page', 10), 1), 100)));
+        $roles = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
+
+        return response()->json([
+            'data' => $roles->getCollection()->map(fn (Role $role) => [
+                'roleId' => $role->roleId,
+                'name' => $role->name,
+                'isActive' => (bool) $role->isActive,
+                'features_count' => (int) $role->features_count,
+            ])->values(),
+            'current_page' => $roles->currentPage(),
+            'per_page' => $roles->perPage(),
+            'last_page' => $roles->lastPage(),
+            'total' => $roles->total(),
+        ]);
     }
 
     public function store(StoreRoleRequest $request)
