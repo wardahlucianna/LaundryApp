@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CButton,
@@ -51,6 +51,7 @@ const FeatureFormPage = () => {
   const [groupOptionsLoading, setGroupOptionsLoading] = useState(false)
   const [groupSearch, setGroupSearch] = useState('')
   const [groupDropdownOpen, setGroupDropdownOpen] = useState(false)
+  const groupDropdownRef = useRef(null)
   const [values, setValues] = useState({
     groupFeatureId: '',
     name: '',
@@ -65,6 +66,32 @@ const FeatureFormPage = () => {
   const [loadFailed, setLoadFailed] = useState(false)
 
   const formDisabled = loading || saving || loadFailed
+
+  useEffect(() => {
+    if (!groupDropdownOpen) return undefined
+
+    const handleOutsideClick = (event) => {
+      if (!groupDropdownRef.current?.contains(event.target)) {
+        setGroupDropdownOpen(false)
+        setGroupSearch('')
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setGroupDropdownOpen(false)
+        setGroupSearch('')
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [groupDropdownOpen])
 
   const request = useCallback(async (path, options = {}) => {
     const token =
@@ -341,7 +368,7 @@ const FeatureFormPage = () => {
                       Kelompok <span className="text-danger">*</span>
                     </label>
 
-                    <div className="position-relative">
+                    <div className="position-relative" ref={groupDropdownRef}>
                       <CButton
                         type="button"
                         color="secondary"
