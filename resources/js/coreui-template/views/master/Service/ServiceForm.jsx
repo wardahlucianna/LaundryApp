@@ -4,7 +4,7 @@ import { CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient, { getDeduped } from '../../../../services/api'
 
-const initialValues = { name: '', serviceTypeId: '', unitId: '', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
+const initialValues = { name: '', serviceTypeId: '', unitId: '', minimumOrder: '1', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
 const formatRupiah = (value) => value === '' || value === undefined ? '' : new Intl.NumberFormat('id-ID').format(Number(value))
 
 const ServiceForm = () => {
@@ -48,6 +48,7 @@ const ServiceForm = () => {
           name: service?.name || '',
           serviceTypeId: selectedType,
           unitId: service?.unitId || '',
+          minimumOrder: String(service?.minimumOrder ?? 1),
           duration: String(service?.duration || 1),
           durationUnit: service?.durationUnit || 'Hari',
           prices: Object.fromEntries(outletRows.map((outlet) => [outlet.outletId, priceMap[outlet.outletId] || ''])),
@@ -94,6 +95,7 @@ const ServiceForm = () => {
     event.preventDefault()
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
     if (!values.unitId) { setError('Silakan pilih satuan layanan.'); return }
+    if (!values.minimumOrder || Number(values.minimumOrder) < 0.01) { setError('Minimal order harus lebih dari 0.'); return }
     const activeOutlets = outlets.filter((outlet) => outlet.isActive)
     if (!activeOutlets.length) { setError('Belum ada outlet aktif pada Master Outlet.'); return }
     if (activeOutlets.some((outlet) => !values.prices[outlet.outletId] || Number(values.prices[outlet.outletId]) <= 0)) {
@@ -105,6 +107,7 @@ const ServiceForm = () => {
       name: values.name.trim(),
       serviceTypeId: values.serviceTypeId,
       unitId: values.unitId,
+      minimumOrder: Number(values.minimumOrder),
       duration: Number(values.duration),
       durationUnit: values.durationUnit,
       isActive: Boolean(values.isActive),
@@ -147,6 +150,19 @@ const ServiceForm = () => {
                   <CCol xs={12} md={6}>
                     <CFormSelect label={<span>Satuan <span className="text-danger">*</span></span>} value={values.unitId} onChange={change('unitId')} options={[{ label: 'Pilih satuan', value: '' }, ...units.map((unit) => ({ label: `${unit.name} (${unit.symbol})`, value: unit.unitId }))]} required />
                     {!units.length && <div className="form-text text-warning">Belum ada satuan aktif pada Master Satuan.</div>}
+                  </CCol>
+                  <CCol xs={12} md={6}>
+                    <CFormInput
+                      label={<span>Minimal Order <span className="text-danger">*</span></span>}
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      placeholder="Contoh: 3"
+                      value={values.minimumOrder}
+                      onChange={change('minimumOrder')}
+                      required
+                    />
+                    <div className="form-text">Jumlah minimum pesanan dalam satuan layanan yang dipilih.</div>
                   </CCol>
                   <CCol xs={12} md={6}>
                     <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
