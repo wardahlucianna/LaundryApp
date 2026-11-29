@@ -4,7 +4,7 @@ import { CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput, CFormS
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
-const initialValues = { code: '', name: '', description: '', isActive: true }
+const initialValues = { name: '', description: '', isActive: true }
 
 const ProcessStageForm = () => {
   const { id } = useParams()
@@ -34,7 +34,7 @@ const ProcessStageForm = () => {
     setSaving(true)
     setError('')
     try {
-      const payload = { ...values, code: values.code.trim().toUpperCase(), name: values.name.trim() }
+      const payload = { ...values, name: values.name.trim() }
       if (id) await apiClient.put(`/process-stages/${id}`, payload)
       else await apiClient.post('/process-stages', payload)
       navigate('/process-stages', { state: { notice: `Tahapan proses berhasil ${id ? 'diperbarui' : 'ditambahkan'}.` } })
@@ -54,8 +54,7 @@ const ProcessStageForm = () => {
           {loading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" />Memuat tahapan proses...</div> : (
             <CForm onSubmit={save}>
               <CRow className="g-3">
-                <CCol xs={12} md={6}><CFormInput label="Kode Tahapan *" placeholder="Contoh: SORTIR" value={values.code} onChange={change('code')} maxLength={30} required disabled={saving} /></CCol>
-                <CCol xs={12} md={6}><CFormInput label="Nama Tahapan *" placeholder="Contoh: Sortir" value={values.name} onChange={change('name')} maxLength={100} required disabled={saving} /></CCol>
+                <CCol xs={12}><CFormInput label="Nama Tahapan *" placeholder="Contoh: Sortir" value={values.name} onChange={change('name')} maxLength={100} required disabled={saving} /></CCol>
                 <CCol xs={12}><CFormTextarea label="Deskripsi" rows={3} placeholder="Jelaskan aktivitas pada tahapan ini (opsional)" value={values.description || ''} onChange={change('description')} disabled={saving} /></CCol>
                 <CCol xs={12} md={6}><div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100"><div><div className="fw-semibold mb-1">Status</div><div className="role-status-note">Tahapan nonaktif tidak dapat dipilih pada layanan baru.</div></div><CFormSwitch label={values.isActive ? 'Aktif' : 'Nonaktif'} checked={Boolean(values.isActive)} onChange={change('isActive')} disabled={saving} /></div></CCol>
               </CRow>
