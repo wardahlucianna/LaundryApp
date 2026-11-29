@@ -22,6 +22,13 @@ class Unit extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (Unit $unit) => $unit->unitId ??= (string) Str::uuid());
+        static::creating(function (Unit $unit) {
+            $unit->unitId ??= (string) Str::uuid();
+            $unit->createBy ??= auth()->id();
+        });
+
+        static::updating(function (Unit $unit) {
+            $unit->updateBy = auth()->id();
+        });
     }
 }
