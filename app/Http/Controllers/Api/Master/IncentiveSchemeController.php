@@ -25,7 +25,12 @@ class IncentiveSchemeController extends Controller
 
     public function index(Request $request)
     {
-        $query = IncentiveScheme::with(['service:serviceId,name', 'periods.details'])
+        $query = IncentiveScheme::query()
+            ->with('service:serviceId,name')
+            ->withCount([
+                'periods as period_count',
+                'periods.details as details_count',
+            ])
             ->orderBy('createdAt', 'desc');
         if ($search = trim($request->string('search')->toString())) {
             $query->whereHas('service', fn ($q) => $q->where('name', 'ilike', "%{$search}%"));
@@ -37,8 +42,8 @@ class IncentiveSchemeController extends Controller
                 'incentiveSchemeId' => $scheme->incentiveSchemeId,
                 'serviceId' => $scheme->serviceId,
                 'service_name' => $scheme->service?->name,
-                'period_count' => $scheme->periods->count(),
-                'details_count' => $scheme->periods->sum(fn ($period) => $period->details->count()),
+                'period_count' => (int) $scheme->period_count,
+                'details_count' => (int) $scheme->details_count,
             ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
