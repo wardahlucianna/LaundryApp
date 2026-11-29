@@ -14,7 +14,7 @@ class OutletController extends Controller
         $query = Outlet::query()
             ->select([
                 'outletId', 'name', 'address', 'whatsapp',
-                'isPrimary', 'isActive', 'createBy', 'updateBy',
+                'isPrimary', 'isActive',
             ])
             ->orderByDesc('isPrimary')
             ->orderBy('name');
@@ -38,8 +38,6 @@ class OutletController extends Controller
                 'whatsapp' => $outlet->whatsapp,
                 'isPrimary' => (bool) $outlet->isPrimary,
                 'isActive' => (bool) $outlet->isActive,
-                'createBy' => $outlet->createBy,
-                'updateBy' => $outlet->updateBy,
             ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
