@@ -53,6 +53,30 @@ class PermissionGroupController extends Controller
     }
 
     /**
+     * Daftar kelompok fitur dengan pagination dan filter di sisi server.
+     */
+    public function managementPaginatedIndex(Request $request)
+    {
+        $perPage = min(max($request->integer('per_page', 10), 1), 100);
+
+        $query = PermissionGroup::query()
+            ->select(['groupFeatureId', 'icon', 'name', 'ordering', 'isActive'])
+            ->withCount('features')
+            ->orderBy('ordering')
+            ->orderBy('name');
+
+        if ($search = $request->string('search')->toString()) {
+            $query->where('name', 'ilike', "%{$search}%");
+        }
+
+        if ($request->has('isActive')) {
+            $query->where('isActive', $request->boolean('isActive'));
+        }
+
+        return response()->json($query->paginate($perPage));
+    }
+
+    /**
      * Detail khusus form tambah/ubah Kelompok Fitur.
      */
     public function managementForm(PermissionGroup $permissionGroup)
