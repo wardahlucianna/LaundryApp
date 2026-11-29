@@ -973,3 +973,14 @@ main {
   border-bottom: 1px solid #D4DFEC;
   color: #263B5A;
 }
+
+
+/* Incentive form tables: match the shared soft table hover state */
+.role-form-page .incentive-rate-table tbody tr:hover > *,
+.role-form-page .incentive-rate-table tbody tr:hover > td {
+  --cui-table-bg-state: #FFFAEB !important;
+  --cui-table-hover-bg: #FFFAEB;
+  background-color: #FFFAEB !important;
+  background-image: none !important;
+  color: #26364B;
+}
