@@ -40,6 +40,18 @@ class User extends Authenticatable
         static::updating(function (User $user) {
             $user->updateBy = auth()->id();
         });
+
+        static::created(function (User $user) {
+            $updatedAt = $user->getUpdatedAtColumn();
+
+            $user->getConnection()
+                ->table($user->getTable())
+                ->where($user->getKeyName(), $user->getKey())
+                ->update([$updatedAt => null]);
+
+            $user->setAttribute($updatedAt, null);
+            $user->syncOriginal();
+        });
     }
 
     public function role()
