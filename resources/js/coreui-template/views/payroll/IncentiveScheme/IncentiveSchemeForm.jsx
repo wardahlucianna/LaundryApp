@@ -41,9 +41,11 @@ const IncentiveSchemeForm = () => {
               incentiveSchemeDetailId: rate.incentiveSchemeDetailId,
               serviceId: rate.serviceId || '',
               serviceName: rate.serviceName || '',
+              serviceTypeName: rate.serviceTypeName || '',
               unitName: rate.unitName || '',
               unitSymbol: rate.unitSymbol || rate.calculationUnit || '',
               processStageId: rate.processStageId,
+              processStageName: rate.processStageName || '',
               amount: rate.amount ?? '',
               startDate: rate.startDate || today(),
               endDate: rate.endDate || '',
@@ -85,7 +87,7 @@ const IncentiveSchemeForm = () => {
         isActive: Boolean(values.isActive),
         details: values.details
           .filter(rate => Boolean(rate.serviceId))
-          .map(({ isNew, incentiveSchemeDetailId, serviceName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
+          .map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
@@ -132,29 +134,41 @@ const IncentiveSchemeForm = () => {
                   <CCardBody>
                     <CRow className="g-3">
                       <CCol xs={12} md={4}>
-                        <CFormSelect
-                          label={<span>Layanan <span className="text-danger">*</span></span>}
-                          value={rate.serviceId}
-                          onChange={e => changeRate(index, 'serviceId', e.target.value)}
-                          options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(x => ({ label: x.name, value: x.serviceId }))]}
-                          required
-                          disabled={saving || !rate.isNew}
-                        />
+                        {rate.isNew ? (
+                          <CFormSelect
+                            label={<span>Layanan <span className="text-danger">*</span></span>}
+                            value={rate.serviceId}
+                            onChange={e => changeRate(index, 'serviceId', e.target.value)}
+                            options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(x => ({ label: x.name, value: x.serviceId }))]}
+                            required
+                            disabled={saving}
+                          />
+                        ) : (
+                          <CFormInput
+                            label="Layanan"
+                            value={rate.serviceName || (rate.serviceTypeName ? `${rate.serviceTypeName} (belum dipetakan)` : 'Layanan belum dipetakan')}
+                            disabled
+                          />
+                        )}
                       </CCol>
                       <CCol xs={12} md={4}>
-                        <CFormSelect
-                          label={<span>Tahapan Proses <span className="text-danger">*</span></span>}
-                          value={rate.processStageId}
-                          onChange={e => changeRate(index, 'processStageId', e.target.value)}
-                          options={[
-                            { label: rate.serviceId ? 'Pilih tahapan proses' : 'Pilih layanan terlebih dahulu', value: '' },
-                            ...(options.services.find(x => x.serviceId === rate.serviceId)?.processStages || [])
-                              .filter(stage => stage.isActive)
-                              .map(stage => ({ label: stage.name, value: stage.processStageId })),
-                          ]}
-                          required
-                          disabled={saving || !rate.isNew || !rate.serviceId}
-                        />
+                        {rate.isNew ? (
+                          <CFormSelect
+                            label={<span>Tahapan Proses <span className="text-danger">*</span></span>}
+                            value={rate.processStageId}
+                            onChange={e => changeRate(index, 'processStageId', e.target.value)}
+                            options={[
+                              { label: rate.serviceId ? 'Pilih tahapan proses' : 'Pilih layanan terlebih dahulu', value: '' },
+                              ...(options.services.find(x => x.serviceId === rate.serviceId)?.processStages || [])
+                                .filter(stage => stage.isActive)
+                                .map(stage => ({ label: stage.name, value: stage.processStageId })),
+                            ]}
+                            required
+                            disabled={saving || !rate.serviceId}
+                          />
+                        ) : (
+                          <CFormInput label="Tahapan Proses" value={rate.processStageName || 'Tahapan tidak ditemukan'} disabled />
+                        )}
                       </CCol>
                       <CCol xs={12} md={2}>
                         <label className="form-label">Satuan Hitung</label>
