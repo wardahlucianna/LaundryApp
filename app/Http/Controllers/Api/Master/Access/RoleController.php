@@ -46,17 +46,15 @@ class RoleController extends Controller
         $featureIds = $data['featureIds'] ?? [];
         unset($data['featureIds']);
 
-        $role = DB::transaction(function () use ($data, $featureIds) {
+        DB::transaction(function () use ($data, $featureIds) {
             $role = Role::create($data);
 
             if (strtoupper(trim($role->name)) !== 'SUPER ADMIN') {
                 $role->features()->sync($featureIds);
             }
-
-            return $role->load('features');
         });
 
-        return response()->json(['data' => $role], 201);
+        return response()->json(['message' => 'Posisi berhasil ditambahkan.'], 201);
     }
 
     public function featureOptions()
@@ -71,7 +69,17 @@ class RoleController extends Controller
             ->orderBy('ordering')
             ->orderBy('name')
             ->get();
-        return response()->json(['data' => $features]);
+        return response()->json([
+            'data' => $features->map(fn ($feature) => [
+                'featureId' => $feature->featureId,
+                'name' => $feature->name,
+                'ordering' => $feature->ordering,
+                'group' => $feature->group ? [
+                    'name' => $feature->group->name,
+                    'ordering' => $feature->group->ordering,
+                ] : null,
+            ])->values(),
+        ]);
     }
 
     public function show(Role $role)
@@ -122,7 +130,7 @@ class RoleController extends Controller
         $featureIds = $data['featureIds'] ?? null;
         unset($data['featureIds']);
 
-        $updatedRole = DB::transaction(function () use ($role, $data, $featureIds) {
+        DB::transaction(function () use ($role, $data, $featureIds) {
             $role->update($data);
 
             if ($featureIds !== null) {
@@ -133,10 +141,9 @@ class RoleController extends Controller
                 $role->features()->sync($featureIds);
             }
 
-            return $role->fresh()->load('features');
         });
 
-        return response()->json(['data' => $updatedRole]);
+        return response()->json(['message' => 'Posisi berhasil diperbarui.']);
     }
 
     public function destroy(Role $role)
