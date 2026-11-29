@@ -254,12 +254,13 @@ const IncentiveSchemeForm = () => {
   }))
   const removeRateGroup = groupId => setValues(current => ({ ...current, rateGroups: current.rateGroups.filter(group => group.groupId !== groupId) }))
 
-  const save = async event => {
-    event.preventDefault()
+  const save = async (event, groupId = null) => {
+    event?.preventDefault()
     setSaving(true)
     setError('')
     try {
-      const hasValidRates = (values.rateGroups || []).some(group => group.rates.some(rate => rate.enabled && rate.amount !== ''))
+      const groupsToSave = groupId ? (values.rateGroups || []).filter(group => group.groupId === groupId) : (values.rateGroups || [])
+      const hasValidRates = groupsToSave.some(group => group.rates.some(rate => rate.enabled && rate.amount !== ''))
       if (!hasValidRates) {
         setError('Pilih minimal satu tahapan proses dan isi nominal insentifnya.')
         setSaving(false)
@@ -267,7 +268,7 @@ const IncentiveSchemeForm = () => {
       }
       const payload = {
         serviceId: selectedServiceId,
-        periods: (values.rateGroups || []).map(group => ({
+        periods: groupsToSave.map(group => ({
           incentivePeriodId: group.incentivePeriodId || null,
           startDate: group.startDate,
           endDate: group.endDate || null,
@@ -412,6 +413,7 @@ const IncentiveSchemeForm = () => {
                                 )}
                                 <div className="d-flex justify-content-end gap-2 mt-3">
                                   <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Batal</CButton>
+                                  <CButton size="sm" color="primary" type="button" onClick={event => save(event, group.groupId)} disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan Koreksi'}</CButton>
                                 </div>
                               </div>
                             )
@@ -483,6 +485,9 @@ const IncentiveSchemeForm = () => {
                             </tbody>
                           </table>
                         </div>
+                        <div className="d-flex justify-content-end mt-3">
+                          <CButton size="sm" color="primary" type="button" onClick={event => save(event, group.groupId)} disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan Periode'}</CButton>
+                        </div>
                       </div>
                     )
                   })}
@@ -493,9 +498,8 @@ const IncentiveSchemeForm = () => {
                 <div className="text-body-secondary small mb-3">Pilih layanan untuk mengatur tarif insentif pada setiap tahapan proses.</div>
               )}
 
-              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>Batal</CButton>
-                <CButton color="primary" size="sm" type="submit" disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan'}</CButton>
+              <div className="d-flex justify-content-end mt-4 pt-3 border-top">
+                <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>Kembali</CButton>
               </div>
             </CForm>
           )}
