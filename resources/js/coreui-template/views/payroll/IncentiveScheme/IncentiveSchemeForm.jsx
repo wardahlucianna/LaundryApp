@@ -17,6 +17,11 @@ const createRateGroup = () => ({
 })
 const initialValues = () => ({ serviceId: '', periods: [], rateGroups: [createRateGroup()] })
 
+const formatRupiah = value => {
+  const digits = String(value ?? '').replace(/\D/g, '')
+  return digits ? Number(digits).toLocaleString('id-ID') : ''
+}
+
 const formatDate = value => {
   if (!value) return ''
   const [year, month, day] = value.split('-')
@@ -161,7 +166,7 @@ const IncentiveSchemeForm = () => {
             rates: (period.rates || []).map(rate => ({
               processStageId: rate.processStageId,
               processStageName: rate.processStageName || '',
-              amount: rate.amount ?? '',
+              amount: String(rate.amount ?? '').replace(/\D/g, ''),
               isNew: false,
               enabled: true,
             })),
@@ -274,12 +279,21 @@ const IncentiveSchemeForm = () => {
           endDate: group.endDate || null,
           rates: (group.rates || []).filter(rate => rate.enabled).map(rate => ({
             processStageId: rate.processStageId,
-            amount: Number(rate.amount),
+            amount: Number(String(rate.amount).replace(/\D/g, '')),
           })),
         })),
       }
-      await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
-      navigate('/incentive-schemes', { state: { notice: id ? 'Tarif insentif berhasil diperbarui.' : 'Tarif insentif berhasil ditambahkan.' } })
+      const response = await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
+      if (id) {
+        window.location.reload()
+      } else {
+        const savedId = response.data?.data?.incentiveSchemeId || response.data?.incentiveSchemeId || response.data?.data?.id
+        if (savedId) {
+          navigate(`/incentive-schemes/form/${savedId}`, { replace: true })
+        } else {
+          setError('Data berhasil disimpan, tetapi ID tarif tidak ditemukan pada respons. Silakan muat ulang halaman untuk memeriksa data.')
+        }
+      }
     } catch (e) {
       const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
       setError(validation || e.response?.data?.message || 'Gagal menyimpan master insentif.')
@@ -406,7 +420,7 @@ const IncentiveSchemeForm = () => {
                                               </label>
                                             </td>
                                             <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
-                                            <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
+                                            <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                           </tr>
                                         ))}
                                       </tbody>
@@ -481,7 +495,7 @@ const IncentiveSchemeForm = () => {
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
                                   <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
-                                  <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
+                                  <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
                               ))}
                             </tbody>
