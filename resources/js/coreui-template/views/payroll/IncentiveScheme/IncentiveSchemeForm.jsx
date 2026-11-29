@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CAlert, CButton, CCard, CCardBody, CCardHeader, CCol,
@@ -27,6 +27,31 @@ const IncentiveSchemeForm = () => {
   const [error, setError] = useState('')
   const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false)
   const [serviceSearch, setServiceSearch] = useState('')
+  const serviceDropdownRef = useRef(null)
+
+  useEffect(() => {
+    if (!serviceDropdownOpen) return undefined
+
+    const handleOutsideClick = event => {
+      if (!serviceDropdownRef.current?.contains(event.target)) {
+        setServiceDropdownOpen(false)
+        setServiceSearch('')
+      }
+    }
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        setServiceDropdownOpen(false)
+        setServiceSearch('')
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [serviceDropdownOpen])
 
   useEffect(() => {
     let active = true
@@ -181,19 +206,30 @@ const IncentiveSchemeForm = () => {
               <CRow className="g-3 mb-4">
                 <CCol xs={12} md={6}>
                   <label className="form-label">Layanan <span className="text-danger">*</span></label>
-                  <div className="position-relative">
-                    <button type="button" className="form-select text-start" onClick={() => setServiceDropdownOpen(open => !open)} disabled={saving || Boolean(id) || Boolean(values.periods?.length)}>
-                      {options.services.find(item => item.serviceId === selectedServiceId)?.name || 'Pilih layanan'}
-                    </button>
+                  <div className="position-relative" ref={serviceDropdownRef}>
+                    <CButton
+                      type="button"
+                      color="secondary"
+                      variant="outline"
+                      className="d-flex align-items-center justify-content-between w-100 text-start"
+                      aria-label="Pilih layanan"
+                      aria-expanded={serviceDropdownOpen}
+                      disabled={saving || Boolean(id) || Boolean(values.periods?.length)}
+                      onClick={() => setServiceDropdownOpen(open => !open)}
+                    >
+                      <span className={selectedServiceId ? '' : 'text-body-secondary'}>
+                        {options.services.find(item => item.serviceId === selectedServiceId)?.name || 'Pilih layanan'}
+                      </span>
+                      <span className="text-body-secondary">▾</span>
+                    </CButton>
                     {serviceDropdownOpen && !id && !values.periods?.length && (
-                      <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 20, maxHeight: 280, overflowY: 'auto' }}>
-                        <input className="form-control form-control-sm mb-2" placeholder="Cari layanan..." value={serviceSearch} onChange={e => setServiceSearch(e.target.value)} autoFocus />
-                        {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).map(item => (
-                          <button key={item.serviceId} type="button" className="dropdown-item rounded py-2" onClick={() => { changeService(item.serviceId); setServiceDropdownOpen(false); setServiceSearch('') }}>
+                      <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 1050, maxHeight: '280px', overflowY: 'auto' }} role="listbox" aria-label="Pilihan layanan">
+                        <CFormInput type="search" placeholder="Cari layanan..." value={serviceSearch} onChange={e => setServiceSearch(e.target.value)} className="mb-2" autoFocus aria-label="Cari layanan" />
+                        {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).length ? options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).map(item => (
+                          <CButton key={item.serviceId} type="button" color={item.serviceId === selectedServiceId ? 'primary' : 'secondary'} variant={item.serviceId === selectedServiceId ? 'outline' : 'ghost'} className="d-block w-100 text-start mb-1" role="option" aria-selected={item.serviceId === selectedServiceId} onClick={() => { changeService(item.serviceId); setServiceDropdownOpen(false); setServiceSearch('') }}>
                             {item.name}
-                          </button>
-                        ))}
-                        {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).length === 0 && <div className="small text-body-secondary px-2 py-2">Layanan tidak ditemukan.</div>}
+                          </CButton>
+                        )) : <div className="small text-body-secondary p-2">Layanan tidak ditemukan.</div>}
                       </div>
                     )}
                   </div>
