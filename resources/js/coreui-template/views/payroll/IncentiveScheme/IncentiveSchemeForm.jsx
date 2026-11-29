@@ -159,7 +159,7 @@ const IncentiveSchemeForm = () => {
                       <CCol xs={12} md={2}>
                         <label className="form-label">Satuan Hitung</label>
                         <div className="form-control bg-body-tertiary">
-                          {options.services.find(x => x.serviceId === rate.serviceId)?.unit?.symbol || rate.unitSymbol || 'Mengikuti layanan'}
+                          {rate.unitSymbol || options.services.find(x => x.serviceId === rate.serviceId)?.unit?.symbol || 'Mengikuti layanan'}
                         </div>
                       </CCol>
                       <CCol xs={12} md={2}><CFormInput type="number" min="0" step="0.01" label={<span>Nominal Insentif (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
