@@ -171,20 +171,38 @@ const IncentiveSchemeForm = () => {
 
               {(values.details || []).length > 0 && (
                 <div className="mb-4">
-                  <div className="small fw-semibold text-body-secondary mb-2">Tarif Tersimpan / Riwayat</div>
-                  {(values.details || []).map((rate, index) => (
-                    <CCard key={rate.incentiveSchemeDetailId || `history-${index}`} className="border mb-2">
-                      <CCardBody className="py-2">
-                        <div className="d-flex flex-wrap justify-content-between gap-2">
-                          <div>
-                            <div className="fw-semibold">{rate.serviceName || rate.serviceTypeName || 'Layanan lama belum dipetakan'} — {rate.processStageName || 'Tahapan tidak ditemukan'}</div>
-                            <div className="small text-body-secondary">{rate.startDate || '-'} s.d. {rate.endDate || 'Tidak dibatasi'} · {rate.unitSymbol || rate.calculationUnit || '-'}</div>
+                  <div className="small fw-semibold text-body-secondary mb-1">Riwayat Tarif Tersimpan</div>
+                  <div className="small text-body-secondary mb-2">
+                    Tarif yang sudah tersimpan bersifat permanen. Untuk mengubah nominal, tambahkan periode tarif baru.
+                    Tarif dipilih berdasarkan tanggal tahapan proses diselesaikan oleh operator.
+                  </div>
+                  {(values.details || []).map((rate, index) => {
+                    const todayDate = today()
+                    const status = rate.startDate > todayDate
+                      ? { label: 'Akan Berlaku', color: 'info' }
+                      : (!rate.endDate || rate.endDate >= todayDate)
+                        ? { label: 'Sedang Berlaku', color: 'success' }
+                        : { label: 'Berakhir', color: 'secondary' }
+
+                    return (
+                      <CCard key={rate.incentiveSchemeDetailId || `history-${index}`} className="border mb-2">
+                        <CCardBody className="py-2">
+                          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                              <div className="fw-semibold">{rate.serviceName || rate.serviceTypeName || 'Layanan lama belum dipetakan'} — {rate.processStageName || 'Tahapan tidak ditemukan'}</div>
+                              <div className="small text-body-secondary">
+                                {rate.startDate || '-'} s.d. {rate.endDate || 'Tidak dibatasi'} · Satuan {rate.unitSymbol || rate.calculationUnit || '-'}
+                              </div>
+                            </div>
+                            <div className="d-flex align-items-center gap-2">
+                              <strong>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</strong>
+                              <span className={`badge bg-${status.color}`}>{status.label}</span>
+                            </div>
                           </div>
-                          <div className="fw-semibold">Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</div>
-                        </div>
-                      </CCardBody>
-                    </CCard>
-                  ))}
+                        </CCardBody>
+                      </CCard>
+                    )
+                  })}
                 </div>
               )}
 
