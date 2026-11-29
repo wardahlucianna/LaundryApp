@@ -16,7 +16,7 @@ const ServiceForm = () => {
   const [outlets, setOutlets] = useState([])
   const [units, setUnits] = useState([])
   const [processStages, setProcessStages] = useState([])
-  const [serviceTypeDropdownOpen, setServiceTypeDropdownOpen] = useState(false)
+  const [serviceTypeDropdownOpen, setServiceTypeDropdownOpen] = useState(!id)
   const [serviceTypeSearch, setServiceTypeSearch] = useState('')
   const [unitDropdownOpen, setUnitDropdownOpen] = useState(false)
   const [unitSearch, setUnitSearch] = useState('')
@@ -82,7 +82,7 @@ const ServiceForm = () => {
 
         const priceMap = {}
         ;(service?.prices || []).forEach((price) => { priceMap[price.outletId] = String(price.price) })
-        const selectedType = service?.serviceTypeId || types.find((type) => type.name === location.state?.serviceType)?.serviceTypeId || ''
+        const selectedType = service?.serviceTypeId || ''
         setValues({
           name: service?.name || '',
           serviceTypeId: selectedType,
@@ -104,7 +104,7 @@ const ServiceForm = () => {
     }
     load()
     return () => { active = false }
-  }, [id, location.state?.serviceType])
+  }, [id])
 
   const change = (key) => (event) => setValues((current) => ({
     ...current,
