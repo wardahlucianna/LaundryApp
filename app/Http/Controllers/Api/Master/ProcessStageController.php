@@ -13,6 +13,7 @@ class ProcessStageController extends Controller
     {
         $processStages = ProcessStage::query()
             ->select(['processStageId', 'name'])
+            ->where('isActive', true)
             ->orderBy('name')
             ->get()
             ->map(fn (ProcessStage $stage) => [
