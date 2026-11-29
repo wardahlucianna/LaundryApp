@@ -155,6 +155,17 @@ const ServiceForm = () => {
     event.preventDefault()
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
     if (!values.unitId) { setError('Silakan pilih satuan layanan.'); return }
+    if (!values.processStageIds.length) {
+      setError('Silakan pilih minimal 1 tahapan proses untuk layanan ini.')
+      return
+    }
+    const selectedStagesAreActive = values.processStageIds.every((stageId) =>
+      processStages.some((stage) => stage.processStageId === stageId),
+    )
+    if (!selectedStagesAreActive) {
+      setError('Ada tahapan yang sudah tidak aktif. Silakan perbarui pilihan tahapan proses.')
+      return
+    }
     if (values.hasMinimumOrder && (!values.minimumOrder || !Number.isInteger(Number(values.minimumOrder)) || Number(values.minimumOrder) < 1)) { setError('Minimal order harus berupa bilangan bulat minimal 1.'); return }
     const activeOutlets = outlets
     if (!activeOutlets.length) { setError('Belum ada outlet aktif pada Master Outlet.'); return }
