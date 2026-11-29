@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSelect, CNav, CNavItem, CNavLink, CRow, CSpinner } from '@coreui/react'
+import { CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSelect, CRow, CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilPencil, cilPlus, cilSearch, cilReload } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
@@ -87,18 +87,31 @@ const ServiceList = () => {
             <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/services/form', { state: { serviceType: activeType === 'Semua' ? '' : activeType } })}><CIcon icon={cilPlus} className="me-1" />Tambah Layanan</CButton>
           </CCardHeader>
           <CCardBody>
-            <div className="border-bottom mb-3">
-              <CNav variant="underline" className="flex-nowrap overflow-auto" aria-label="Filter jenis layanan">
-                {tabs.map((type) => (
-                  <CNavItem key={type.name}>
-                    <CNavLink href="#" active={activeType === type.name} onClick={(event) => { event.preventDefault(); setActiveType(type.name); setPage(1) }} className="px-3 py-3 text-nowrap">
-                      <span className="me-2" aria-hidden="true">{type.icon || '🧺'}</span>{type.name}
-                    </CNavLink>
-                  </CNavItem>
-                ))}
-              </CNav>
+            <div className="mb-4">
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div className="fw-semibold">Kategori Layanan</div>
+                <small className="text-body-secondary">Pilih kategori untuk memfilter layanan</small>
+              </div>
+              <div className="d-flex flex-nowrap gap-2 overflow-auto pb-2" role="group" aria-label="Filter jenis layanan">
+                {tabs.map((type) => {
+                  const selected = activeType === type.name
+                  return (
+                    <button
+                      key={type.name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => { setActiveType(type.name); setPage(1) }}
+                      className={`btn d-inline-flex align-items-center gap-2 rounded-pill px-3 py-2 text-nowrap flex-shrink-0 ${selected ? 'btn-primary shadow-sm' : 'btn-light border text-body'}`}
+                      style={{ transition: 'all 160ms ease', fontWeight: selected ? 600 : 500 }}
+                    >
+                      <span className="fs-6" aria-hidden="true">{type.icon || '🧺'}</span>
+                      <span>{type.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              {serviceTypesLoading && <div className="d-flex align-items-center gap-2 small text-body-secondary mt-1"><CSpinner size="sm" />Memuat kategori layanan...</div>}
             </div>
-            {serviceTypesLoading && <div className="d-flex align-items-center gap-2 small text-body-secondary mb-3"><CSpinner size="sm" />Memuat jenis layanan...</div>}
             <CRow className="mb-3"><CCol xs={12}>
               <div className="d-flex flex-column gap-2 w-100">
                 <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 w-100">
