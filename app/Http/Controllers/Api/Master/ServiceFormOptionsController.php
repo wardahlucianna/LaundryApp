@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Master;
+namespace App\Http\Controllers\Api\Master;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Master\\Outlet;
-use App\\Models\\Master\\ProcessStage;
-use App\\Models\\Master\\ServiceType;
-use App\\Models\\Master\\Unit;
+use App\Http\Controllers\Controller;
+use App\Models\Master\Outlet;
+use App\Models\Master\ProcessStage;
+use App\Models\Master\ServiceType;
+use App\Models\Master\Unit;
 
 class ServiceFormOptionsController extends Controller
 {
