@@ -30,5 +30,17 @@ class ServiceType extends Model
         static::updating(function (ServiceType $serviceType) {
             $serviceType->updateBy = auth()->id();
         });
+
+        static::created(function (ServiceType $serviceType) {
+            $updatedAt = $serviceType->getUpdatedAtColumn();
+
+            $serviceType->getConnection()
+                ->table($serviceType->getTable())
+                ->where($serviceType->getKeyName(), $serviceType->getKey())
+                ->update([$updatedAt => null]);
+
+            $serviceType->setAttribute($updatedAt, null);
+            $serviceType->syncOriginal();
+        });
     }
 }
