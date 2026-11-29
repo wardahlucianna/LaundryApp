@@ -313,9 +313,22 @@ const IncentiveSchemeForm = () => {
                                 {group.rates.map(rate => (
                                   <tr key={rate.processStageId}>
                                     <td>
-                                      <label className="d-flex align-items-center gap-2 mb-0">
-                                        <input className="form-check-input mt-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} />
-                                        <span>{rate.processStageName}</span>
+                                      <label className="d-flex align-items-center gap-3 mb-0 py-1" style={{ cursor: saving ? 'default' : 'pointer' }}>
+                                        <input
+                                          className="form-check-input mt-0 flex-shrink-0"
+                                          type="checkbox"
+                                          checked={Boolean(rate.enabled)}
+                                          onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)}
+                                          disabled={saving}
+                                          style={{
+                                            width: '1.25rem',
+                                            height: '1.25rem',
+                                            borderWidth: '2px',
+                                            accentColor: 'var(--cui-primary)',
+                                            cursor: saving ? 'default' : 'pointer',
+                                          }}
+                                        />
+                                        <span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span>
                                       </label>
                                     </td>
                                     <td>{service?.unit?.symbol || '-'}</td>
