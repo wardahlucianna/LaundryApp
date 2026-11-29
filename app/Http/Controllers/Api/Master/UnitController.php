@@ -47,7 +47,14 @@ class UnitController extends Controller
 
     public function show(Unit $unit)
     {
-        return response()->json(['data' => $unit]);
+        return response()->json([
+            'data' => [
+                'unitId' => $unit->unitId,
+                'name' => $unit->name,
+                'symbol' => $unit->symbol,
+                'isActive' => (bool) $unit->isActive,
+            ],
+        ]);
     }
 
     public function update(Request $request, Unit $unit)
