@@ -127,6 +127,7 @@ const IncentiveSchemeForm = () => {
   }))
 
   const addRateGroup = () => setValues(current => {
+    if ((current.rateGroups || []).length >= 1) return current
     const serviceId = current.serviceId || current.rateGroups?.[0]?.serviceId || ''
     return {
       ...current,
@@ -271,7 +272,7 @@ const IncentiveSchemeForm = () => {
                 <div className="mb-3">
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <strong>Periode Tarif</strong>
-                    {id && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
+                    {id && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
                       Tambah Periode Tarif
                     </CButton>}
                   </div>
