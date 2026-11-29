@@ -2,12 +2,23 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CButton, CCard, CCardBody, CCardHeader, CCol,
-  CForm, CFormInput, CFormSwitch, CRow, CSpinner,
+  CForm, CFormInput, CFormSelect, CFormSwitch, CRow, CSpinner,
 } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
-const initialValues = { name: '', isActive: true }
+const iconOptions = [
+  { value: '🧺', label: '🧺 Keranjang - Cuci / Laundry' },
+  { value: '👔', label: '👔 Kemeja - Setrika / Pakaian' },
+  { value: '✨', label: '✨ Kilau - Dry Clean / Perawatan khusus' },
+  { value: '👟', label: '👟 Sepatu' },
+  { value: '🛏️', label: '🛏️ Bed Cover / Perlengkapan tidur' },
+  { value: '🧼', label: '🧼 Sabun - Perawatan umum' },
+  { value: '🧴', label: '🧴 Perawatan khusus' },
+  { value: '🧵', label: '🧵 Perbaikan / Jahit' },
+]
+
+const initialValues = { name: '', icon: '🧺', isActive: true }
 
 const ServiceTypeForm = () => {
   const { id } = useParams()
@@ -32,6 +43,7 @@ const ServiceTypeForm = () => {
         const data = payload.data || {}
         setValues({
           name: data.name || '',
+          icon: data.icon || '🧺',
           isActive: data.isActive ?? true,
         })
       })
@@ -89,6 +101,20 @@ const ServiceTypeForm = () => {
                     required
                     disabled={saving}
                   />
+                </CCol>
+                <CCol xs={12} md={6}>
+                  <CFormSelect
+                    label={<span>Ikon Jenis Layanan <span className="text-danger">*</span></span>}
+                    value={values.icon}
+                    onChange={change('icon')}
+                    options={iconOptions.map((option) => ({ label: option.label, value: option.value }))}
+                    disabled={saving}
+                    required
+                  />
+                  <div className="d-flex align-items-center gap-2 mt-2 small text-body-secondary">
+                    <span className="fs-3" aria-hidden="true">{values.icon}</span>
+                    <span>Pratinjau ikon jenis layanan</span>
+                  </div>
                 </CCol>
               </CRow>
 
