@@ -288,133 +288,99 @@ const IncentiveSchemeForm = () => {
                           <div className="form-text">{period.endDate ? 'Tarif berakhir pada tanggal ini.' : 'Tidak dibatasi sampai ada periode tarif baru.'}</div>
                         </CCol>
                       </CRow>
-                      <div className="table-responsive">
-                        <table className="table table-sm align-middle mb-0">
-                          <thead>
-                            <tr>
-                              <th>Tahapan Proses</th>
-                              <th>Satuan</th>
-                              <th>Nominal Insentif</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {period.rates.map(rate => (
-                              <tr key={rate.processStageId}>
-                                <td>{rate.processStageName || '-'}</td>
-                                <td>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</td>
-                                <td>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      {editingPeriodId === period.incentivePeriodId ? (
+                        <div className="border-top pt-3 mt-3">
+                          {(values.rateGroups || []).map(group => {
+                            const service = options.services.find(item => item.serviceId === selectedServiceId)
+                            return (
+                              <div key={group.groupId}>
+                                <div className="fw-semibold mb-3">Koreksi Tarif Periode Ini</div>
+                                <CRow className="g-3 mb-3">
+                                  <CCol xs={12} md={4}>
+                                    <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
+                                    <CFormInput type="date" value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving} />
+                                  </CCol>
+                                  <CCol xs={12} md={4}>
+                                    <label className="form-label fw-semibold">Akhir Berlaku</label>
+                                    <CFormInput type="date" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving} />
+                                    <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
+                                  </CCol>
+                                </CRow>
+                                {group.rates.length === 0 ? (
+                                  <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
+                                ) : (
+                                  <div className="table-responsive">
+                                    <table className="table table-sm align-middle mb-0">
+                                      <thead><tr><th>Tahapan Proses</th><th style={{ width: '160px' }}>Satuan</th><th style={{ width: '260px' }}>Nominal Insentif (Rp)</th></tr></thead>
+                                      <tbody>
+                                        {group.rates.map(rate => (
+                                          <tr key={rate.processStageId}>
+                                            <td>
+                                              <label className="d-flex align-items-center gap-3 mb-0 py-1" style={{ cursor: saving ? 'default' : 'pointer' }}>
+                                                <input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', borderWidth: '2px', accentColor: '#0d6efd', backgroundColor: rate.enabled ? '#0d6efd' : 'var(--cui-form-check-bg)', borderColor: rate.enabled ? '#0d6efd' : '#6c757d', cursor: saving ? 'default' : 'pointer' }} />
+                                                <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
+                                              </label>
+                                            </td>
+                                            <td>{service?.unit?.symbol || '-'}</td>
+                                            <td><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                )}
+                                <div className="d-flex justify-content-end gap-2 mt-3">
+                                  <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Batal</CButton>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        <> 
+                          /* current saved-period summary table */
+                        </>
+                      )
                     </div>
                   ))}
                 </div>
               )}
 
-              {selectedServiceId && (
+              {selectedServiceId && !editingPeriodId && (
                 <div className="mb-3">
-                  <div className="d-flex justify-content-between align-items-center mb-3">
-                    <strong>{editingPeriodId ? 'Koreksi Periode Tarif' : 'Periode Tarif'}</strong>
-                    {id && !editingPeriodId && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
-                      Tambah Periode Tarif
-                    </CButton>}
+                  <div className="d-flex justify-content-end align-items-center mb-3">
+                    {id && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Periode Tarif</CButton>}
                   </div>
-
-                  {(values.rateGroups || []).map((group, groupIndex) => {
+                  {(values.rateGroups || []).filter(group => !group.incentivePeriodId).map(group => {
                     const service = options.services.find(item => item.serviceId === selectedServiceId)
                     return (
                       <div key={group.groupId} className="border rounded p-3 mb-3">
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <div className="d-flex align-items-center gap-2"><strong>{group.incentivePeriodId ? 'Koreksi Periode' : 'Periode Baru'}</strong>{group.incentivePeriodId && <CButton size="sm" color="secondary" variant="ghost" type="button" onClick={() => { setEditingPeriodId(''); removeRateGroup(group.groupId) }} disabled={saving}>Batal Koreksi</CButton>}</div>
-                          {groupIndex > 0 && (
-                            <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
-                              Hapus
-                            </CButton>
-                          )}
-                        </div>
+                        <strong className="d-block mb-3">Periode Tarif Baru</strong>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
-                            <div className="position-relative">
-                              <CFormInput
-                                type="date"
-                                value={group.startDate}
-                                onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)}
-                                required
-                                disabled={saving}
-                                className="incentive-date-input pe-5"
-                              />
-                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
-                              </span>
-                            </div>
+                            <CFormInput type="date" value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving} />
                           </CCol>
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Akhir Berlaku</label>
-                            <div className="position-relative">
-                              <CFormInput
-                                type="date"
-                                value={group.endDate}
-                                min={group.startDate}
-                                onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)}
-                                disabled={saving}
-                                className="incentive-date-input pe-5"
-                              />
-                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
-                              </span>
-                            </div>
+                            <CFormInput type="date" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving} />
                             <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                           </CCol>
                         </CRow>
-                        {group.rates.length === 0 ? (
-                          <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
-                        ) : (
-                          <div className="table-responsive">
-                            <table className="table table-sm align-middle mb-0">
-                              <thead>
-                                <tr>
-                                  <th>Tahapan Proses</th>
-                                  <th style={{ width: '160px' }}>Satuan</th>
-                                  <th style={{ width: '260px' }}>Nominal Insentif (Rp)</th>
+                        <div className="table-responsive">
+                          <table className="table table-sm align-middle mb-0">
+                            <thead><tr><th>Tahapan Proses</th><th style={{ width: '160px' }}>Satuan</th><th style={{ width: '260px' }}>Nominal Insentif (Rp)</th></tr></thead>
+                            <tbody>
+                              {group.rates.map(rate => (
+                                <tr key={rate.processStageId}>
+                                  <td><label className="d-flex align-items-center gap-3 mb-0 py-1"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
+                                  <td>{service?.unit?.symbol || '-'}</td>
+                                  <td><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
-                              </thead>
-                              <tbody>
-                                {group.rates.map(rate => (
-                                  <tr key={rate.processStageId}>
-                                    <td>
-                                      <label className="d-flex align-items-center gap-3 mb-0 py-1" style={{ cursor: saving ? 'default' : 'pointer' }}>
-                                        <input
-                                          className="form-check-input mt-0 flex-shrink-0"
-                                          type="checkbox"
-                                          checked={Boolean(rate.enabled)}
-                                          onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)}
-                                          disabled={saving}
-                                          style={{
-                                            width: '1.25rem',
-                                            height: '1.25rem',
-                                            borderWidth: '2px',
-                                            accentColor: '#0d6efd',
-                                            backgroundColor: rate.enabled ? '#0d6efd' : 'var(--cui-form-check-bg)',
-                                            borderColor: rate.enabled ? '#0d6efd' : '#6c757d',
-                                            cursor: saving ? 'default' : 'pointer',
-                                          }}
-                                        />
-                                        <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
-                                      </label>
-                                    </td>
-                                    <td>{service?.unit?.symbol || '-'}</td>
-                                    <td>
-                                      <CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} />
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        )}
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     )
                   })}
