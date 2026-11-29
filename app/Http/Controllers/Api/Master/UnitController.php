@@ -11,7 +11,7 @@ class UnitController extends Controller
     public function index(Request $request)
     {
         $query = Unit::query()
-            ->select(['unitId', 'name', 'symbol', 'isActive'])
+            ->select(['unitId', 'name', 'symbol', 'isActive', 'createBy', 'updateBy'])
             ->orderBy('name');
 
         if ($search = trim($request->string('search')->toString())) {
