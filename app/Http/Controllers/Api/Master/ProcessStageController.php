@@ -26,7 +26,11 @@ class ProcessStageController extends Controller
         $paginator = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
 
         return response()->json([
-            'data' => $paginator->items(),
+            'data' => $paginator->getCollection()->map(fn (ProcessStage $stage) => [
+                'processStageId' => $stage->processStageId,
+                'name' => $stage->name,
+                'isActive' => (bool) $stage->isActive,
+            ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
