@@ -6,7 +6,7 @@ import {
   CModalTitle, CRow, CSpinner,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilInfo, cilPencil, cilPlus, cilSearch, cilReload, cilTrash } from '@coreui/icons'
+import { cilInfo, cilPencil, cilPlus, cilSearch, cilReload, cilTrash, cilEye } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
@@ -99,7 +99,7 @@ const ServiceList = () => {
       render: (row) => (
         <div className="table-actions d-inline-flex gap-2">
           <CButton color="info" variant="outline" size="sm" onClick={() => setDetailService(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}>
-            <CIcon icon={cilInfo} />
+            <CIcon icon={cilEye} />
           </CButton>
           <CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/services/form/${row.serviceId}`, { state: { service: row } })} title="Ubah layanan" aria-label={`Ubah ${row.name}`}>
             <CIcon icon={cilPencil} />
