@@ -385,7 +385,7 @@ const IncentiveSchemeForm = () => {
                                   <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
                                 ) : (
                                   <div className="table-responsive border rounded-3 overflow-hidden">
-                                    <table className="table table-hover align-middle mb-0">
+                                    <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
                                       <thead>
                                         <tr>
                                           <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
@@ -419,7 +419,7 @@ const IncentiveSchemeForm = () => {
                         </div>
                       ) : (
                         <div className="table-responsive border rounded-3 overflow-hidden">
-                          <table className="table table-hover align-middle mb-0">
+                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
                             <thead>
                               <tr>
                                 <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
@@ -464,7 +464,7 @@ const IncentiveSchemeForm = () => {
                           </CCol>
                         </CRow>
                         <div className="table-responsive border rounded-3 overflow-hidden">
-                          <table className="table table-hover align-middle mb-0">
+                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
                             <thead>
                               <tr>
                                 <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
