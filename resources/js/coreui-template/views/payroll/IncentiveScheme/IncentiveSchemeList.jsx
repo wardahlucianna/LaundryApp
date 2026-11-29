@@ -6,7 +6,7 @@ import { cilPencil, cilPlus } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
-import apiClient, { getDeduped } from '../../../../services/api'
+import { getCached } from '../../../../services/api'
 
 const IncentiveSchemeList = () => {
   const navigate = useNavigate()
@@ -26,7 +26,7 @@ const IncentiveSchemeList = () => {
     setDetailError('')
     setDetailLoading(true)
     try {
-      const { data } = await apiClient.get('/incentive-schemes/' + row.incentiveSchemeId)
+      const { data } = await getCached('/incentive-schemes/' + row.incentiveSchemeId)
       setDetail(data.data || null)
     } catch (e) {
       setDetailError(e.response?.data?.message || 'Gagal memuat detail tarif insentif.')
@@ -40,7 +40,7 @@ const IncentiveSchemeList = () => {
     setError('')
     try {
       const params = new URLSearchParams({ page: String(page), per_page: '10' })
-      const { data } = await getDeduped(`/incentive-schemes?${params}`)
+      const { data } = await getCached(`/incentive-schemes?${params}`)
       setRows(data.data || [])
       setPagination({ current_page: data.current_page || 1, last_page: data.last_page || 1, total: data.total || 0 })
     } catch (e) {
