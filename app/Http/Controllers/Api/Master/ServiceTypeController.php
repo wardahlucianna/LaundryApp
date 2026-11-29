@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Http\Controllers\Api\Master;
+namespace App\\Http\\Controllers\\Api\\Master;
 
-use App\Http\Controllers\Controller;
-use App\Models\Master\ServiceType;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Master\\ServiceType;
+use Illuminate\\Http\\Request;
+use Illuminate\\Validation\\Rule;
 
 class ServiceTypeController extends Controller
 {
     public function index(Request $request)
     {
         $query = ServiceType::query()
-            ->select(['serviceTypeId', 'name', 'isActive'])
+            ->select(['serviceTypeId', 'name', 'icon', 'isActive'])
             ->orderBy('name');
 
         if ($search = trim($request->string('search')->toString())) {
@@ -71,6 +71,7 @@ class ServiceTypeController extends Controller
                 'max:100',
                 Rule::unique('serviceTypes', 'name')->ignore($serviceType?->serviceTypeId, 'serviceTypeId'),
             ],
+            'icon' => ['required', 'string', 'max:20'],
             'isActive' => ['sometimes', 'boolean'],
         ]);
     }
