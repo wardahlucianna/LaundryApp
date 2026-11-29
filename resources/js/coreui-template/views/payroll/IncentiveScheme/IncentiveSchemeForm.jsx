@@ -398,7 +398,7 @@ const IncentiveSchemeForm = () => {
                                                 <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
                                               </label>
                                             </td>
-                                            <td className="py-3"><span className="badge bg-body-secondary text-body fw-normal">{service?.unit?.symbol || '-'}</span></td>
+                                            <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{service?.unit?.symbol || '-'}</span></td>
                                             <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                           </tr>
                                         ))}
@@ -427,7 +427,7 @@ const IncentiveSchemeForm = () => {
                               {period.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3 fw-semibold">{rate.processStageName || '-'}</td>
-                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-normal">{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
+                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
                                   <td className="pe-3 py-3"><span className="d-inline-flex align-items-center rounded-2 px-2 py-1 fw-semibold text-primary" style={{ backgroundColor: "var(--cui-primary-bg-subtle)", minWidth: "120px", justifyContent: "flex-end" }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
                                 </tr>
                               ))}
@@ -472,7 +472,7 @@ const IncentiveSchemeForm = () => {
                               {group.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
-                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-normal">{service?.unit?.symbol || '-'}</span></td>
+                                  <td className="py-3"><span className="badge bg-body-secondary text-body fw-semibold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.7rem", border: "1px solid #D5DFEB" }}>{service?.unit?.symbol || '-'}</span></td>
                                   <td className="pe-3 py-3"><CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
                               ))}
