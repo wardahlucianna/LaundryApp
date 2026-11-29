@@ -1,23 +1,23 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CRow, CSpinner,
+  CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput, CFormSwitch, CRow, CSpinner,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilArrowLeft, cilPencil } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
-import apiClient from '../../../../services/api'
+import apiClient, { getDeduped } from '../../../../services/api'
 
 const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
-const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value || 0))
+const formatRupiah = (value) => new Intl.NumberFormat('id-ID').format(Number(value || 0))
 
 const ReadOnlyField = ({ label, children, strong = false }) => (
   <div>
     <label className="form-label">{label}</label>
     <div
-      className={`form-control bg-body-tertiary ${strong ? 'fw-semibold' : ''}`}
+      className={`form-control bg-body-tertiary d-flex align-items-center ${strong ? 'fw-semibold' : ''}`}
       aria-readonly="true"
-      style={{ minHeight: '38px', height: 'auto', display: 'flex', alignItems: 'center', overflowWrap: 'anywhere' }}
+      style={{ minHeight: '38px', height: 'auto', overflowWrap: 'anywhere' }}
     >
       {children || '-'}
     </div>
@@ -28,30 +28,47 @@ const ServiceDetail = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const [service, setService] = useState(null)
+  const [outlets, setOutlets] = useState([])
+  const [processStages, setProcessStages] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
     const controller = new AbortController()
-    setLoading(true)
-    setError('')
-    apiClient.get(`/services/${id}`, { signal: controller.signal })
-      .then((response) => {
-        if (active) setService(response.data?.data || null)
-      })
-      .catch((loadError) => {
+
+    const load = async () => {
+      setLoading(true)
+      setError('')
+      try {
+        const [serviceResponse, outletsResponse, stagesResponse] = await Promise.all([
+          apiClient.get(`/services/${id}`, { signal: controller.signal }),
+          getDeduped('/outlets/options'),
+          getDeduped('/process-stages/options'),
+        ])
+        if (!active) return
+        setService(serviceResponse.data?.data || null)
+        setOutlets(outletsResponse.data?.data || [])
+        setProcessStages(stagesResponse.data?.data || [])
+      } catch (loadError) {
         if (!active || loadError.code === 'ERR_CANCELED') return
         setError(loadError.response?.data?.message || 'Gagal memuat detail layanan.')
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false)
-      })
+      }
+    }
+
+    load()
     return () => {
       active = false
       controller.abort()
     }
   }, [id])
+
+  const selectedStageIds = new Set((service?.processStages || []).map((stage) => stage.processStageId))
+  const selectedStages = service?.processStages || []
+  const availableStages = processStages.filter((stage) => !selectedStageIds.has(stage.processStageId))
+  const priceByOutlet = new Map((service?.prices || []).map((price) => [price.outletId, price]))
 
   return (
     <MasterPageLayout
@@ -62,125 +79,165 @@ const ServiceDetail = () => {
     >
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader
-          className="d-flex flex-wrap align-items-center justify-content-between gap-2 py-3"
+          className="d-flex align-items-center py-3"
           style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}
         >
           <strong className="fs-5">Detail Layanan</strong>
-          {service && (
-            <CBadge color={service.isActive ? 'success' : 'secondary'} className="px-3 py-2">
-              {service.isActive ? 'Aktif' : 'Nonaktif'}
-            </CBadge>
-          )}
         </CCardHeader>
-        <CCardBody className="p-3 p-md-4">
+        <CCardBody className="p-4">
           {loading ? (
-            <div className="d-flex align-items-center gap-2 py-4 text-body-secondary">
+            <div className="d-flex align-items-center gap-2 py-3 text-body-secondary">
               <CSpinner size="sm" />Memuat detail layanan...
             </div>
           ) : service ? (
             <>
-              <section className="mb-4">
+              <div className="mb-4">
                 <div className="fw-semibold mb-3">Informasi Layanan</div>
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
-                    <ReadOnlyField label="Jenis Layanan">{service.serviceType?.icon || '🧺'} {service.serviceType?.name || '-'}</ReadOnlyField>
+                    <ReadOnlyField label="Jenis Layanan">
+                      {service.serviceType?.icon || '🧺'} {service.serviceType?.name || '-'}
+                    </ReadOnlyField>
                   </CCol>
                   <CCol xs={12} md={6}>
                     <ReadOnlyField label="Nama Layanan" strong>{service.name}</ReadOnlyField>
                   </CCol>
                   <CCol xs={12} md={6}>
-                    <ReadOnlyField label="Satuan">{service.unit?.name || '-'}{service.unit?.symbol ? ` (${service.unit.symbol})` : ''}</ReadOnlyField>
-                  </CCol>
-                  <CCol xs={12} md={6}>
-                    <ReadOnlyField label="Estimasi Pengerjaan">{service.duration} {service.durationUnit}</ReadOnlyField>
-                  </CCol>
-                  <CCol xs={12} md={6}>
-                    <ReadOnlyField label="Minimal Order">
-                      {service.hasMinimumOrder ? `${formatQuantity(service.minimumOrder)} ${service.unit?.symbol || service.unit?.name || ''}`.trim() : 'Tidak diberlakukan'}
+                    <ReadOnlyField label="Satuan">
+                      {service.unit?.name || '-'}{service.unit?.symbol ? ` (${service.unit.symbol})` : ''}
                     </ReadOnlyField>
                   </CCol>
+                  <CCol xs={12} md={6}>
+                    <div>
+                      <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
+                      <div className="d-flex gap-2">
+                        <CFormInput type="number" value={service.duration ?? ''} readOnly aria-label="Durasi pengerjaan" />
+                        <CFormInput value={service.durationUnit || 'Hari'} readOnly aria-label="Satuan durasi" style={{ maxWidth: 150 }} />
+                      </div>
+                    </div>
+                  </CCol>
+                  <CCol xs={12} md={6}>
+                    <div>
+                      <div className="form-check mb-2">
+                        <input className="form-check-input" type="checkbox" id="detailHasMinimumOrder" checked={Boolean(service.hasMinimumOrder)} readOnly disabled />
+                        <label className="form-check-label fw-semibold" htmlFor="detailHasMinimumOrder">Terapkan Minimal Order</label>
+                      </div>
+                      {service.hasMinimumOrder && (
+                        <>
+                          <ReadOnlyField label="Minimal Order">
+                            {formatQuantity(service.minimumOrder)}
+                          </ReadOnlyField>
+                          <div className="form-text">Jumlah minimum pesanan dalam satuan layanan yang dipilih.</div>
+                        </>
+                      )}
+                    </div>
+                  </CCol>
                 </CRow>
-              </section>
+              </div>
 
-              <section className="border-top pt-4 mb-4">
+              <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                   <div>
                     <div className="fw-semibold">Tahapan Proses</div>
-                    <div className="small text-body-secondary">Urutan tahapan yang akan dilalui oleh layanan ini.</div>
+                    <div className="small text-body-secondary">Urutan tahapan yang digunakan layanan ini.</div>
                   </div>
-                  <span className="badge bg-primary">{service.processStages?.length || 0} Tahapan</span>
+                  <span className="small text-body-secondary">{selectedStages.length} tahapan dipilih</span>
                 </div>
-                {service.processStages?.length ? (
+                {processStages.length ? (
                   <CRow className="g-3">
                     <CCol xs={12} md={6}>
                       <div className="border rounded p-3 h-100">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <div className="fw-semibold">Urutan Tahapan Layanan</div>
-                          <span className="badge bg-primary">{service.processStages.length} dipilih</span>
+                          <span className="badge bg-primary">{selectedStages.length} dipilih</span>
                         </div>
-                        <div className="d-flex flex-column gap-2">
-                          {service.processStages.map((stage, index) => (
-                            <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
-                              <span className="badge bg-primary">{index + 1}</span>
-                              <div className="flex-grow-1 min-w-0">
-                                <div className="fw-semibold">{stage.name}</div>
-                                {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
+                        {selectedStages.length ? (
+                          <div className="d-flex flex-column gap-2">
+                            {selectedStages.map((stage, index) => (
+                              <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
+                                <span className="badge bg-primary">{index + 1}</span>
+                                <div className="flex-grow-1 min-w-0">
+                                  <div className="fw-semibold">{stage.name}</div>
+                                  {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
+                                </div>
                               </div>
-                            </div>
-                          ))}
-                        </div>
+                            ))}
+                          </div>
+                        ) : <div className="small text-body-secondary border rounded p-3">Belum ada tahapan yang dipilih.</div>}
+                      </div>
+                    </CCol>
+                    <CCol xs={12} md={6}>
+                      <div className="border rounded p-3 h-100">
+                        <div className="fw-semibold mb-3">Tahapan Tidak Digunakan</div>
+                        {availableStages.length ? (
+                          <div className="d-flex flex-column gap-2">
+                            {availableStages.map((stage) => (
+                              <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
+                                <input className="form-check-input mt-0" type="checkbox" checked={false} readOnly disabled aria-label={stage.name} />
+                                <span className="flex-grow-1"><span className="fw-semibold">{stage.name}</span></span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : <div className="small text-body-secondary border rounded p-3">Semua tahapan sudah digunakan.</div>}
                       </div>
                     </CCol>
                   </CRow>
                 ) : (
-                  <div className="border rounded p-3 small text-body-secondary">Belum ada tahapan proses yang dipetakan.</div>
+                  <CAlert color="warning" className="mb-0">Belum ada tahapan proses. Tambahkan melalui Master Tahapan Proses.</CAlert>
                 )}
-              </section>
+                <div className="small text-body-secondary mt-2">{selectedStages.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
+              </div>
 
-              <section className="border-top pt-4 mb-4">
+              <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                   <div>
                     <div className="fw-semibold">Harga per Outlet</div>
-                    <div className="small text-body-secondary">Harga layanan yang berlaku pada masing-masing outlet.</div>
+                    <div className="small text-body-secondary">Outlet diambil dari Master Outlet. Harga outlet aktif wajib diisi.</div>
                   </div>
                   <span className="small text-body-secondary">Harga dapat berbeda antar outlet</span>
                 </div>
-                {service.prices?.length ? (
+                {outlets.length ? (
                   <CRow className="g-3">
-                    {service.prices.map((price) => (
-                      <CCol xs={12} md={6} key={price.outletId}>
-                        <div className="border rounded p-3 h-100">
-                          <label className="form-label fw-semibold">{price.outlet || 'Outlet'}</label>
-                          <div className="input-group">
-                            <span className="input-group-text">Rp</span>
-                            <div className="form-control bg-body-tertiary fw-semibold d-flex align-items-center" aria-readonly="true" style={{ minHeight: '38px' }}>
-                              {formatRupiah(price.price).replace(/^Rp\\s?/, '')}
+                    {outlets.map((outlet) => {
+                      const price = priceByOutlet.get(outlet.outletId)
+                      return (
+                        <CCol xs={12} md={6} key={outlet.outletId}>
+                          <div className="border rounded p-3 h-100">
+                            <label className="form-label fw-semibold">{outlet.name}</label>
+                            <div className="input-group">
+                              <span className="input-group-text">Rp</span>
+                              <CFormInput type="text" value={price ? formatRupiah(price.price) : '-'} readOnly aria-label={`Harga ${outlet.name}`} />
                             </div>
                           </div>
-                        </div>
-                      </CCol>
-                    ))}
+                        </CCol>
+                      )
+                    })}
                   </CRow>
                 ) : (
-                  <div className="border rounded p-3 small text-body-secondary">Belum ada informasi harga outlet.</div>
+                  <CAlert color="warning" className="mb-0">Belum ada outlet. Tambahkan outlet melalui Master Outlet terlebih dahulu.</CAlert>
                 )}
-              </section>
+              </div>
 
-              <section className="border-top pt-4">
+              <div className="border-top pt-4">
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
                     <div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100">
                       <div className="role-status-copy">
-                        <div className="fw-semibold mb-1">Status Layanan</div>
-                        <div className="role-status-note">Layanan {service.isActive ? 'aktif dapat digunakan dalam transaksi' : 'nonaktif tidak dapat digunakan dalam transaksi'}.</div>
+                        <div className="fw-semibold mb-1">Status</div>
+                        <div className="role-status-note">Layanan aktif dapat digunakan dalam transaksi.</div>
                       </div>
-                      <CBadge color={service.isActive ? 'success' : 'secondary'}>{service.isActive ? 'Aktif' : 'Nonaktif'}</CBadge>
+                      <CFormSwitch
+                        className={`role-status-switch ${service.isActive ? 'is-active' : 'is-inactive'}`}
+                        label={service.isActive ? 'Aktif' : 'Nonaktif'}
+                        checked={Boolean(service.isActive)}
+                        disabled
+                      />
                     </div>
                   </CCol>
                 </CRow>
-              </section>
+              </div>
 
-              <div className="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                 <CButton color="secondary" size="sm" variant="outline" type="button" onClick={() => navigate('/services')}>
                   <CIcon icon={cilArrowLeft} className="me-1" />Kembali
                 </CButton>
