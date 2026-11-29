@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models\Master;
+namespace App\\Models\\Master;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Support\\Str;
 
 class Outlet extends Model
 {
@@ -33,18 +33,6 @@ class Outlet extends Model
 
         static::updating(function (Outlet $outlet) {
             $outlet->updateBy = auth()->id();
-        });
-
-        static::created(function (Outlet $outlet) {
-            $updatedAt = $outlet->getUpdatedAtColumn();
-
-            $outlet->getConnection()
-                ->table($outlet->getTable())
-                ->where($outlet->getKeyName(), $outlet->getKey())
-                ->update([$updatedAt => null]);
-
-            $outlet->setAttribute($updatedAt, null);
-            $outlet->syncOriginal();
         });
     }
 }
