@@ -832,3 +832,20 @@ body {
 .role-list-page .role-panel > .card-body {
   background: #FFFFFF;
 }
+
+/* Clean white page canvas; retain soft-blue accents on cards and tables */
+body,
+.wrapper,
+main {
+  background-color: #FFFFFF;
+}
+
+.role-list-page {
+  background-color: #FFFFFF;
+}
+
+.role-list-page .role-panel {
+  background-color: #FFFFFF;
+  border-color: #D5DFEB;
+  box-shadow: 0 7px 24px rgba(25, 47, 77, .075);
+}
