@@ -91,7 +91,7 @@ const IncentiveSchemeList = () => {
                 <div key={period.incentivePeriodId} className="border rounded p-3 mb-3">
                   <div className="d-flex flex-wrap justify-content-between gap-2 mb-2"><strong>Periode {index + 1}</strong><span className="small text-body-secondary">{period.startDate || '-'} s.d. {period.endDate || 'Tidak dibatasi'}</span></div>
                   <div className="table-responsive"><table className="table table-sm align-middle mb-0"><thead><tr><th>Tahapan Proses</th><th className="text-end">Nominal Insentif</th><th>Satuan</th></tr></thead><tbody>
-                    {(period.rates || []).map(rate => <tr key={rate.incentivePeriodDetailId || rate.processStageId}><td>{rate.processStageName || '-'}</td><td className="text-end">Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</td><td>{detail.unitSymbol || '-'}</td></tr>)}
+                    {(period.rates || []).map(rate => <tr key={rate.incentivePeriodDetailId || rate.processStageId}><td>{rate.processStageName || '-'}</td><td className="text-end">Rp {Math.trunc(Number(rate.amount || 0)).toLocaleString('id-ID')}</td><td>{detail.unitSymbol || '-'}</td></tr>)}
                   </tbody></table></div>
                 </div>
               )) : <div className="text-body-secondary">Belum ada periode tarif.</div>}
