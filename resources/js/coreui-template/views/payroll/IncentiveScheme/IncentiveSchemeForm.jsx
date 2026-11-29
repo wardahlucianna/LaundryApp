@@ -182,10 +182,10 @@ const IncentiveSchemeForm = () => {
                 <CCol xs={12} md={6}>
                   <label className="form-label">Layanan <span className="text-danger">*</span></label>
                   <div className="position-relative">
-                    <button type="button" className="form-select text-start" onClick={() => setServiceDropdownOpen(open => !open)} disabled={saving || Boolean(values.periods?.length)}>
+                    <button type="button" className="form-select text-start" onClick={() => setServiceDropdownOpen(open => !open)} disabled={saving || Boolean(id) || Boolean(values.periods?.length)}>
                       {options.services.find(item => item.serviceId === selectedServiceId)?.name || 'Pilih layanan'}
                     </button>
-                    {serviceDropdownOpen && !values.periods?.length && (
+                    {serviceDropdownOpen && !id && !values.periods?.length && (
                       <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 20, maxHeight: 280, overflowY: 'auto' }}>
                         <input className="form-control form-control-sm mb-2" placeholder="Cari layanan..." value={serviceSearch} onChange={e => setServiceSearch(e.target.value)} autoFocus />
                         {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).map(item => (
