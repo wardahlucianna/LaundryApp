@@ -19,7 +19,14 @@ class PermissionFeature extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (PermissionFeature $feature) => $feature->featureId ??= (string) Str::uuid());
+        static::creating(function (PermissionFeature $feature) {
+            $feature->featureId ??= (string) Str::uuid();
+            $feature->createBy ??= auth()->id();
+        });
+
+        static::updating(function (PermissionFeature $feature) {
+            $feature->updateBy = auth()->id();
+        });
     }
 
     public function group()
