@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             ProcessStageSeeder::class,
             ProcessStageFeatureSeeder::class,
             IncentiveSchemeFeatureSeeder::class,
+            PointRewardFeatureSeeder::class,
         ]);
     }
 }
