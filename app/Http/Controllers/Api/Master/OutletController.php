@@ -32,7 +32,13 @@ class OutletController extends Controller
         $paginator = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
 
         return response()->json([
-            'data' => $paginator->items(),
+            'data' => collect($paginator->items())->map(fn ($outlet) => [
+                'outletId' => $outlet->outletId,
+                'name' => $outlet->name,
+                'whatsapp' => $outlet->whatsapp,
+                'isPrimary' => (bool) $outlet->isPrimary,
+                'isActive' => (bool) $outlet->isActive,
+            ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
