@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CBadge, CButton, CCard, CCardBody, CCardHeader, CCol, CFormInput,
@@ -29,74 +29,101 @@ const ServiceList = () => {
   const [statusInput, setStatusInput] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
   const [notice, setNotice] = useState(location.state?.notice || '')
   const [detailService, setDetailService] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
-  const loadServices = async () => {
+  const pageSize = 10
+
+  const loadServices = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
-      const response = await getDeduped('/services?per_page=100')
-      setRows(response.data?.data || [])
-      setError('')
+      const params = new URLSearchParams({ page: String(page), per_page: String(pageSize) })
+      if (search) params.set('search', search)
+      if (status !== '') params.set('isActive', status)
+
+      if (activeType !== 'Semua') {
+        const selectedType = serviceTypes.find((type) => type.name === activeType)
+        if (selectedType?.serviceTypeId) params.set('serviceTypeId', selectedType.serviceTypeId)
+      }
+
+      const response = await getDeduped(`/services?${params.toString()}`)
+      const payload = response.data || {}
+      setRows(payload.data || [])
+      setPagination({
+        current_page: payload.current_page || 1,
+        last_page: payload.last_page || 1,
+        total: payload.total || 0,
+      })
     } catch (loadError) {
       setError(loadError.response?.data?.message || 'Gagal memuat data layanan.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [page, search, status, activeType, serviceTypes])
 
   useEffect(() => {
     let active = true
-    Promise.all([
-      getDeduped('/service-types?isActive=1&per_page=100'),
-      getDeduped('/services?per_page=100'),
-    ])
-      .then(([typeResponse, serviceResponse]) => {
+    getDeduped('/service-types?isActive=1&per_page=100')
+      .then((response) => {
         if (!active) return
-        const types = typeResponse.data?.data || []
+        const types = response.data?.data || []
         setServiceTypes(types)
-        setRows(serviceResponse.data?.data || [])
-        if (activeType !== 'Semua' && !types.some((type) => type.name === activeType)) setActiveType('Semua')
-        setError('')
+        if (activeType !== 'Semua' && !types.some((type) => type.name === activeType)) {
+          setActiveType('Semua')
+        }
       })
       .catch((loadError) => {
-        if (active) setError(loadError.response?.data?.message || 'Gagal memuat data layanan.')
+        if (active) setError(loadError.response?.data?.message || 'Gagal memuat jenis layanan.')
       })
       .finally(() => {
-        if (active) {
-          setLoading(false)
-          setServiceTypesLoading(false)
-        }
+        if (active) setServiceTypesLoading(false)
       })
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    loadServices()
+  }, [loadServices])
+
   const tabs = [{ name: 'Semua', icon: '▦' }, ...serviceTypes]
-  const filteredRows = useMemo(() => rows.filter((row) => {
-    const matchesType = activeType === 'Semua' || row.serviceType?.name === activeType
-    const matchesSearch = !search || row.name.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = status === '' || String(Number(row.isActive)) === status
-    return matchesType && matchesSearch && matchesStatus
-  }), [rows, activeType, search, status])
 
-  const pageSize = 10
-  const pageRows = filteredRows.slice((page - 1) * pageSize, page * pageSize)
-  const pagination = { current_page: page, last_page: Math.max(1, Math.ceil(filteredRows.length / pageSize)), total: filteredRows.length }
+  const applySearch = () => {
+    const nextSearch = searchInput.trim()
+    const nextStatus = statusInput
+    if (nextSearch === search && nextStatus === status && page === 1) {
+      loadServices()
+      return
+    }
+    setPage(1)
+    setSearch(nextSearch)
+    setStatus(nextStatus)
+  }
 
-  const applySearch = () => { setSearch(searchInput.trim()); setStatus(statusInput); setPage(1) }
-  const resetSearch = () => { setSearchInput(''); setSearch(''); setStatusInput(''); setStatus(''); setPage(1) }
+  const resetSearch = () => {
+    setSearchInput('')
+    setStatusInput('')
+    if (search === '' && status === '' && page === 1) {
+      loadServices()
+      return
+    }
+    setSearch('')
+    setStatus('')
+    setPage(1)
+  }
 
   const confirmDelete = async () => {
     if (!deleteTarget || deleting) return
     setDeleting(true)
     try {
       await apiClient.delete(`/services/${deleteTarget.serviceId}`)
-      setRows((current) => current.filter((row) => row.serviceId !== deleteTarget.serviceId))
       setNotice(`Layanan "${deleteTarget.name}" berhasil dihapus.`)
       setDeleteTarget(null)
       setPage(1)
+      await loadServices()
     } catch (deleteError) {
       setError(deleteError.response?.data?.message || 'Gagal menghapus layanan.')
     } finally {
@@ -105,7 +132,7 @@ const ServiceList = () => {
   }
 
   const columns = [
-    { key: 'number', title: 'No.', width: 60, render: (_row, index) => (page - 1) * pageSize + index + 1 },
+    { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * pageSize + index + 1 },
     { key: 'name', title: 'Nama Layanan', render: (row) => <div><div className="fw-semibold">{row.name}</div><small className="text-body-secondary">{row.serviceType?.name || '-'}</small></div> },
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit?.symbol || row.unit?.name || '-' },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => `${row.duration} ${row.durationUnit}` },
@@ -159,7 +186,7 @@ const ServiceList = () => {
                 </div>
               </div>
             </CCol></CRow>
-            <GlobalTable columns={columns} rows={pageRows} rowKey="serviceId" loading={loading} emptyMessage="Data layanan belum tersedia." hover responsive className="role-table" />
+            <GlobalTable columns={columns} rows={rows} rowKey="serviceId" loading={loading} emptyMessage="Data layanan belum tersedia." hover responsive className="role-table" />
             <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={pageSize} onPageChange={setPage} loading={loading} />
           </CCardBody>
         </CCard>
