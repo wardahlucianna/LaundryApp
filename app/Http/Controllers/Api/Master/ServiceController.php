@@ -53,7 +53,7 @@ class ServiceController extends Controller
         $service = DB::transaction(function () use ($data) {
             $service = Service::create(collect($data)->except(['prices', 'processStageIds'])->all());
             $this->syncPrices($service, $data['prices']);
-            $this->syncProcessStages($service, $data['processStageIds']);
+            $this->syncProcessStages($service, $data['processStageIds'] ?? []);
             return $service;
         });
 
@@ -78,7 +78,7 @@ class ServiceController extends Controller
         $service = DB::transaction(function () use ($data, $service) {
             $service->update(collect($data)->except(['prices', 'processStageIds'])->all());
             $this->syncPrices($service, $data['prices']);
-            $this->syncProcessStages($service, $data['processStageIds']);
+            $this->syncProcessStages($service, $data['processStageIds'] ?? []);
             return $service;
         });
 
@@ -111,7 +111,7 @@ class ServiceController extends Controller
             'prices' => ['required', 'array', 'min:1'],
             'prices.*.outletId' => ['required', 'uuid', 'distinct', 'exists:outlets,outletId'],
             'prices.*.price' => ['required', 'numeric', 'min:1', 'max:999999999999.99'],
-            'processStageIds' => ['present', 'array'],
+            'processStageIds' => ['sometimes', 'array'],
             'processStageIds.*' => ['required', 'uuid', 'distinct', 'exists:processStages,processStageId'],
         ]);
     }

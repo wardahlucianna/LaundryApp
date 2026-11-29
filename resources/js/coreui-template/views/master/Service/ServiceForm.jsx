@@ -29,7 +29,7 @@ const ServiceForm = () => {
           getDeduped('/service-types?isActive=1&per_page=100'),
           getDeduped('/outlets?per_page=100'),
           getDeduped('/units?isActive=1&per_page=100'),
-          getDeduped('/process-stages?isActive=1&per_page=100'),
+          getDeduped('/process-stages?per_page=100'),
           id ? apiClient.get(`/services/${id}`) : Promise.resolve(null),
         ])
         if (!active) return
@@ -168,9 +168,9 @@ const ServiceForm = () => {
                       const selected = selectedIndex >= 0
                       return (
                         <div key={stage.processStageId} className="border rounded p-3 d-flex align-items-center gap-3">
-                          <input className="form-check-input mt-0" type="checkbox" checked={selected} onChange={() => toggleProcessStage(stage.processStageId)} id={`stage-${stage.processStageId}`} />
+                          <input className="form-check-input mt-0" type="checkbox" checked={selected} disabled={!stage.isActive && !selected} onChange={() => toggleProcessStage(stage.processStageId)} id={`stage-${stage.processStageId}`} />
                           <label htmlFor={`stage-${stage.processStageId}`} className="flex-grow-1 mb-0">
-                            <span className="fw-semibold">{stage.name}</span>
+                            <span className="fw-semibold">{stage.name}</span>{!stage.isActive && <span className="badge bg-secondary ms-2">Nonaktif</span>}
                             {stage.description && <span className="d-block small text-body-secondary">{stage.description}</span>}
                           </label>
                           {selected && <div className="d-flex align-items-center gap-1">
