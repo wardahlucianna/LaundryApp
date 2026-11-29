@@ -96,7 +96,7 @@ class IncentiveSchemeController extends Controller
             'periods.*.endDate' => ['nullable', 'date'],
             'periods.*.rates' => ['required', 'array', 'min:1'],
             'periods.*.rates.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId', 'distinct'],
-            'periods.*.rates.*.amount' => ['required', 'numeric', 'min:0'],
+            'periods.*.rates.*.amount' => ['required', 'integer', 'min:0'],
         ]);
 
         if ($scheme && $scheme->serviceId !== $validated['serviceId']) {
@@ -195,7 +195,7 @@ class IncentiveSchemeController extends Controller
                 foreach ($periodData['rates'] as $rate) {
                     $existing->details()->updateOrCreate(
                         ['processStageId' => $rate['processStageId']],
-                        ['amount' => $rate['amount'], 'updateBy' => $actorId]
+                        ['amount' => (int) $rate['amount'], 'updateBy' => $actorId]
                     );
                 }
                 continue;
@@ -209,7 +209,7 @@ class IncentiveSchemeController extends Controller
             foreach ($periodData['rates'] as $rate) {
                 $period->details()->create([
                     'processStageId' => $rate['processStageId'],
-                    'amount' => $rate['amount'],
+                    'amount' => (int) $rate['amount'],
                     'createBy' => $actorId,
                 ]);
             }
@@ -249,7 +249,7 @@ class IncentiveSchemeController extends Controller
                     'incentivePeriodDetailId' => $detail->incentivePeriodDetailId,
                     'processStageId' => $detail->processStageId,
                     'processStageName' => $detail->processStage?->name,
-                    'amount' => (string) $detail->amount,
+                    'amount' => (int) $detail->amount,
                 ])->values(),
             ]),
         ];
