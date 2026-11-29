@@ -31,7 +31,6 @@ const ServiceDetail = () => {
   const [serviceTypes, setServiceTypes] = useState([])
   const [units, setUnits] = useState([])
   const [outlets, setOutlets] = useState([])
-  const [processStages, setProcessStages] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -41,19 +40,17 @@ const ServiceDetail = () => {
       setLoading(true)
       setError('')
       try {
-        const [serviceResponse, typesResponse, unitsResponse, outletsResponse, stagesResponse] = await Promise.all([
+        const [serviceResponse, typesResponse, unitsResponse, outletsResponse] = await Promise.all([
           getDeduped(`/services/${id}`),
           getDeduped('/service-types/options'),
           getDeduped('/units/options'),
           getDeduped('/outlets/options'),
-          getDeduped('/process-stages/options'),
         ])
         if (!active) return
         setService(serviceResponse.data?.data || null)
         setServiceTypes(typesResponse.data?.data || [])
         setUnits(unitsResponse.data?.data || [])
         setOutlets(outletsResponse.data?.data || [])
-        setProcessStages(stagesResponse.data?.data || [])
       } catch (loadError) {
         if (!active) return
         setError(loadError.response?.data?.message || 'Gagal memuat detail layanan.')
@@ -70,9 +67,7 @@ const ServiceDetail = () => {
 
   const selectedServiceType = serviceTypes.find((type) => type.serviceTypeId === service?.serviceTypeId)
   const selectedUnit = units.find((unit) => unit.unitId === service?.unitId)
-  const selectedStageIds = new Set((service?.processStages || []).map((stage) => stage.processStageId))
   const selectedStages = service?.processStages || []
-  const availableStages = processStages.filter((stage) => !selectedStageIds.has(stage.processStageId))
   const priceByOutlet = new Map((service?.prices || []).map((price) => [price.outletId, price]))
 
   return (
@@ -140,58 +135,28 @@ const ServiceDetail = () => {
                 </CRow>
               </div>
 
-              <div className="border-top pt-4 mb-4">
-                <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                  <div>
+              {selectedStages.length > 0 && (
+                <div className="border-top pt-4 mb-4">
+                  <div className="mb-3">
                     <div className="fw-semibold">Tahapan Proses</div>
                     <div className="small text-body-secondary">Urutan tahapan yang digunakan layanan ini.</div>
                   </div>
-                  <span className="small text-body-secondary">{selectedStages.length} tahapan dipilih</span>
-                </div>
-                {processStages.length ? (
-                  <CRow className="g-3">
-                    <CCol xs={12} md={6}>
-                      <div className="border rounded p-3 h-100">
-                        <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
-                          <div className="fw-semibold">Urutan Tahapan Layanan</div>
-                          <span className="badge bg-primary">{selectedStages.length} dipilih</span>
+                  <div className="border rounded p-3">
+                    <div className="fw-semibold mb-3">Urutan Tahapan Layanan</div>
+                    <div className="d-flex flex-column gap-2">
+                      {selectedStages.map((stage, index) => (
+                        <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
+                          <span className="badge bg-primary">{index + 1}</span>
+                          <div className="flex-grow-1 min-w-0">
+                            <div className="fw-semibold">{stage.name}</div>
+                            {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
+                          </div>
                         </div>
-                        {selectedStages.length ? (
-                          <div className="d-flex flex-column gap-2">
-                            {selectedStages.map((stage, index) => (
-                              <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
-                                <span className="badge bg-primary">{index + 1}</span>
-                                <div className="flex-grow-1 min-w-0">
-                                  <div className="fw-semibold">{stage.name}</div>
-                                  {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : <div className="small text-body-secondary border rounded p-3">Belum ada tahapan yang dipilih.</div>}
-                      </div>
-                    </CCol>
-                    <CCol xs={12} md={6}>
-                      <div className="border rounded p-3 h-100">
-                        <div className="fw-semibold mb-3">Tahapan Tidak Digunakan</div>
-                        {availableStages.length ? (
-                          <div className="d-flex flex-column gap-2">
-                            {availableStages.map((stage) => (
-                              <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
-                                <input className="form-check-input mt-0" type="checkbox" checked={false} readOnly disabled aria-label={stage.name} />
-                                <span className="flex-grow-1"><span className="fw-semibold">{stage.name}</span></span>
-                              </div>
-                            ))}
-                          </div>
-                        ) : <div className="small text-body-secondary border rounded p-3">Semua tahapan sudah digunakan.</div>}
-                      </div>
-                    </CCol>
-                  </CRow>
-                ) : (
-                  <CAlert color="warning" className="mb-0">Belum ada tahapan proses. Tambahkan melalui Master Tahapan Proses.</CAlert>
-                )}
-                <div className="small text-body-secondary mt-2">{selectedStages.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
-              </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
