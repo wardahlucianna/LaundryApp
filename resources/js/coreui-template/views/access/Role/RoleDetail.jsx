@@ -25,20 +25,6 @@ import { apiBase } from '../../../../services/api'
 import { getAccessFeaturePath } from '../../../utils/accessNavigation'
 
 
-const permissionActionOrder = (permission) => {
-  const action = `${permission.action_name || ''} ${permission.name || ''}`.toLowerCase()
-
-  if (/view|lihat|read|akses/.test(action)) return 0
-  if (/create|add|tambah|insert/.test(action)) return 1
-  if (/edit|update|ubah|perbarui/.test(action)) return 2
-  if (/delete|remove|hapus/.test(action)) return 3
-  if (/print|cetak/.test(action)) return 4
-  if (/export|unduh|download/.test(action)) return 5
-  if (/import|unggah|upload/.test(action)) return 6
-
-  return 7
-}
-
 // Deduplicate in-flight GET requests across React StrictMode effect remounts.
 const pendingAccessGetRequests = new Map()
 
@@ -99,7 +85,7 @@ const PosisiDetailPage = () => {
 
         const loadedPosisi = rolePayload.data || rolePayload
         setPosisi(loadedPosisi)
-        setPermissions(loadedPosisi.availableFeatures || [])
+        setPermissions(Array.isArray(loadedPosisi.features) ? loadedPosisi.features : [])
       })
       .catch((loadError) => {
         if (active) {
@@ -123,56 +109,33 @@ const PosisiDetailPage = () => {
   const groupedPermissions = useMemo(() => {
     const groups = new Map()
 
-    permissions.forEach((permission) => {
-      const groupName = permission.group?.name || 'Lainnya'
-      const featureName = permission.name || 'Fitur tidak terdefinisi'
+    permissions.forEach((feature) => {
+      const groupId = feature.group?.groupFeatureId || feature.group?.name || 'other'
+      const groupName = feature.group?.name || 'Lainnya'
 
-      if (!groups.has(groupName)) {
-        groups.set(groupName, new Map())
+      if (!groups.has(groupId)) {
+        groups.set(groupId, {
+          id: groupId,
+          name: groupName,
+          ordering: Number(feature.group?.ordering ?? 0),
+          features: [],
+        })
       }
 
-      const features = groups.get(groupName)
-
-      if (!features.has(featureName)) {
-        features.set(featureName, [])
-      }
-
-      features.get(featureName).push(permission)
+      groups.get(groupId).features.push(feature)
     })
 
-    return Array.from(groups.entries())
-      .sort(([groupNameA, featuresA], [groupNameB, featuresB]) => {
-        const groupOrderA = Number(
-          [...featuresA.values()][0]?.[0]?.group?.ordering ?? 0,
-        )
-        const groupOrderB = Number(
-          [...featuresB.values()][0]?.[0]?.group?.ordering ?? 0,
-        )
-
-        return groupOrderA - groupOrderB ||
-          groupNameA.localeCompare(groupNameB)
-      })
-      .map(([groupName, features]) => ({
-        name: groupName,
-        features: Array.from(features.entries())
-          .sort(([featureNameA, itemsA], [featureNameB, itemsB]) => {
-            const featureOrderA = Number(itemsA[0]?.ordering ?? 0)
-            const featureOrderB = Number(itemsB[0]?.ordering ?? 0)
-
-            return featureOrderA - featureOrderB ||
-              featureNameA.localeCompare(featureNameB)
-          })
-          .map(([featureName, items]) => ({
-            name: featureName,
-            items: [...items].sort((permissionA, permissionB) => {
-              return (
-                permissionActionOrder(permissionA) -
-                  permissionActionOrder(permissionB) ||
-                permissionA.name.localeCompare(permissionB.name)
-              )
-            }),
-          })),
+    return Array.from(groups.values())
+      .map((group) => ({
+        ...group,
+        features: group.features.sort((a, b) =>
+          Number(a.ordering ?? 0) - Number(b.ordering ?? 0) ||
+          String(a.name || '').localeCompare(String(b.name || '')),
+        ),
       }))
+      .sort((a, b) =>
+        a.ordering - b.ordering || a.name.localeCompare(b.name),
+      )
   }, [permissions])
 
   const toggleGroupCollapse = (groupName) => {
@@ -274,9 +237,9 @@ const PosisiDetailPage = () => {
                       </div>
                       <CBadge
                         style={{ fontSize: '0.8rem' }}
-                        color={role.is_active ? 'success' : 'secondary'}
+                        color={role.isActive ? 'success' : 'secondary'}
                       >
-                        {role.is_active ? 'Aktif' : 'Nonaktif'}
+                        {role.isActive ? 'Aktif' : 'Nonaktif'}
                       </CBadge>
                     </CCol>
 
@@ -285,7 +248,7 @@ const PosisiDetailPage = () => {
                         Jumlah Pengguna
                       </div>
                       <div className="fw-semibold">
-                        {role.users_count ?? 0}
+                        {role.usersCount ?? 0}
                       </div>
                     </CCol>
                   </CRow>
@@ -296,7 +259,7 @@ const PosisiDetailPage = () => {
                 <CCardHeader className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                   <strong>Rincian Hak Akses</strong>
                   <span className="text-body fw-semibold">
-                    {role.features?.length ?? 0} akses diberikan dari{' '}
+                    {permissions.filter((feature) => feature.hasAccess).length} akses diberikan dari{' '}
                     {permissions.length} tersedia
                   </span>
                 </CCardHeader>
@@ -358,36 +321,24 @@ const PosisiDetailPage = () => {
 
                           {!collapsedGroups[group.name] && (
                             <CCardBody className="d-flex flex-column gap-3">
-                              {group.features.map((feature) => (
-                                <div key={feature.name}>
-                                  <div className="fw-semibold mb-2">
-                                    {feature.name}
-                                  </div>
-
-                                  <CRow className="g-2">
-                                    {feature.items.map((permission) => (
-                                      <CCol
-                                        xs={12}
-                                        sm={6}
-                                        md={4}
-                                        key={permission.featureId}
-                                      >
-                                        <CFormCheck
-                                          className="fs-6 role-permission-checkbox"
-                                          id={`role-permission-${permission.featureId}`}
-                                          label={permission.name}
-                                          checked={(role.features || []).some(
-                                            (assigned) =>
-                                              String(assigned.featureId) ===
-                                              String(permission.featureId),
-                                          )}
-                                          disabled
-                                        />
-                                      </CCol>
-                                    ))}
-                                  </CRow>
-                                </div>
-                              ))}
+                              <CRow className="g-2">
+                                {group.features.map((feature) => (
+                                  <CCol
+                                    xs={12}
+                                    sm={6}
+                                    md={4}
+                                    key={feature.featureId}
+                                  >
+                                    <CFormCheck
+                                      className="fs-6 role-permission-checkbox"
+                                      id={`role-permission-${feature.featureId}`}
+                                      label={feature.isActive ? feature.name : `${feature.name} (Nonaktif)`}
+                                      checked={Boolean(feature.hasAccess)}
+                                      disabled
+                                    />
+                                  </CCol>
+                                ))}
+                              </CRow>
                             </CCardBody>
                           )}
                         </CCard>
