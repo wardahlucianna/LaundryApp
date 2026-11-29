@@ -32,6 +32,7 @@ class EnsurePermission
             ],
             'UNIT_VIEW', 'UNIT_MANAGE' => ['Satuan', 'Master Satuan', 'Manajemen Satuan'],
             'SERVICE_TYPE_VIEW', 'SERVICE_TYPE_MANAGE' => ['Jenis Layanan', 'Master Jenis Layanan'],
+            'INCENTIVE_VIEW', 'INCENTIVE_MANAGE' => ['Master Insentif'],
             default => null,
         };
     }
@@ -56,6 +57,7 @@ class EnsurePermission
             'FEATURE_VIEW', 'FEATURE_CREATE', 'FEATURE_UPDATE', 'FEATURE_DELETE' => ['/feature', '/features', '/permission-features'],
             'UNIT_VIEW', 'UNIT_MANAGE' => ['/units'],
             'SERVICE_TYPE_VIEW', 'SERVICE_TYPE_MANAGE' => ['/service-types'],
+            'INCENTIVE_VIEW', 'INCENTIVE_MANAGE' => ['/incentive-schemes'],
             default => [],
         };
 
