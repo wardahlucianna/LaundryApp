@@ -107,8 +107,14 @@ class ServiceController extends Controller
             'prices' => ['required', 'array', 'min:1'],
             'prices.*.outletId' => ['required', 'uuid', 'distinct', 'exists:outlets,outletId'],
             'prices.*.price' => ['required', 'numeric', 'min:1', 'max:999999999999.99'],
-            'processStageIds' => ['sometimes', 'array'],
-            'processStageIds.*' => ['required', 'uuid', 'distinct', 'exists:processStages,processStageId'],
+            'processStageIds' => ['required', 'array', 'min:1'],
+            'processStageIds.*' => [
+                'required',
+                'uuid',
+                'distinct',
+                Rule::exists('processStages', 'processStageId')
+                    ->where(fn ($query) => $query->where('isActive', true)),
+            ],
         ]);
     }
 
