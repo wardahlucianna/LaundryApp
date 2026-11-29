@@ -163,7 +163,6 @@ class ServiceController extends Controller
             ])->values(),
             'processStages' => $service->processStages->map(fn ($stage) => [
                 'processStageId' => $stage->processStageId,
-                'code' => $stage->code,
                 'name' => $stage->name,
                 'sequence' => (int) $stage->pivot->sequence,
             ])->values(),
