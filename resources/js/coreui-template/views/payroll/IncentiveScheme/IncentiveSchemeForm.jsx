@@ -13,7 +13,7 @@ const initialValues = () => ({ name: '', description: '', isActive: true, detail
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [values, setValues] = useState(initialValues)
+  const [values, setValues] = useState(() => initialValues())
   const [options, setOptions] = useState({ services: [] })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -68,16 +68,16 @@ const IncentiveSchemeForm = () => {
     return () => { active = false; controller.abort() }
   }, [id])
 
-  const change = (key, value) => setValues(current => ({ ...current, [key]: value }))
+  const change = (key, value) => setValues(current => ({ ...initialValues(), ...current, [key]: value }))
   const addRateGroup = () => setValues(current => ({
     ...current,
-    rateGroups: [...current.rateGroups, { groupId: `${Date.now()}-${Math.random()}`, serviceId: '', startDate: today(), endDate: '', rates: [] }],
+    rateGroups: [...(current.rateGroups || []), { groupId: `${Date.now()}-${Math.random()}`, serviceId: '', startDate: today(), endDate: '', rates: [] }],
   }))
   const changeGroupService = (groupId, serviceId) => {
     const service = options.services.find(item => item.serviceId === serviceId)
     setValues(current => ({
       ...current,
-      rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+      rateGroups: (current.rateGroups || []).map(group => group.groupId === groupId ? {
         ...group,
         serviceId,
         rates: (service?.processStages || []).map(stage => ({
@@ -94,7 +94,7 @@ const IncentiveSchemeForm = () => {
   }
   const changeGroupField = (groupId, key, value) => setValues(current => ({
     ...current,
-    rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+    rateGroups: (current.rateGroups || []).map(group => group.groupId === groupId ? {
       ...group,
       [key]: value,
       rates: group.rates.map(rate => ({ ...rate, [key]: value })),
@@ -119,8 +119,8 @@ const IncentiveSchemeForm = () => {
         description: values.description.trim() || null,
         isActive: Boolean(values.isActive),
         details: [
-          ...values.details.filter(rate => Boolean(rate.serviceId)),
-          ...values.rateGroups.flatMap(group => group.rates),
+          ...(values.details || []).filter(rate => Boolean(rate.serviceId)),
+          ...(values.rateGroups || []).flatMap(group => group.rates || []),
         ].map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
@@ -169,10 +169,10 @@ const IncentiveSchemeForm = () => {
                 <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Layanan</CButton>
               </div>
 
-              {values.details.length > 0 && (
+              {(values.details || []).length > 0 && (
                 <div className="mb-4">
                   <div className="small fw-semibold text-body-secondary mb-2">Tarif Tersimpan / Riwayat</div>
-                  {values.details.map((rate, index) => (
+                  {(values.details || []).map((rate, index) => (
                     <CCard key={rate.incentiveSchemeDetailId || `history-${index}`} className="border mb-2">
                       <CCardBody className="py-2">
                         <div className="d-flex flex-wrap justify-content-between gap-2">
@@ -188,7 +188,7 @@ const IncentiveSchemeForm = () => {
                 </div>
               )}
 
-              {values.rateGroups.map((group, groupIndex) => {
+              {(values.rateGroups || []).map((group, groupIndex) => {
                 const service = options.services.find(item => item.serviceId === group.serviceId)
                 return (
                   <CCard key={group.groupId} className="border mb-3">
