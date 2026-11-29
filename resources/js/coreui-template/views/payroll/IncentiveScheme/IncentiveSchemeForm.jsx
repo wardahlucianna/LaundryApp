@@ -214,6 +214,12 @@ const IncentiveSchemeForm = () => {
 
   const selectedServiceId = values.serviceId || values.rateGroups?.[0]?.serviceId || ''
 
+  const headingActions = (
+    <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>
+      Kembali
+    </CButton>
+  )
+
   const changeService = serviceId => setValues(current => ({
     ...current,
     serviceId,
@@ -309,7 +315,7 @@ const IncentiveSchemeForm = () => {
   }
 
   return (
-    <MasterPageLayout title={id ? 'Ubah Insentif' : 'Tambah Insentif'} className="role-form-page" error={error} onClearError={() => setError('')}>
+    <MasterPageLayout title={id ? 'Ubah Insentif' : 'Tambah Insentif'} className="role-form-page" headingActions={headingActions} error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
         <CCardHeader className="d-flex align-items-center py-3" style={{
             backgroundColor: '#EAF1F8',
@@ -523,9 +529,6 @@ const IncentiveSchemeForm = () => {
                 <div className="text-body-secondary small mb-3">Pilih layanan untuk mengatur tarif insentif pada setiap tahapan proses.</div>
               )}
 
-              <div className="d-flex justify-content-end mt-4 pt-3 border-top">
-                <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>Kembali</CButton>
-              </div>
             </CForm>
           )}
         </CCardBody>
