@@ -44,7 +44,8 @@ const IncentiveSchemeList = () => {
 
   const columns = [
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * 10 + index + 1 },
-    { key: 'services', title: 'Layanan', render: row => <span className="fw-semibold">{(row.service_names || []).join(', ') || 'Belum ada layanan'}</span> },
+    { key: 'service', title: 'Layanan', render: row => <span className="fw-semibold">{row.service_name || '-'}</span> },
+    { key: 'periods', title: 'Periode Tarif', width: 140, render: row => `${row.period_count || 0} periode` },
     { key: 'details', title: 'Jumlah Tarif Tahapan', width: 180, render: row => `${row.details_count || 0} tarif` },
     { key: 'actions', title: 'Aksi', width: 100, className: 'text-center', headerClassName: 'text-center', render: row => <div className="table-actions d-inline-flex gap-2"><CButton color="primary" variant="outline" size="sm" title="Ubah tarif layanan" aria-label="Ubah tarif layanan" onClick={() => navigate(`/incentive-schemes/form/${row.incentiveSchemeId}`)}><CIcon icon={cilPencil} /></CButton></div> },
   ]
