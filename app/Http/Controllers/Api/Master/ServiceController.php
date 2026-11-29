@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Master;
+namespace App\Http\Controllers\Api\Master;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Master\\Service;
-use App\\Models\\Master\\ServiceOutletPrice;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Validation\\Rule;
+use App\Http\Controllers\Controller;
+use App\Models\Master\Service;
+use App\Models\Master\ServiceOutletPrice;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ServiceController extends Controller
 {
@@ -109,7 +109,10 @@ class ServiceController extends Controller
     private function syncPrices(Service $service, array $prices): void
     {
         $submittedIds = collect($prices)->pluck('outletId')->all();
-        $service->outletPrices()\n            ->whereHas('outlet', fn ($query) => $query->where('isActive', true))\n            ->whereNotIn('outletId', $submittedIds)\n            ->delete();
+        $service->outletPrices()
+            ->whereHas('outlet', fn ($query) => $query->where('isActive', true))
+            ->whereNotIn('outletId', $submittedIds)
+            ->delete();
 
         foreach ($prices as $price) {
             ServiceOutletPrice::updateOrCreate(
