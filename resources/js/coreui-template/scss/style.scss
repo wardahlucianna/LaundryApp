@@ -735,8 +735,13 @@ body {
   border-color: #EDF2F8;
 }
 
-.role-list-page .role-table tbody tr:hover > * {
-  --cui-table-bg-state: #F0F5FC;
+.role-list-page .role-table tbody tr:hover > *,
+.role-list-page .role-table tbody tr:hover > td {
+  --cui-table-bg-state: #FFF3CD !important;
+  --cui-table-hover-bg: #FFF3CD;
+  background-color: #FFF3CD !important;
+  background-image: none !important;
+  color: #26364B;
 }
 
 .role-list-page .form-control,
