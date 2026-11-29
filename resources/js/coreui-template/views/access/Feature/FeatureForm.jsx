@@ -176,8 +176,10 @@ const FeatureFormPage = () => {
     }
   }, [id, request])
 
+  // Endpoint options sudah memfilter kelompok aktif di backend.
+  // Kelompok nonaktif hanya ikut jika merupakan kelompok yang sedang dipakai.
   const availableGroups = groups.filter((group) =>
-    Boolean(group.isActive) ||
+    group.isActive !== false ||
     String(getGroupId(group)) === String(values.groupFeatureId),
   )
 
@@ -370,10 +372,13 @@ const FeatureFormPage = () => {
                                   const selectedGroup = current.find(
                                     (group) => String(getGroupId(group)) === String(values.groupFeatureId),
                                   )
-                                  const merged = selectedGroup && !groupRows.some(
-                                    (group) => String(getGroupId(group)) === String(values.groupFeatureId),
-                                  )
-                                    ? [selectedGroup, ...groupRows]
+                                  const merged = selectedGroup
+                                    ? [
+                                        selectedGroup,
+                                        ...groupRows.filter(
+                                          (group) => String(getGroupId(group)) !== String(values.groupFeatureId),
+                                        ),
+                                      ]
                                     : groupRows
                                   return merged
                                 })
@@ -432,7 +437,7 @@ const FeatureFormPage = () => {
                                 setGroupSearch('')
                               }}
                             >
-                              {group.name}{!group.isActive ? ' (Nonaktif)' : ''}
+                              {group.name}{group.isActive === false ? ' (Nonaktif)' : ''}
                             </CButton>
                           )) : (
                             <div className="small text-body-secondary p-2">Kelompok fitur tidak ditemukan.</div>
