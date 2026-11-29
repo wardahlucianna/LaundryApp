@@ -8,14 +8,12 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
 const iconOptions = [
-  { value: '🧺', label: '🧺 Keranjang - Cuci / Laundry' },
-  { value: '👔', label: '👔 Kemeja - Setrika / Pakaian' },
-  { value: '✨', label: '✨ Kilau - Dry Clean / Perawatan khusus' },
-  { value: '👟', label: '👟 Sepatu' },
-  { value: '🛏️', label: '🛏️ Bed Cover / Perlengkapan tidur' },
-  { value: '🧼', label: '🧼 Sabun - Perawatan umum' },
-  { value: '🧴', label: '🧴 Perawatan khusus' },
-  { value: '🧵', label: '🧵 Perbaikan / Jahit' },
+  { value: '🧺', label: '🧺 Laundry Kiloan' },
+  { value: '👔', label: '👔 Dry Clean' },
+  { value: '💧', label: '💧 Wet Clean' },
+  { value: '👕', label: '👕 Cuci Satuan' },
+  { value: '♨️', label: '♨️ Setrika Saja' },
+  { value: '⚡', label: '⚡ Laundry Express' },
 ]
 
 const initialValues = { name: '', icon: '🧺', isActive: true }
