@@ -34,6 +34,7 @@ class IncentiveSchemeController extends Controller
             'data' => $paginator->getCollection()->map(fn ($scheme) => [
                 'incentiveSchemeId' => $scheme->incentiveSchemeId,
                 'name' => $scheme->name,
+                'description' => $scheme->description,
                 'isActive' => (bool) $scheme->isActive,
                 'details_count' => $scheme->details_count,
             ])->values(),
@@ -55,7 +56,7 @@ class IncentiveSchemeController extends Controller
             return $scheme;
         });
 
-        return response()->json(['data' => $this->resource($scheme->fresh()), 'message' => 'Skema insentif berhasil dibuat.'], 201);
+        return response()->json(['data' => $this->resource($scheme->fresh()), 'message' => 'Master insentif berhasil dibuat.'], 201);
     }
 
     public function show(IncentiveScheme $incentiveScheme)
@@ -71,19 +72,20 @@ class IncentiveSchemeController extends Controller
             $this->syncRates($incentiveScheme, $data['details']);
         });
 
-        return response()->json(['data' => $this->resource($incentiveScheme->fresh()), 'message' => 'Skema insentif berhasil diperbarui.']);
+        return response()->json(['data' => $this->resource($incentiveScheme->fresh()), 'message' => 'Master insentif berhasil diperbarui.']);
     }
 
     public function destroy(IncentiveScheme $incentiveScheme)
     {
         $incentiveScheme->update(['isActive' => false]);
-        return response()->json(['message' => 'Skema insentif berhasil dinonaktifkan.']);
+        return response()->json(['message' => 'Master insentif berhasil dinonaktifkan.']);
     }
 
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120', Rule::unique('incentiveSchemes', 'name')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
+            'description' => ['nullable', 'string', 'max:500'],
             'isActive' => ['required', 'boolean'],
             'details' => ['required', 'array'],
             'details.*.serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($query) => $query->where('isActive', true))],
@@ -159,7 +161,7 @@ class IncentiveSchemeController extends Controller
         $validated['details'] = $rates;
 
         return [
-            'scheme' => ['name' => $validated['name'], 'isActive' => $validated['isActive']],
+            'scheme' => ['name' => $validated['name'], 'description' => $validated['description'] ?? null, 'isActive' => $validated['isActive']],
             'details' => $validated['details'],
         ];
     }
@@ -192,6 +194,7 @@ class IncentiveSchemeController extends Controller
         return [
             'incentiveSchemeId' => $scheme->incentiveSchemeId,
             'name' => $scheme->name,
+            'description' => $scheme->description,
             'isActive' => (bool) $scheme->isActive,
             'details' => $scheme->details()->with(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'serviceType:serviceTypeId,name', 'processStage:processStageId,name'])
                 ->orderBy('startDate')->get()->map(fn ($rate) => [
