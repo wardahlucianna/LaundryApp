@@ -45,7 +45,14 @@ class ServiceTypeController extends Controller
 
     public function show(ServiceType $serviceType)
     {
-        return response()->json(['data' => $serviceType]);
+        return response()->json([
+            'data' => [
+                'serviceTypeId' => $serviceType->serviceTypeId,
+                'name' => $serviceType->name,
+                'isActive' => (bool) $serviceType->isActive,
+                'icon' => $serviceType->icon,
+            ],
+        ]);
     }
 
     public function update(Request $request, ServiceType $serviceType)
