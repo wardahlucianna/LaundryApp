@@ -17,6 +17,92 @@ const createRateGroup = () => ({
 })
 const initialValues = () => ({ serviceId: '', periods: [], rateGroups: [createRateGroup()] })
 
+const formatDate = value => {
+  if (!value) return ''
+  const [year, month, day] = value.split('-')
+  return year && month && day ? `${day}/${month}/${year}` : value
+}
+
+const DatePicker = ({ label, value, onChange, min, required = false, disabled = false, clearable = false }) => {
+  const [open, setOpen] = useState(false)
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const source = value || min || today()
+    const [year, month] = source.split('-').map(Number)
+    return new Date(year, month - 1, 1)
+  })
+  const pickerRef = useRef(null)
+  const year = visibleMonth.getFullYear()
+  const month = visibleMonth.getMonth()
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)]
+  while (cells.length % 7) cells.push(null)
+  const minimum = min ? new Date(`${min}T00:00:00`) : null
+  const selected = value ? new Date(`${value}T00:00:00`) : null
+  const monthLabel = visibleMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+
+  useEffect(() => {
+    if (!open) return undefined
+    const closeOutside = event => {
+      if (!pickerRef.current?.contains(event.target)) setOpen(false)
+    }
+    const closeEscape = event => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeEscape)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (value) {
+      const [selectedYear, selectedMonth] = value.split('-').map(Number)
+      setVisibleMonth(new Date(selectedYear, selectedMonth - 1, 1))
+    }
+  }, [value])
+
+  return (
+    <div className="position-relative" ref={pickerRef}>
+      <label className="form-label fw-semibold">{label}{required && <span className="text-danger"> *</span>}</label>
+      <CButton type="button" color="secondary" variant="outline" className="d-flex align-items-center justify-content-between w-100 text-start bg-body" disabled={disabled} aria-expanded={open} onClick={() => setOpen(current => !current)}>
+        <span className={value ? '' : 'text-body-secondary'}>{value ? formatDate(value) : 'Pilih tanggal'}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+      </CButton>
+      {required && <input tabIndex={-1} aria-hidden="true" required value={value} onChange={() => {}} className="position-absolute opacity-0" style={{ width: 1, height: 1, bottom: 0, left: 0 }} />}
+      {open && (
+        <div className="position-absolute start-0 mt-2 p-3 bg-body border rounded-3 shadow" style={{ zIndex: 1100, width: 'min(320px, calc(100vw - 48px))' }}>
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <CButton size="sm" color="secondary" variant="ghost" type="button" aria-label="Bulan sebelumnya" onClick={() => setVisibleMonth(new Date(year, month - 1, 1))}>‹</CButton>
+            <strong className="text-capitalize">{monthLabel}</strong>
+            <CButton size="sm" color="secondary" variant="ghost" type="button" aria-label="Bulan berikutnya" onClick={() => setVisibleMonth(new Date(year, month + 1, 1))}>›</CButton>
+          </div>
+          <div className="d-grid text-center small text-body-secondary mb-2" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+            {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(day => <div key={day} className="py-1 fw-semibold">{day}</div>)}
+          </div>
+          <div className="d-grid text-center" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+            {cells.map((day, index) => {
+              if (!day) return <span key={`empty-${index}`} />
+              const date = new Date(year, month, day)
+              const dateValue = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+              const isDisabled = Boolean(minimum && date < minimum)
+              const isSelected = Boolean(selected && date.toDateString() === selected.toDateString())
+              const isToday = date.toDateString() === new Date().toDateString()
+              return <button key={dateValue} type="button" disabled={isDisabled} onClick={() => { onChange(dateValue); setOpen(false) }} className={`btn btn-sm rounded-circle p-0 ${isSelected ? 'btn-primary' : isToday ? 'border border-primary text-primary' : 'btn-ghost'}`} style={{ width: 34, height: 34, opacity: isDisabled ? 0.35 : 1 }}>{day}</button>
+            })}
+          </div>
+          <div className="d-flex justify-content-between align-items-center border-top mt-3 pt-2">
+            {clearable ? <CButton size="sm" color="secondary" variant="ghost" type="button" onClick={() => { onChange(''); setOpen(false) }}>Hapus tanggal</CButton> : <span />}
+            <CButton size="sm" color="primary" variant="ghost" type="button" onClick={() => { onChange(today()); setOpen(false) }} disabled={Boolean(minimum && new Date(`${today()}T00:00:00`) < minimum)}>Hari ini</CButton>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -258,13 +344,7 @@ const IncentiveSchemeForm = () => {
                         <CCol xs={12} md={4}>
                           <label className="form-label fw-semibold">Mulai Berlaku</label>
                           <div className="position-relative">
-                            <CFormInput
-                              type="date"
-                              value={period.startDate || ''}
-                              readOnly
-                              disabled
-                              className="incentive-date-input pe-5"
-                            />
+                            <div className="form-control bg-body-secondary">{formatDate(period.startDate) || '-'}</div>
                             <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
                               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
                             </span>
@@ -273,14 +353,7 @@ const IncentiveSchemeForm = () => {
                         <CCol xs={12} md={4}>
                           <label className="form-label fw-semibold">Akhir Berlaku</label>
                           <div className="position-relative">
-                            <CFormInput
-                              type="date"
-                              value={period.endDate || ''}
-                              readOnly
-                              disabled
-                              placeholder="Tidak dibatasi"
-                              className="incentive-date-input pe-5"
-                            />
+                            <div className="form-control bg-body-secondary">{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
                             <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
                               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
                             </span>
@@ -298,11 +371,11 @@ const IncentiveSchemeForm = () => {
                                 <CRow className="g-3 mb-3">
                                   <CCol xs={12} md={4}>
                                     <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
-                                    <CFormInput type="date" value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving} />
+                                    <DatePicker label="Mulai Berlaku" value={group.startDate} onChange={date => changeGroupField(group.groupId, 'startDate', date)} required disabled={saving} />
                                   </CCol>
                                   <CCol xs={12} md={4}>
                                     <label className="form-label fw-semibold">Akhir Berlaku</label>
-                                    <CFormInput type="date" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving} />
+                                    <DatePicker label="Akhir Berlaku" value={group.endDate} min={group.startDate} onChange={date => changeGroupField(group.groupId, 'endDate', date)} disabled={saving} clearable />
                                     <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                                   </CCol>
                                 </CRow>
@@ -359,11 +432,11 @@ const IncentiveSchemeForm = () => {
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Mulai Berlaku <span className="text-danger">*</span></label>
-                            <CFormInput type="date" value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving} />
+                            <DatePicker label="Mulai Berlaku" value={group.startDate} onChange={date => changeGroupField(group.groupId, 'startDate', date)} required disabled={saving} />
                           </CCol>
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Akhir Berlaku</label>
-                            <CFormInput type="date" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving} />
+                            <DatePicker label="Akhir Berlaku" value={group.endDate} min={group.startDate} onChange={date => changeGroupField(group.groupId, 'endDate', date)} disabled={saving} clearable />
                             <div className="form-text">Kosongkan jika tarif tidak memiliki tanggal akhir.</div>
                           </CCol>
                         </CRow>
