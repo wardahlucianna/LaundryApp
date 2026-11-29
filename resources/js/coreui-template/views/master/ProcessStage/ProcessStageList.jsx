@@ -25,11 +25,13 @@ const ProcessStageList = () => {
   const [target, setTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
+  const pageSize = 10
+
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
-      const params = new URLSearchParams({ page: String(page), per_page: '10' })
+      const params = new URLSearchParams({ page: String(page), per_page: String(pageSize) })
       if (search) params.set('search', search)
       if (status !== '') params.set('isActive', status)
       const { data } = await getDeduped(`/process-stages?${params}`)
@@ -44,8 +46,29 @@ const ProcessStageList = () => {
 
   useEffect(() => { load() }, [load])
 
-  const applySearch = () => { setPage(1); setSearch(searchInput.trim()); setStatus(statusInput) }
-  const resetSearch = () => { setSearchInput(''); setStatusInput(''); setSearch(''); setStatus(''); setPage(1) }
+  const applySearch = () => {
+    const nextSearch = searchInput.trim()
+    const nextStatus = statusInput
+    if (nextSearch === search && nextStatus === status && page === 1) {
+      load()
+      return
+    }
+    setPage(1)
+    setSearch(nextSearch)
+    setStatus(nextStatus)
+  }
+
+  const resetSearch = () => {
+    setSearchInput('')
+    setStatusInput('')
+    if (search === '' && status === '' && page === 1) {
+      load()
+      return
+    }
+    setSearch('')
+    setStatus('')
+    setPage(1)
+  }
 
   const confirmDelete = async () => {
     if (!target || deleting) return
@@ -79,11 +102,11 @@ const ProcessStageList = () => {
         </CCardHeader>
         <CCardBody>
           <CRow className="mb-3"><CCol xs={12}><div className="d-flex flex-column gap-2">
-            <div className="d-flex flex-column flex-md-row gap-2"><CFormInput className="flex-grow-1" placeholder="Cari kode atau nama tahapan" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && applySearch()} /><CFormSelect style={{ maxWidth: 160 }} value={statusInput} onChange={(e) => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: '1' }, { label: 'Nonaktif', value: '0' }]} /></div>
-            <div className="d-flex gap-2 pb-3 border-bottom"><CButton color="primary" size="sm" onClick={applySearch}><CIcon icon={cilSearch} className="me-1" />Cari</CButton><CButton color="secondary" variant="outline" size="sm" onClick={resetSearch}><CIcon icon={cilReload} className="me-1" />Reset</CButton><CButton color="secondary" variant="outline" size="sm" onClick={load} disabled={loading}><CIcon icon={cilReload} className="me-1" />Muat Ulang</CButton></div>
+            <div className="d-flex flex-column flex-md-row gap-2"><CFormInput className="flex-grow-1 w-auto" placeholder="Cari kode atau nama tahapan" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} onKeyDown={(event) => event.key === 'Enter' && (event.preventDefault(), applySearch())} /><CFormSelect style={{ maxWidth: 160 }} value={statusInput} onChange={(e) => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: '1' }, { label: 'Nonaktif', value: '0' }]} /></div>
+            <div className="d-flex flex-wrap align-items-center gap-2 pb-3 border-bottom"><CButton color="primary" size="sm" className="role-search-button role-compact-button" onClick={applySearch}><CIcon icon={cilSearch} className="me-1" />Cari</CButton><CButton color="secondary" variant="outline" size="sm" className="role-reset-button role-compact-button" onClick={resetSearch}><CIcon icon={cilReload} className="me-1" />Reset</CButton><CButton color="secondary" variant="outline" size="sm" onClick={load} disabled={loading}><CIcon icon={cilReload} className="me-1" />Muat Ulang</CButton></div>
           </div></CCol></CRow>
           <GlobalTable columns={columns} rows={rows} rowKey="processStageId" loading={loading} emptyMessage="Tahapan proses belum tersedia." hover responsive className="role-table" />
-          <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={10} onPageChange={setPage} loading={loading} />
+          <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={pageSize} onPageChange={setPage} loading={loading} />
         </CCardBody>
       </CCard>
       <ConfirmModal visible={Boolean(target)} title="Konfirmasi Hapus Tahapan" message={target ? `Yakin ingin menghapus tahapan "${target.name}"?` : ''} confirmText={deleting ? 'Menghapus...' : 'Hapus'} cancelText="Batal" color="danger" onConfirm={confirmDelete} onCancel={() => !deleting && setTarget(null)} />
