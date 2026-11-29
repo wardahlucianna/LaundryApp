@@ -14,7 +14,7 @@ class ProcessStage extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['code', 'name', 'description', 'isActive'];
+    protected $fillable = ['name', 'description', 'isActive'];
 
     protected $casts = ['isActive' => 'boolean'];
 
