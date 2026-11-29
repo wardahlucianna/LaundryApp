@@ -14,7 +14,11 @@ const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currenc
 const ReadOnlyField = ({ label, children, strong = false }) => (
   <div>
     <label className="form-label">{label}</label>
-    <div className={`form-control bg-body-tertiary d-flex align-items-center ${strong ? 'fw-semibold' : ''}`} aria-readonly="true" style={{ minHeight: '38px', height: 'auto', overflowWrap: 'anywhere' }}>
+    <div
+      className={`form-control bg-body-tertiary ${strong ? 'fw-semibold' : ''}`}
+      aria-readonly="true"
+      style={{ minHeight: '38px', height: 'auto', display: 'flex', alignItems: 'center', overflowWrap: 'anywhere' }}
+    >
       {children || '-'}
     </div>
   </div>
@@ -107,19 +111,27 @@ const ServiceDetail = () => {
                   <span className="badge bg-primary">{service.processStages?.length || 0} Tahapan</span>
                 </div>
                 {service.processStages?.length ? (
-                  <div className="border rounded p-3">
-                    <div className="d-flex flex-column gap-2">
-                      {service.processStages.map((stage, index) => (
-                        <div key={stage.processStageId} className="border rounded p-3 d-flex align-items-center gap-3 bg-body">
-                          <span className="badge bg-primary rounded-pill" style={{ minWidth: '30px' }}>{index + 1}</span>
-                          <div className="min-w-0">
-                            <div className="fw-semibold">{stage.name}</div>
-                            {stage.description && <div className="small text-body-secondary mt-1">{stage.description}</div>}
-                          </div>
+                  <CRow className="g-3">
+                    <CCol xs={12} md={6}>
+                      <div className="border rounded p-3 h-100">
+                        <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
+                          <div className="fw-semibold">Urutan Tahapan Layanan</div>
+                          <span className="badge bg-primary">{service.processStages.length} dipilih</span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                        <div className="d-flex flex-column gap-2">
+                          {service.processStages.map((stage, index) => (
+                            <div key={stage.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
+                              <span className="badge bg-primary">{index + 1}</span>
+                              <div className="flex-grow-1 min-w-0">
+                                <div className="fw-semibold">{stage.name}</div>
+                                {stage.description && <div className="small text-body-secondary">{stage.description}</div>}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </CCol>
+                  </CRow>
                 ) : (
                   <div className="border rounded p-3 small text-body-secondary">Belum ada tahapan proses yang dipetakan.</div>
                 )}
@@ -138,7 +150,13 @@ const ServiceDetail = () => {
                     {service.prices.map((price) => (
                       <CCol xs={12} md={6} key={price.outletId}>
                         <div className="border rounded p-3 h-100">
-                          <ReadOnlyField label={price.outlet || 'Outlet'} strong>{formatRupiah(price.price)}</ReadOnlyField>
+                          <label className="form-label fw-semibold">{price.outlet || 'Outlet'}</label>
+                          <div className="input-group">
+                            <span className="input-group-text">Rp</span>
+                            <div className="form-control bg-body-tertiary fw-semibold d-flex align-items-center" aria-readonly="true" style={{ minHeight: '38px' }}>
+                              {formatRupiah(price.price).replace(/^Rp\\s?/, '')}
+                            </div>
+                          </div>
                         </div>
                       </CCol>
                     ))}
