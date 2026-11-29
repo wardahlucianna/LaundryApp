@@ -85,13 +85,17 @@ class IncentiveSchemeController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120', Rule::unique('incentiveSchemes', 'name')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
             'isActive' => ['required', 'boolean'],
-            'details' => ['required', 'array', 'min:1'],
+            'details' => ['required', 'array'],
             'details.*.serviceId' => ['required', 'uuid', Rule::exists('services', 'serviceId')->where(fn ($query) => $query->where('isActive', true))],
             'details.*.processStageId' => ['required', 'uuid', Rule::exists('processStages', 'processStageId')->where(fn ($query) => $query->where('isActive', true))],
             'details.*.amount' => ['required', 'numeric', 'min:0'],
             'details.*.startDate' => ['required', 'date'],
             'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
         ]);
+
+        if (!$scheme && count($validated['details']) < 1) {
+            throw ValidationException::withMessages(['details' => 'Tambahkan minimal satu tarif insentif.']);
+        }
 
         foreach ($validated['details'] as $index => $rate) {
             if (!empty($rate['endDate']) && $rate['endDate'] < $rate['startDate']) {
