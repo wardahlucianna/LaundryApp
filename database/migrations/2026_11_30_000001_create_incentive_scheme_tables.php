@@ -20,7 +20,6 @@ return new class extends Migration
         Schema::create('incentiveSchemeDetails', function (Blueprint $table) {
             $table->uuid('incentiveSchemeDetailId')->primary();
             $table->foreignUuid('incentiveSchemeId')->constrained('incentiveSchemes', 'incentiveSchemeId')->cascadeOnDelete();
-            $table->foreignUuid('serviceId')->constrained('services', 'serviceId')->restrictOnDelete();
             $table->foreignUuid('serviceTypeId')->constrained('serviceTypes', 'serviceTypeId')->restrictOnDelete();
             $table->foreignUuid('processStageId')->constrained('processStages', 'processStageId')->restrictOnDelete();
             $table->string('calculationUnit', 20);
@@ -29,7 +28,7 @@ return new class extends Migration
             $table->date('endDate')->nullable();
             $table->timestamp('createdAt')->nullable();
             $table->timestamp('updatedAt')->nullable();
-            $table->index(['incentiveSchemeId', 'serviceId', 'processStageId', 'startDate'], 'incentive_rates_lookup_idx');
+            $table->index(['incentiveSchemeId', 'serviceTypeId', 'processStageId', 'startDate'], 'incentive_rates_lookup_idx');
         });
     }
 
