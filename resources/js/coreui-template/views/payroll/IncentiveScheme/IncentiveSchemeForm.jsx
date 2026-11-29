@@ -5,7 +5,7 @@ import {
   CForm, CFormInput, CRow, CSpinner,
 } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
-import apiClient from '../../../../services/api'
+import apiClient, { getCached } from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const createRateGroup = () => ({
@@ -157,7 +157,7 @@ const IncentiveSchemeForm = () => {
     const load = async () => {
       setLoading(true)
       try {
-        const requests = [apiClient.get('/services/incentive-options', { params: id ? { incentiveSchemeId: id } : {}, signal: controller.signal })]
+        const requests = [getCached('/services/incentive-options', { params: id ? { incentiveSchemeId: id } : {} })]
         if (id) requests.push(apiClient.get(`/incentive-schemes/${id}`, { signal: controller.signal }))
         const results = await Promise.all(requests)
         if (!active) return
