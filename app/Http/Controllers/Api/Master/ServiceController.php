@@ -63,7 +63,7 @@ class ServiceController extends Controller
         $service->load([
             'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
         ]);
-        return response()->json(['data' => $this->resource($service)]);
+        return response()->json(['data' => $this->resource($service, false)]);
     }
 
     public function update(Request $request, Service $service)
@@ -156,10 +156,12 @@ class ServiceController extends Controller
         ];
     }
 
-    private function resource(Service $service): array
+    private function resource(Service $service, bool $includeMasterRelations = true): array
     {
-        return [
+        $data = [
             'serviceId' => $service->serviceId,
+            'serviceTypeId' => $service->serviceTypeId,
+            'unitId' => $service->unitId,
             'name' => $service->name,
             'hasMinimumOrder' => (bool) $service->hasMinimumOrder,
             'minimumOrder' => $service->hasMinimumOrder ? (int) $service->minimumOrder : null,
@@ -178,5 +180,12 @@ class ServiceController extends Controller
                 'sequence' => (int) $stage->pivot->sequence,
             ])->values(),
         ];
+
+        if ($includeMasterRelations) {
+            $data['serviceType'] = $service->serviceType;
+            $data['unit'] = $service->unit;
+        }
+
+        return $data;
     }
 }
