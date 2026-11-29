@@ -8,14 +8,14 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
-const emptyRate = () => ({ serviceTypeId: '', processStageId: '', calculationUnit: 'Kg', amount: '', startDate: today(), endDate: '', isNew: true })
+const emptyRate = () => ({ serviceId: '', processStageId: '', amount: '', startDate: today(), endDate: '', isNew: true })
 const initialValues = () => ({ name: '', isActive: true, details: [emptyRate()] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const [values, setValues] = useState(initialValues)
-  const [options, setOptions] = useState({ serviceTypes: [], processStages: [] })
+  const [options, setOptions] = useState({ services: [] })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -26,12 +26,12 @@ const IncentiveSchemeForm = () => {
     const load = async () => {
       setLoading(true)
       try {
-        const requests = [apiClient.get('/incentive-schemes/form-options', { signal: controller.signal })]
+        const requests = [apiClient.get('/services?isActive=1&per_page=100', { signal: controller.signal })]
         if (id) requests.push(apiClient.get(`/incentive-schemes/${id}`, { signal: controller.signal }))
         const results = await Promise.all(requests)
         if (!active) return
         const optionData = results[0].data
-        setOptions({ serviceTypes: optionData.serviceTypes || [], processStages: optionData.processStages || [] })
+        setOptions({ services: optionData.data || [] })
         if (id) {
           const scheme = results[1].data.data || {}
           setValues({
@@ -39,9 +39,11 @@ const IncentiveSchemeForm = () => {
             isActive: scheme.isActive ?? true,
             details: (scheme.details || []).map(rate => ({
               incentiveSchemeDetailId: rate.incentiveSchemeDetailId,
-              serviceTypeId: rate.serviceTypeId,
+              serviceId: rate.serviceId || '',
+              serviceName: rate.serviceName || '',
+              unitName: rate.unitName || '',
+              unitSymbol: rate.unitSymbol || rate.calculationUnit || '',
               processStageId: rate.processStageId,
-              calculationUnit: rate.calculationUnit || 'Kg',
               amount: rate.amount ?? '',
               startDate: rate.startDate || today(),
               endDate: rate.endDate || '',
@@ -66,7 +68,9 @@ const IncentiveSchemeForm = () => {
   const change = (key, value) => setValues(current => ({ ...current, [key]: value }))
   const changeRate = (index, key, value) => setValues(current => ({
     ...current,
-    details: current.details.map((rate, i) => i === index ? { ...rate, [key]: value } : rate),
+    details: current.details.map((rate, i) => i === index
+      ? { ...rate, [key]: value, ...(key === 'serviceId' ? { processStageId: '' } : {}) }
+      : rate),
   }))
   const addRate = () => setValues(current => ({ ...current, details: [...current.details, emptyRate()] }))
   const removeNewRate = index => setValues(current => ({ ...current, details: current.details.filter((rate, i) => i !== index || !rate.isNew) }))
@@ -79,7 +83,7 @@ const IncentiveSchemeForm = () => {
       const payload = {
         name: values.name.trim(),
         isActive: Boolean(values.isActive),
-        details: values.details.map(({ isNew, incentiveSchemeDetailId, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
+        details: values.details.map(({ isNew, incentiveSchemeDetailId, serviceName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
@@ -117,7 +121,7 @@ const IncentiveSchemeForm = () => {
               </div>
               <hr className="my-4" />
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div><div className="fw-semibold">Daftar Tarif Insentif</div><div className="small text-body-secondary">Tarif dibedakan berdasarkan jenis layanan, tahapan proses, dan satuan hitung. Periode tarif tidak boleh tumpang tindih.</div></div>
+                <div><div className="fw-semibold">Daftar Tarif Insentif</div><div className="small text-body-secondary">Tarif ditentukan berdasarkan layanan dan tahapan proses yang digunakan. Satuan hitung mengikuti satuan pada Master Layanan. Periode berlaku diatur pada tarif insentif.</div></div>
                 <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRate} disabled={saving}>Tambah Tarif</CButton>
               </div>
               {values.details.map((rate, index) => (
@@ -125,10 +129,38 @@ const IncentiveSchemeForm = () => {
                   <CCardHeader className="d-flex justify-content-between align-items-center py-2"><strong className="small">Tarif {index + 1}{!rate.isNew && <span className="text-body-secondary fw-normal ms-2">Riwayat tersimpan</span>}</strong>{rate.isNew && values.details.length > 1 && <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeNewRate(index)} disabled={saving}>Hapus Baris</CButton>}</CCardHeader>
                   <CCardBody>
                     <CRow className="g-3">
-                      <CCol xs={12} md={3}><CFormSelect label={<span>Jenis Layanan <span className="text-danger">*</span></span>} value={rate.serviceTypeId} onChange={e => changeRate(index, 'serviceTypeId', e.target.value)} options={[{ label: 'Pilih jenis layanan', value: '' }, ...options.serviceTypes.map(x => ({ label: x.name, value: x.serviceTypeId }))]} required disabled={saving || !rate.isNew} /></CCol>
-                      <CCol xs={12} md={3}><CFormSelect label={<span>Tahapan Proses <span className="text-danger">*</span></span>} value={rate.processStageId} onChange={e => changeRate(index, 'processStageId', e.target.value)} options={[{ label: 'Pilih tahapan proses', value: '' }, ...options.processStages.map(x => ({ label: x.name, value: x.processStageId }))]} required disabled={saving || !rate.isNew} /></CCol>
-                      <CCol xs={6} md={2}><CFormSelect label={<span>Satuan Hitung <span className="text-danger">*</span></span>} value={rate.calculationUnit} onChange={e => changeRate(index, 'calculationUnit', e.target.value)} options={[{ label: 'Per Kg', value: 'Kg' }, { label: 'Per Piece', value: 'Piece' }]} required disabled={saving || !rate.isNew} /></CCol>
-                      <CCol xs={6} md={4}><CFormInput type="number" min="0" step="0.01" label={<span>Nominal Insentif (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
+                      <CCol xs={12} md={4}>
+                        <CFormSelect
+                          label={<span>Layanan <span className="text-danger">*</span></span>}
+                          value={rate.serviceId}
+                          onChange={e => changeRate(index, 'serviceId', e.target.value)}
+                          options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(x => ({ label: x.name, value: x.serviceId }))]}
+                          required
+                          disabled={saving || !rate.isNew}
+                        />
+                      </CCol>
+                      <CCol xs={12} md={4}>
+                        <CFormSelect
+                          label={<span>Tahapan Proses <span className="text-danger">*</span></span>}
+                          value={rate.processStageId}
+                          onChange={e => changeRate(index, 'processStageId', e.target.value)}
+                          options={[
+                            { label: rate.serviceId ? 'Pilih tahapan proses' : 'Pilih layanan terlebih dahulu', value: '' },
+                            ...(options.services.find(x => x.serviceId === rate.serviceId)?.processStages || [])
+                              .filter(stage => stage.isActive)
+                              .map(stage => ({ label: stage.name, value: stage.processStageId })),
+                          ]}
+                          required
+                          disabled={saving || !rate.isNew || !rate.serviceId}
+                        />
+                      </CCol>
+                      <CCol xs={12} md={2}>
+                        <label className="form-label">Satuan Hitung</label>
+                        <div className="form-control bg-body-tertiary">
+                          {options.services.find(x => x.serviceId === rate.serviceId)?.unit?.symbol || rate.unitSymbol || 'Mengikuti layanan'}
+                        </div>
+                      </CCol>
+                      <CCol xs={12} md={2}><CFormInput type="number" min="0" step="0.01" label={<span>Nominal Insentif (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
                       <CCol xs={12} md={6}><CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={rate.startDate} onChange={e => changeRate(index, 'startDate', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
                       <CCol xs={12} md={6}><CFormInput type="date" label="Akhir Berlaku (Opsional)" value={rate.endDate} min={rate.startDate} onChange={e => changeRate(index, 'endDate', e.target.value)} disabled={saving || !rate.isNew} /></CCol>
                     </CRow>
