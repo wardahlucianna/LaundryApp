@@ -105,6 +105,7 @@ class ServiceController extends Controller
                     ->where(fn ($query) => $query->where('serviceTypeId', $request->input('serviceTypeId')))
                     ->ignore($service?->serviceId, 'serviceId'),
             ],
+            'minimumOrder' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
             'duration' => ['required', 'integer', 'min:1', 'max:3650'],
             'durationUnit' => ['required', Rule::in(['Jam', 'Hari'])],
             'isActive' => ['required', 'boolean'],
@@ -152,6 +153,7 @@ class ServiceController extends Controller
             'unitId' => $service->unitId,
             'unit' => $service->unit,
             'name' => $service->name,
+            'minimumOrder' => (float) $service->minimumOrder,
             'duration' => $service->duration,
             'durationUnit' => $service->durationUnit,
             'isActive' => $service->isActive,
