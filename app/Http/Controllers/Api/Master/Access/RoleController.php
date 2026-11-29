@@ -50,7 +50,7 @@ class RoleController extends Controller
             $role = Role::create($data);
 
             if (strtoupper(trim($role->name)) !== 'SUPER ADMIN') {
-                $role->features()->sync($featureIds);
+                $this->syncFeaturesWithAudit($role, $featureIds);
             }
         });
 
@@ -142,12 +142,52 @@ class RoleController extends Controller
                     throw ValidationException::withMessages(['role' => 'Hak akses SUPER ADMIN selalu penuh.']);
                 }
 
-                $role->features()->sync($featureIds);
+                $this->syncFeaturesWithAudit($role, $featureIds);
             }
 
         });
 
         return response()->json(['message' => 'Posisi berhasil diperbarui.']);
+    }
+
+    /**
+     * Synchronize role-feature assignments while preserving audit metadata.
+     * Existing assignments are left untouched; only newly inserted rows receive
+     * createBy/createdAt, and removed assignments are deleted.
+     */
+    private function syncFeaturesWithAudit(Role $role, array $featureIds): void
+    {
+        $featureIds = array_values(array_unique($featureIds));
+
+        $existingFeatureIds = DB::table('roleFeatures')
+            ->where('roleId', $role->roleId)
+            ->pluck('featureId')
+            ->all();
+
+        $featureIdsToDelete = array_values(array_diff($existingFeatureIds, $featureIds));
+        $featureIdsToInsert = array_values(array_diff($featureIds, $existingFeatureIds));
+
+        if ($featureIdsToDelete !== []) {
+            DB::table('roleFeatures')
+                ->where('roleId', $role->roleId)
+                ->whereIn('featureId', $featureIdsToDelete)
+                ->delete();
+        }
+
+        if ($featureIdsToInsert !== []) {
+            $createdAt = now();
+            $userId = auth()->id();
+
+            DB::table('roleFeatures')->insert(array_map(
+                fn ($featureId) => [
+                    'roleId' => $role->roleId,
+                    'featureId' => $featureId,
+                    'createBy' => $userId,
+                    'createdAt' => $createdAt,
+                ],
+                $featureIdsToInsert
+            ));
+        }
     }
 
     public function destroy(Role $role)
@@ -177,7 +217,7 @@ class RoleController extends Controller
         if (strtoupper(trim($role->name)) === 'SUPER ADMIN') {
             throw ValidationException::withMessages(['role' => 'Hak akses SUPERADMIN selalu penuh.']);
         }
-        DB::transaction(fn () => $role->features()->sync($data['featureIds']));
+        DB::transaction(fn () => $this->syncFeaturesWithAudit($role, $data['featureIds']));
         return response()->json(['data' => $role->load('features')]);
     }
 }
