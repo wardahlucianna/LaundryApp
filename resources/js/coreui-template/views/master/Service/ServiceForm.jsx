@@ -207,7 +207,11 @@ const ServiceForm = () => {
   return (
     <MasterPageLayout title={id ? 'Ubah Layanan' : 'Tambah Layanan'} className="role-form-page" error={error} onClearError={() => setError('')}>
       <CCard className="role-panel role-form-card mb-4">
-        <CCardHeader className="d-flex align-items-center py-3" style={{ backgroundColor: 'var(--cui-tertiary-bg)', borderBottom: '1px solid var(--cui-border-color)' }}><strong className="fs-5">{id ? 'Ubah Layanan' : 'Tambah Layanan'}</strong></CCardHeader>
+        <CCardHeader className="d-flex align-items-center py-3" style={{
+            backgroundColor: '#EAF1F8',
+            borderBottom: '1px solid #D4DFEC',
+            color: '#192F4D',
+          }}><strong className="fs-5">{id ? 'Ubah Layanan' : 'Tambah Layanan'}</strong></CCardHeader>
         <CCardBody className="p-4">
           {masterLoading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" />Memuat data master dan layanan...</div> : (
             <CForm onSubmit={save}>
