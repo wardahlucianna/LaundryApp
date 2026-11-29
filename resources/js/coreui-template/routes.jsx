@@ -1,6 +1,7 @@
 import React from 'react'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
-const IncentiveSchemePage = React.lazy(() => import('./views/master/IncentiveScheme/IncentiveSchemePage'))
+const IncentiveSchemeList = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeList'))
+const IncentiveSchemeForm = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeForm'))
 const OutletList = React.lazy(() => import('./views/master/Outlet/OutletList'))
 const OutletForm = React.lazy(() => import('./views/master/Outlet/OutletForm'))
 const UnitList = React.lazy(() => import('./views/master/Unit/UnitList'))
@@ -25,7 +26,9 @@ export const routes = [
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
   { path: '/customers', name: 'Pelanggan', element: () => <Placeholder title="Pelanggan" /> },
   { path: '/outlets', name: 'Manajemen Outlet', element: OutletList },
-  { path: '/incentive-schemes', name: 'Master Insentif', element: IncentiveSchemePage },
+  { path: '/incentive-schemes', name: 'Master Insentif', element: IncentiveSchemeList },
+  { path: '/incentive-schemes/form', name: 'Tambah Skema Insentif', element: IncentiveSchemeForm },
+  { path: '/incentive-schemes/form/:id', name: 'Ubah Skema Insentif', element: IncentiveSchemeForm },
   { path: '/outlets/form', name: 'Tambah Outlet', element: OutletForm },
   { path: '/outlets/form/:id', name: 'Ubah Outlet', element: OutletForm },
   { path: '/units', name: 'Master Satuan', element: UnitList },
