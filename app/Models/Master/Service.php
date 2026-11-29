@@ -20,7 +20,7 @@ class Service extends Model
 
     protected $casts = [
         'hasMinimumOrder' => 'boolean',
-        'minimumOrder' => 'decimal:2',
+        'minimumOrder' => 'integer',
         'duration' => 'integer',
         'isActive' => 'boolean',
     ];
