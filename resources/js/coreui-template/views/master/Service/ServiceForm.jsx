@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput, CFormSelect, CFormSwitch, CRow, CSpinner } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
-import apiClient, { getDeduped } from '../../../../services/api'
+import apiClient, { getCached, getDeduped } from '../../../../services/api'
 
 const initialValues = { name: '', serviceTypeId: '', unitId: '', hasMinimumOrder: true, minimumOrder: '1', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
 const formatRupiah = (value) => value === '' || value === undefined ? '' : new Intl.NumberFormat('id-ID').format(Number(value))
@@ -63,10 +63,10 @@ const ServiceForm = () => {
       setMasterLoading(true)
       try {
         const [typesResponse, unitsResponse, outletsResponse, stagesResponse, serviceResponse] = await Promise.all([
-          getDeduped('/service-types/options'),
-          getDeduped('/units/options'),
-          getDeduped('/outlets/options'),
-          getDeduped('/process-stages/options'),
+          getCached('/service-types/options'),
+          getCached('/units/options'),
+          getCached('/outlets/options'),
+          getCached('/process-stages/options'),
           id ? getDeduped(`/services/${id}`) : Promise.resolve(null),
         ])
         if (!active) return
