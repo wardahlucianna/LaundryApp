@@ -55,7 +55,7 @@ const IncentiveSchemeForm = () => {
               endDate: rate.endDate || '',
               isNew: false,
             })),
-            rateGroups: [createRateGroup()],
+            rateGroups: [{ ...createRateGroup(), serviceId: scheme.details?.[0]?.serviceId || '' }],
           })
         } else {
           setValues(initialValues())
@@ -73,10 +73,26 @@ const IncentiveSchemeForm = () => {
   }, [id])
 
   const change = (key, value) => setValues(current => ({ ...initialValues(), ...current, [key]: value }))
-  const addRateGroup = () => setValues(current => ({
-    ...current,
-    rateGroups: [...(current.rateGroups || []), createRateGroup()],
-  }))
+  const addRateGroup = () => setValues(current => {
+    const serviceId = current.rateGroups?.[0]?.serviceId || current.details?.[0]?.serviceId || ''
+    const service = options.services.find(item => item.serviceId === serviceId)
+    return {
+      ...current,
+      rateGroups: [...(current.rateGroups || []), {
+        ...createRateGroup(),
+        serviceId,
+        rates: (service?.processStages || []).map(stage => ({
+          serviceId,
+          processStageId: stage.processStageId,
+          processStageName: stage.name,
+          amount: '',
+          startDate: today(),
+          endDate: '',
+          isNew: true,
+        })),
+      }],
+    }
+  })
   const changeGroupService = (groupId, serviceId) => {
     const service = options.services.find(item => item.serviceId === serviceId)
     setValues(current => ({
@@ -155,10 +171,10 @@ const IncentiveSchemeForm = () => {
                 <div>
                   <div className="fw-semibold">Tarif Insentif per Layanan</div>
                   <div className="small text-body-secondary">
-                    Setiap periode layanan memiliki tarif untuk masing-masing tahapan proses. Layanan yang sama boleh ditambahkan kembali dengan tanggal mulai berlaku yang berbeda. Satuan otomatis mengikuti satuan layanan.
+                    Satu pengaturan hanya untuk satu layanan. Layanan yang sama dapat memiliki beberapa periode tarif dengan tanggal mulai berbeda. Satuan otomatis mengikuti satuan layanan.
                   </div>
                 </div>
-                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Periode Tarif</CButton>
+                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving || !(values.rateGroups?.[0]?.serviceId || values.details?.[0]?.serviceId)}>Tambah Periode Tarif</CButton>
               </div>
 
               {(values.details || []).length > 0 && (
@@ -207,7 +223,7 @@ const IncentiveSchemeForm = () => {
                         <strong className="small">{service ? service.name : `Periode Tarif ${groupIndex + 1}`}</strong>
                         <div className="small text-body-secondary">Satu periode berlaku untuk seluruh tahapan layanan ini</div>
                       </div>
-                      <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Hapus</CButton>
+                      {groupIndex > 0 && <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Hapus Periode</CButton>}
                     </CCardHeader>
                     <CCardBody>
                       <CRow className="g-3 mb-3">
@@ -218,7 +234,7 @@ const IncentiveSchemeForm = () => {
                             onChange={e => changeGroupService(group.groupId, e.target.value)}
                             options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(item => ({ label: item.name, value: item.serviceId }))]}
                             required
-                            disabled={saving}
+                            disabled={saving || groupIndex > 0 || Boolean(values.details?.[0]?.serviceId)}
                           />
                         </CCol>
                         <CCol xs={12} md={3}>
