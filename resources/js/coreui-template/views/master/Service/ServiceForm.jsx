@@ -67,7 +67,7 @@ const ServiceForm = () => {
           getDeduped('/units/options'),
           getDeduped('/outlets/options'),
           getDeduped('/process-stages/options'),
-          id ? apiClient.get(`/services/${id}`) : Promise.resolve(null),
+          id ? getDeduped(`/services/${id}`) : Promise.resolve(null),
         ])
         if (!active) return
         const types = typesResponse.data?.data || []
