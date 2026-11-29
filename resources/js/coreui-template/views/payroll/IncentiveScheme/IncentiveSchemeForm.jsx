@@ -97,7 +97,7 @@ const IncentiveSchemeForm = () => {
     const service = options.services.find(item => item.serviceId === serviceId)
     setValues(current => ({
       ...current,
-      rateGroups: (current.rateGroups || []).map(group => group.groupId === groupId ? {
+      rateGroups: (current.rateGroups || []).map(group => ({
         ...group,
         serviceId,
         rates: (service?.processStages || []).map(stage => ({
@@ -109,7 +109,7 @@ const IncentiveSchemeForm = () => {
           endDate: group.endDate || '',
           isNew: true,
         })),
-      } : group),
+      })),
     }))
   }
   const changeGroupField = (groupId, key, value) => setValues(current => ({
