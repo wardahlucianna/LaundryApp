@@ -866,3 +866,39 @@ main {
 .role-form-page .role-panel > .card-body {
   background: #FFFFFF;
 }
+
+
+/* Compact, aligned status control on the Role form */
+.role-form-page .role-status-box {
+  min-height: 3.2rem;
+  padding: .65rem 1rem;
+  gap: 1rem;
+  background: #FFFFFF;
+  border: 1px solid #DCE4EF;
+  border-radius: .7rem !important;
+}
+
+.role-form-page .role-status-box .role-status-copy {
+  min-width: 0;
+}
+
+.role-form-page .role-status-box .role-status-copy > .fw-semibold {
+  color: #263B5A;
+  font-size: .875rem;
+  margin-bottom: .15rem !important;
+}
+
+.role-form-page .role-status-box .role-status-note {
+  color: #718096;
+  font-size: .75rem;
+  line-height: 1.35;
+}
+
+.role-form-page .role-status-box .role-status-switch {
+  margin-left: auto;
+  padding-left: .25rem;
+}
+
+.role-form-page .role-status-box .role-status-switch .form-check-input {
+  margin-top: .1rem;
+}
