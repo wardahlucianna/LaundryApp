@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Master\\Access;
+namespace App\Http\Controllers\Api\Master\Access;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Access\\PermissionGroup;
-use Illuminate\\Http\\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Access\PermissionGroup;
+use Illuminate\Http\Request;
 
 class PermissionGroupController extends Controller
 {
