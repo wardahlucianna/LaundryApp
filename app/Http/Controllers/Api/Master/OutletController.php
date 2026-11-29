@@ -13,6 +13,7 @@ class OutletController extends Controller
     {
         $outlets = Outlet::query()
             ->select(['outletId', 'name'])
+            ->where('isActive', true)
             ->orderBy('name')
             ->get()
             ->map(fn ($item) => [
