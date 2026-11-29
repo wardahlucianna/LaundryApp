@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Master\Access\PermissionFeatureController;
 use App\Http\Controllers\Api\Master\Access\PermissionGroupController;
 use App\Http\Controllers\Api\Master\Access\RoleController;
 use App\Http\Controllers\Api\Master\OutletController;
+use App\Http\Controllers\Api\Master\IncentiveSchemeController;
 use App\Http\Controllers\Api\Master\ProcessStageController;
 use App\Http\Controllers\Api\Master\ServiceTypeController;
 use App\Http\Controllers\Api\Master\ServiceController;
@@ -13,6 +14,13 @@ use App\Http\Controllers\Api\Master\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:web')->group(function () {
+    Route::get('/incentive-schemes/form-options', [IncentiveSchemeController::class, 'formOptions'])->middleware('permission:INCENTIVE_VIEW');
+    Route::get('/incentive-schemes/options', [IncentiveSchemeController::class, 'options'])->middleware('permission:INCENTIVE_VIEW');
+    Route::get('/incentive-schemes', [IncentiveSchemeController::class, 'index'])->middleware('permission:INCENTIVE_VIEW');
+    Route::post('/incentive-schemes', [IncentiveSchemeController::class, 'store'])->middleware('permission:INCENTIVE_MANAGE');
+    Route::get('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'show'])->middleware('permission:INCENTIVE_VIEW');
+    Route::put('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'update'])->middleware('permission:INCENTIVE_MANAGE');
+    Route::delete('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'destroy'])->middleware('permission:INCENTIVE_MANAGE');
     Route::get('/outlets/options', [OutletController::class, 'options'])->middleware('permission:ROLE_VIEW');
     Route::get('/outlets', [OutletController::class, 'index'])->middleware('permission:ROLE_VIEW');
     Route::post('/outlets', [OutletController::class, 'store'])->middleware('permission:ROLE_MANAGE');
