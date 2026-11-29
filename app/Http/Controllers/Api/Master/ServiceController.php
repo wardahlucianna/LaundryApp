@@ -14,7 +14,7 @@ class ServiceController extends Controller
     public function index(Request $request)
     {
         $query = Service::query()
-            ->with('unit:unitId,name,symbol')
+            ->with(['unit:unitId,name,symbol', 'processStages'])
             ->orderBy('name');
 
         if ($search = trim($request->string('search')->toString())) {
@@ -149,11 +149,18 @@ class ServiceController extends Controller
     {
         return [
             'serviceId' => $service->serviceId,
+            'serviceTypeId' => $service->serviceTypeId,
             'name' => $service->name,
             'unit' => $service->unit ? [
                 'name' => $service->unit->name,
                 'symbol' => $service->unit->symbol,
             ] : null,
+            'processStages' => $service->processStages->map(fn ($stage) => [
+                'processStageId' => $stage->processStageId,
+                'name' => $stage->name,
+                'isActive' => (bool) $stage->isActive,
+                'sequence' => (int) $stage->pivot->sequence,
+            ])->values(),
             'hasMinimumOrder' => (bool) $service->hasMinimumOrder,
             'minimumOrder' => $service->hasMinimumOrder ? (int) $service->minimumOrder : null,
             'duration' => $service->duration,
