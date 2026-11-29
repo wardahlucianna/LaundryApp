@@ -46,10 +46,8 @@ class PermissionFeatureController extends Controller
 
     public function show(PermissionFeature $permissionFeature)
     {
-        // Return only fields required by the edit form. Avoid serializing the
-        // full model and every column of the related group.
-        $permissionFeature->load(['group' => fn ($query) => $query->select('groupFeatureId', 'name', 'isActive')]);
-
+        // Detail response contains only feature fields; group options are
+        // loaded separately by the form when needed.
         return response()->json([
             'data' => [
                 'featureId' => $permissionFeature->featureId,
@@ -59,7 +57,6 @@ class PermissionFeatureController extends Controller
                 'ordering' => $permissionFeature->ordering,
                 'menuType' => $permissionFeature->menuType,
                 'isActive' => $permissionFeature->isActive,
-                'group' => $permissionFeature->group,
             ],
         ]);
     }
