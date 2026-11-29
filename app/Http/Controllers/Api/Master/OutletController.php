@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\Master;
+namespace App\\Http\\Controllers\\Api\\Master;
 
-use App\Http\Controllers\Controller;
-use App\Models\Master\Outlet;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Master\\Outlet;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
 
 class OutletController extends Controller
 {
@@ -14,7 +14,8 @@ class OutletController extends Controller
         $query = Outlet::query()
             ->select([
                 'outletId', 'name', 'address', 'whatsapp',
-                'isPrimary', 'isActive',
+                'isPrimary', 'isActive', 'createBy', 'createdAt',
+                'updateBy', 'updatedAt',
             ])
             ->orderByDesc('isPrimary')
             ->orderBy('name');
@@ -38,6 +39,10 @@ class OutletController extends Controller
                 'whatsapp' => $outlet->whatsapp,
                 'isPrimary' => (bool) $outlet->isPrimary,
                 'isActive' => (bool) $outlet->isActive,
+                'createBy' => $outlet->createBy,
+                'createdAt' => $outlet->createdAt,
+                'updateBy' => $outlet->updateBy,
+                'updatedAt' => $outlet->updatedAt,
             ])->values(),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
@@ -53,8 +58,16 @@ class OutletController extends Controller
         $data = $this->validatedData($request);
         $outlet = DB::transaction(function () use ($data) {
             if ($data['isPrimary'] ?? false) {
-                Outlet::query()->lockForUpdate()->update(['isPrimary' => false]);
+                Outlet::query()
+                    ->where('isPrimary', true)
+                    ->lockForUpdate()
+                    ->update([
+                        'isPrimary' => false,
+                        'updateBy' => auth()->id(),
+                        'updatedAt' => now(),
+                    ]);
             }
+
             return Outlet::create($data);
         });
 
@@ -71,6 +84,10 @@ class OutletController extends Controller
                 'whatsapp' => $outlet->whatsapp,
                 'isPrimary' => (bool) $outlet->isPrimary,
                 'isActive' => (bool) $outlet->isActive,
+                'createBy' => $outlet->createBy,
+                'createdAt' => $outlet->createdAt,
+                'updateBy' => $outlet->updateBy,
+                'updatedAt' => $outlet->updatedAt,
             ],
         ]);
     }
@@ -80,10 +97,19 @@ class OutletController extends Controller
         $data = $this->validatedData($request, $outlet);
         $updated = DB::transaction(function () use ($data, $outlet) {
             if ($data['isPrimary'] ?? false) {
-                Outlet::query()->where('outletId', '!=', $outlet->outletId)
-                    ->lockForUpdate()->update(['isPrimary' => false]);
+                Outlet::query()
+                    ->where('outletId', '!=', $outlet->outletId)
+                    ->where('isPrimary', true)
+                    ->lockForUpdate()
+                    ->update([
+                        'isPrimary' => false,
+                        'updateBy' => auth()->id(),
+                        'updatedAt' => now(),
+                    ]);
             }
+
             $outlet->update($data);
+
             return $outlet->fresh();
         });
 
@@ -97,19 +123,18 @@ class OutletController extends Controller
         }
 
         $outlet->delete();
+
         return response()->json(['message' => 'Outlet berhasil dihapus.']);
     }
 
     private function validatedData(Request $request, ?Outlet $outlet = null): array
     {
-        $data = $request->validate([
+        return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:2000'],
             'whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^[0-9]+$/'],
             'isPrimary' => ['sometimes', 'boolean'],
             'isActive' => ['sometimes', 'boolean'],
         ]);
-
-        return $data;
     }
 }
