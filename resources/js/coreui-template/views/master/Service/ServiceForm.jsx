@@ -156,7 +156,7 @@ const ServiceForm = () => {
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
     if (!values.unitId) { setError('Silakan pilih satuan layanan.'); return }
     if (values.hasMinimumOrder && (!values.minimumOrder || !Number.isInteger(Number(values.minimumOrder)) || Number(values.minimumOrder) < 1)) { setError('Minimal order harus berupa bilangan bulat minimal 1.'); return }
-    const activeOutlets = outlets.filter((outlet) => outlet.isActive)
+    const activeOutlets = outlets
     if (!activeOutlets.length) { setError('Belum ada outlet aktif pada Master Outlet.'); return }
     if (activeOutlets.some((outlet) => !values.prices[outlet.outletId] || Number(values.prices[outlet.outletId]) <= 0)) {
       setError('Harga untuk setiap outlet aktif wajib diisi.')
@@ -191,7 +191,7 @@ const ServiceForm = () => {
     }
   }
 
-  const visibleOutlets = outlets.filter((outlet) => outlet.isActive || values.prices[outlet.outletId])
+  const visibleOutlets = outlets
 
   return (
     <MasterPageLayout title={id ? 'Ubah Layanan' : 'Tambah Layanan'} className="role-form-page" error={error} onClearError={() => setError('')}>
@@ -372,14 +372,14 @@ const ServiceForm = () => {
                 {visibleOutlets.length ? <CRow className="g-3">{visibleOutlets.map((outlet) => (
                   <CCol xs={12} md={6} key={outlet.outletId}>
                     <div className="border rounded p-3 h-100">
-                      <label className="form-label fw-semibold" htmlFor={`price-${outlet.outletId}`}>{outlet.name}{!outlet.isActive && <span className="text-body-secondary fw-normal"> (Nonaktif)</span>}</label>
-                      <div className="input-group"><span className="input-group-text">Rp</span><CFormInput id={`price-${outlet.outletId}`} type="text" inputMode="numeric" placeholder="Masukkan harga" value={formatRupiah(values.prices[outlet.outletId] ?? '')} onChange={(event) => changePrice(outlet.outletId, event.target.value)} required={Boolean(outlet.isActive)} aria-label={`Harga ${outlet.name}`} /></div>
+                      <label className="form-label fw-semibold" htmlFor={`price-${outlet.outletId}`}>{outlet.name}</label>
+                      <div className="input-group"><span className="input-group-text">Rp</span><CFormInput id={`price-${outlet.outletId}`} type="text" inputMode="numeric" placeholder="Masukkan harga" value={formatRupiah(values.prices[outlet.outletId] ?? '')} onChange={(event) => changePrice(outlet.outletId, event.target.value)} required aria-label={`Harga ${outlet.name}`} /></div>
                     </div>
                   </CCol>
                 ))}</CRow> : <CAlert color="warning" className="mb-0">Belum ada outlet. Tambahkan outlet melalui Master Outlet terlebih dahulu.</CAlert>}
               </div>
               <div className="border-top pt-4"><CRow className="g-3"><CCol xs={12} md={6}><div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100"><div className="role-status-copy"><div className="fw-semibold mb-1">Status</div><div className="role-status-note">Layanan aktif dapat digunakan dalam transaksi.</div></div><CFormSwitch className={`role-status-switch ${values.isActive ? 'is-active' : 'is-inactive'}`} label={values.isActive ? 'Aktif' : 'Nonaktif'} checked={Boolean(values.isActive)} onChange={change('isActive')} /></div></CCol></CRow></div>
-              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/services')}>Batal</CButton><CButton color="primary" size="sm" type="submit" disabled={saving || !serviceTypes.length || !units.length || !outlets.some((outlet) => outlet.isActive)}>{saving ? 'Menyimpan...' : 'Simpan'}</CButton></div>
+              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/services')}>Batal</CButton><CButton color="primary" size="sm" type="submit" disabled={saving || !serviceTypes.length || !units.length || !outlets.length}>{saving ? 'Menyimpan...' : 'Simpan'}</CButton></div>
             </CForm>
           )}
         </CCardBody>
