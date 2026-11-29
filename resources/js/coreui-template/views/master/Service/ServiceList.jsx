@@ -68,10 +68,10 @@ const ServiceList = () => {
 
   useEffect(() => {
     let active = true
-    getDeduped('/service-types?isActive=1&per_page=100')
+    getDeduped('/services/form-options')
       .then((response) => {
         if (!active) return
-        const types = response.data?.data || []
+        const types = response.data?.data?.serviceTypes || []
         setServiceTypes(types)
         if (activeType !== 'Semua' && !types.some((type) => type.name === activeType)) {
           setActiveType('Semua')
