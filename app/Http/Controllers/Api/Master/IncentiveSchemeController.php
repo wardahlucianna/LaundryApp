@@ -151,7 +151,7 @@ class IncentiveSchemeController extends Controller
                 $aEnd = $rate['endDate'] ?? '9999-12-31';
                 $bEnd = $other['endDate'] ?? '9999-12-31';
                 if ($rate['startDate'] <= $bEnd && $other['startDate'] <= $aEnd) {
-                    throw ValidationException::withMessages(['details' => 'Periode tarif untuk jenis layanan dan tahapan yang sama tidak boleh tumpang tindih.']);
+                    throw ValidationException::withMessages(['details' => 'Periode tarif untuk layanan dan tahapan yang sama tidak boleh tumpang tindih.']);
                 }
             }
         }
