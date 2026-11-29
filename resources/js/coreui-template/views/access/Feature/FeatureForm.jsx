@@ -134,18 +134,30 @@ const FeatureFormPage = () => {
 
         const loadedFeature = featurePayload?.data?.data || featurePayload?.data || featurePayload || null
 
-        // Show the currently selected group from the feature relation without
-        // fetching the entire group catalog until the dropdown is opened.
-        setGroups(loadedFeature?.group ? [loadedFeature.group] : [])
+        setGroups([])
         setGroupsLoaded(false)
         setFeature(loadedFeature)
 
-        const selectedGroupId = String(
-          loadedFeature?.groupFeatureId ??
-            loadedFeature?.group?.groupFeatureId ??
-            loadedFeature?.group?.groupId ??
-            '',
-        )
+        const selectedGroupId = String(loadedFeature?.groupFeatureId ?? '')
+
+        // Detail API no longer embeds the group relation. Load the selected
+        // group label from the lightweight options endpoint for edit forms.
+        if (id && selectedGroupId) {
+          const optionsPath = `/permission-groups/options?selectedId=${encodeURIComponent(selectedGroupId)}`
+          try {
+            const groupPayload = await request(optionsPath)
+            const rows = groupPayload?.data?.data ?? groupPayload?.data ?? groupPayload
+            const groupRows = Array.isArray(rows)
+              ? rows
+              : rows && typeof rows === 'object'
+                ? [rows]
+                : []
+            setGroups(groupRows)
+            setGroupsLoaded(true)
+          } catch {
+            // Keep the form usable; the dropdown can retry loading options.
+          }
+        }
 
         setValues({
           groupFeatureId: selectedGroupId,
