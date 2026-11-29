@@ -1,0 +1,45 @@
+<?php
+
+namespace App\\Models\\Master;
+
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Support\\Str;
+
+class Service extends Model
+{
+    protected $table = 'services';
+    const CREATED_AT = 'createdAt';
+    const UPDATED_AT = 'updatedAt';
+    protected $primaryKey = 'serviceId';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'serviceTypeId', 'unitId', 'name', 'duration', 'durationUnit', 'isActive',
+    ];
+
+    protected $casts = [
+        'duration' => 'integer',
+        'isActive' => 'boolean',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(fn (Service $service) => $service->serviceId ??= (string) Str::uuid());
+    }
+
+    public function serviceType()
+    {
+        return $this->belongsTo(ServiceType::class, 'serviceTypeId', 'serviceTypeId');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unitId', 'unitId');
+    }
+
+    public function outletPrices()
+    {
+        return $this->hasMany(ServiceOutletPrice::class, 'serviceId', 'serviceId');
+    }
+}
