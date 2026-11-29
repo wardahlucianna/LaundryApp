@@ -27,6 +27,18 @@ class PermissionFeature extends Model
         static::updating(function (PermissionFeature $feature) {
             $feature->updateBy = auth()->id();
         });
+
+        static::created(function (PermissionFeature $feature) {
+            $updatedAt = $feature->getUpdatedAtColumn();
+
+            $feature->getConnection()
+                ->table($feature->getTable())
+                ->where($feature->getKeyName(), $feature->getKey())
+                ->update([$updatedAt => null]);
+
+            $feature->setAttribute($updatedAt, null);
+            $feature->syncOriginal();
+        });
     }
 
     public function group()
