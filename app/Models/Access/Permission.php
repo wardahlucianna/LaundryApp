@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Models\\Access;
+namespace App\Models\Access;
 
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Support\\Str;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Permission extends Model
 {
