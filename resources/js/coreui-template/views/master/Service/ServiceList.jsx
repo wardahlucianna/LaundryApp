@@ -33,6 +33,7 @@ const ServiceList = () => {
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 })
   const [notice, setNotice] = useState(location.state?.notice || '')
   const [detailService, setDetailService] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -116,6 +117,19 @@ const ServiceList = () => {
     setPage(1)
   }
 
+  const openDetail = async (row) => {
+    setDetailService(null)
+    setDetailLoading(true)
+    try {
+      const response = await apiClient.get(`/services/${row.serviceId}`)
+      setDetailService(response.data?.data || null)
+    } catch (detailError) {
+      setError(detailError.response?.data?.message || 'Gagal memuat detail layanan.')
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
   const confirmDelete = async () => {
     if (!deleteTarget || deleting) return
     setDeleting(true)
@@ -146,7 +160,7 @@ const ServiceList = () => {
       key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center',
       render: (row) => (
         <div className="table-actions d-inline-flex gap-2">
-          <CButton color="info" variant="outline" size="sm" onClick={() => setDetailService(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <CButton color="info" variant="outline" size="sm" onClick={() => openDetail(row)} title="Detail layanan" aria-label={`Detail ${row.name}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />
             </svg></CButton>
           <CButton color="primary" variant="outline" size="sm" onClick={() => navigate(`/services/form/${row.serviceId}`)} title="Ubah layanan" aria-label={`Ubah ${row.name}`}><CIcon icon={cilPencil} /></CButton>
@@ -198,7 +212,7 @@ const ServiceList = () => {
       <CModal visible={Boolean(detailService)} onClose={() => setDetailService(null)} alignment="center" size="lg">
         <CModalHeader><CModalTitle>Detail Layanan</CModalTitle></CModalHeader>
         <CModalBody>
-          {detailService && <div className="d-flex flex-column gap-4">
+          {detailLoading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" />Memuat detail layanan...</div> : detailService && <div className="d-flex flex-column gap-4">
             <CRow className="g-3">
               <CCol xs={12} md={6}><div className="small text-body-secondary mb-1">Nama Layanan</div><div className="fw-semibold">{detailService.name}</div></CCol>
               <CCol xs={12} md={6}><div className="small text-body-secondary mb-1">Jenis Layanan</div><div className="fw-semibold">{detailService.serviceType?.name || '-'}</div></CCol>
