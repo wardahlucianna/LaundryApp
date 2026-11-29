@@ -849,3 +849,20 @@ main {
   border-color: #D5DFEB;
   box-shadow: 0 7px 24px rgba(25, 47, 77, .075);
 }
+
+
+/* Match the Role form card to the refined Role list appearance */
+.role-form-page .role-panel {
+  border: 1px solid #D4DFEC;
+  box-shadow: 0 8px 26px rgba(35, 58, 87, .085);
+}
+
+.role-form-page .role-panel > .card-header {
+  background: #EAF1F8;
+  border-bottom: 1px solid #D4DFEC;
+  color: #192F4D;
+}
+
+.role-form-page .role-panel > .card-body {
+  background: #FFFFFF;
+}
