@@ -8,8 +8,7 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
-const emptyRate = () => ({ serviceId: '', processStageId: '', amount: '', startDate: today(), endDate: '', isNew: true })
-const initialValues = () => ({ name: '', description: '', isActive: true, details: [emptyRate()] })
+const initialValues = () => ({ name: '', description: '', isActive: true, details: [], rateGroups: [] })
 
 const IncentiveSchemeForm = () => {
   const { id } = useParams()
@@ -52,6 +51,7 @@ const IncentiveSchemeForm = () => {
               endDate: rate.endDate || '',
               isNew: false,
             })),
+            rateGroups: [],
           })
         } else {
           setValues(initialValues())
@@ -69,14 +69,45 @@ const IncentiveSchemeForm = () => {
   }, [id])
 
   const change = (key, value) => setValues(current => ({ ...current, [key]: value }))
-  const changeRate = (index, key, value) => setValues(current => ({
+  const addRateGroup = () => setValues(current => ({
     ...current,
-    details: current.details.map((rate, i) => i === index
-      ? { ...rate, [key]: value, ...(key === 'serviceId' ? { processStageId: '' } : {}) }
-      : rate),
+    rateGroups: [...current.rateGroups, { groupId: `${Date.now()}-${Math.random()}`, serviceId: '', startDate: today(), endDate: '', rates: [] }],
   }))
-  const addRate = () => setValues(current => ({ ...current, details: [...current.details, emptyRate()] }))
-  const removeNewRate = index => setValues(current => ({ ...current, details: current.details.filter((rate, i) => i !== index || !rate.isNew) }))
+  const changeGroupService = (groupId, serviceId) => {
+    const service = options.services.find(item => item.serviceId === serviceId)
+    setValues(current => ({
+      ...current,
+      rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+        ...group,
+        serviceId,
+        rates: (service?.processStages || []).map(stage => ({
+          serviceId,
+          processStageId: stage.processStageId,
+          processStageName: stage.name,
+          amount: '',
+          startDate: group.startDate || today(),
+          endDate: group.endDate || '',
+          isNew: true,
+        })),
+      } : group),
+    }))
+  }
+  const changeGroupField = (groupId, key, value) => setValues(current => ({
+    ...current,
+    rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+      ...group,
+      [key]: value,
+      rates: group.rates.map(rate => ({ ...rate, [key]: value })),
+    } : group),
+  }))
+  const changeGroupRate = (groupId, processStageId, amount) => setValues(current => ({
+    ...current,
+    rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+      ...group,
+      rates: group.rates.map(rate => rate.processStageId === processStageId ? { ...rate, amount } : rate),
+    } : group),
+  }))
+  const removeRateGroup = groupId => setValues(current => ({ ...current, rateGroups: current.rateGroups.filter(group => group.groupId !== groupId) }))
 
   const save = async event => {
     event.preventDefault()
@@ -87,9 +118,10 @@ const IncentiveSchemeForm = () => {
         name: values.name.trim(),
         description: values.description.trim() || null,
         isActive: Boolean(values.isActive),
-        details: values.details
-          .filter(rate => Boolean(rate.serviceId))
-          .map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
+        details: [
+          ...values.details.filter(rate => Boolean(rate.serviceId)),
+          ...values.rateGroups.flatMap(group => group.rates),
+        ].map(({ isNew, incentiveSchemeDetailId, serviceName, serviceTypeName, processStageName, unitName, unitSymbol, ...rate }) => ({ ...rate, amount: Number(rate.amount), endDate: rate.endDate || null })),
       }
       await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       navigate('/incentive-schemes', { state: { notice: id ? 'Skema insentif berhasil diperbarui.' : 'Skema insentif berhasil ditambahkan.' } })
@@ -130,64 +162,95 @@ const IncentiveSchemeForm = () => {
               </div>
               <hr className="my-4" />
               <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                <div><div className="fw-semibold">Daftar Tarif Insentif</div><div className="small text-body-secondary">Tarif ditentukan berdasarkan kombinasi layanan dan tahapan proses. Nominal dihitung per satuan layanan; satuannya otomatis mengikuti Master Layanan. Periode berlaku diatur pada setiap tarif.</div></div>
-                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRate} disabled={saving}>Tambah Tarif</CButton>
+                <div>
+                  <div className="fw-semibold">Daftar Tarif Insentif</div>
+                  <div className="small text-body-secondary">Pilih layanan untuk menampilkan seluruh tahapan prosesnya. Kamu cukup mengisi nominal insentif pada setiap tahapan. Satuan mengikuti layanan.</div>
+                </div>
+                <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Layanan</CButton>
               </div>
-              {values.details.map((rate, index) => (
-                <CCard key={rate.incentiveSchemeDetailId || `new-${index}`} className="border mb-3">
-                  <CCardHeader className="d-flex justify-content-between align-items-center py-2"><strong className="small">Tarif {index + 1}{!rate.isNew && <span className="text-body-secondary fw-normal ms-2">{rate.serviceId ? 'Riwayat tersimpan' : 'Tarif lama belum terhubung ke layanan'}</span>}</strong>{rate.isNew && values.details.length > 1 && <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeNewRate(index)} disabled={saving}>Hapus Baris</CButton>}</CCardHeader>
-                  <CCardBody>
-                    <CRow className="g-3">
-                      <CCol xs={12} md={4}>
-                        {rate.isNew ? (
+
+              {values.details.length > 0 && (
+                <div className="mb-4">
+                  <div className="small fw-semibold text-body-secondary mb-2">Tarif Tersimpan / Riwayat</div>
+                  {values.details.map((rate, index) => (
+                    <CCard key={rate.incentiveSchemeDetailId || `history-${index}`} className="border mb-2">
+                      <CCardBody className="py-2">
+                        <div className="d-flex flex-wrap justify-content-between gap-2">
+                          <div>
+                            <div className="fw-semibold">{rate.serviceName || rate.serviceTypeName || 'Layanan lama belum dipetakan'} — {rate.processStageName || 'Tahapan tidak ditemukan'}</div>
+                            <div className="small text-body-secondary">{rate.startDate || '-'} s.d. {rate.endDate || 'Tidak dibatasi'} · {rate.unitSymbol || rate.calculationUnit || '-'}</div>
+                          </div>
+                          <div className="fw-semibold">Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</div>
+                        </div>
+                      </CCardBody>
+                    </CCard>
+                  ))}
+                </div>
+              )}
+
+              {values.rateGroups.map((group, groupIndex) => {
+                const service = options.services.find(item => item.serviceId === group.serviceId)
+                return (
+                  <CCard key={group.groupId} className="border mb-3">
+                    <CCardHeader className="d-flex justify-content-between align-items-center py-2">
+                      <strong className="small">Layanan {groupIndex + 1}{service ? ` — ${service.name}` : ''}</strong>
+                      <CButton color="danger" variant="ghost" size="sm" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Hapus</CButton>
+                    </CCardHeader>
+                    <CCardBody>
+                      <CRow className="g-3 mb-3">
+                        <CCol xs={12} md={6}>
                           <CFormSelect
                             label={<span>Layanan <span className="text-danger">*</span></span>}
-                            value={rate.serviceId}
-                            onChange={e => changeRate(index, 'serviceId', e.target.value)}
-                            options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(x => ({ label: x.name, value: x.serviceId }))]}
+                            value={group.serviceId}
+                            onChange={e => changeGroupService(group.groupId, e.target.value)}
+                            options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(item => ({ label: item.name, value: item.serviceId }))]}
                             required
                             disabled={saving}
                           />
-                        ) : (
-                          <CFormInput
-                            label="Layanan"
-                            value={rate.serviceName || (rate.serviceTypeName ? `${rate.serviceTypeName} (belum dipetakan)` : 'Layanan belum dipetakan')}
-                            disabled
-                          />
-                        )}
-                      </CCol>
-                      <CCol xs={12} md={4}>
-                        {rate.isNew ? (
-                          <CFormSelect
-                            label={<span>Tahapan Proses <span className="text-danger">*</span></span>}
-                            value={rate.processStageId}
-                            onChange={e => changeRate(index, 'processStageId', e.target.value)}
-                            options={[
-                              { label: rate.serviceId ? 'Pilih tahapan proses' : 'Pilih layanan terlebih dahulu', value: '' },
-                              ...(options.services.find(x => x.serviceId === rate.serviceId)?.processStages || [])
-                                .map(stage => ({ label: stage.name, value: stage.processStageId })),
-                            ]}
-                            required
-                            disabled={saving || !rate.serviceId}
-                          />
-                        ) : (
-                          <CFormInput label="Tahapan Proses" value={rate.processStageName || 'Tahapan tidak ditemukan'} disabled />
-                        )}
-                      </CCol>
-                      <CCol xs={12} md={2}>
-                        <label className="form-label">Satuan Hitung</label>
-                        <div className="form-control bg-body-tertiary">
-                          {rate.unitSymbol || options.services.find(x => x.serviceId === rate.serviceId)?.unit?.symbol || 'Mengikuti layanan'}
-                        </div>
-                      </CCol>
-                      <CCol xs={12} md={2}><CFormInput type="number" min="0" step="0.01" label={<span>Insentif per Satuan (Rp) <span className="text-danger">*</span></span>} placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeRate(index, 'amount', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
-                      <CCol xs={12} md={6}><CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={rate.startDate} onChange={e => changeRate(index, 'startDate', e.target.value)} required disabled={saving || !rate.isNew} /></CCol>
-                      <CCol xs={12} md={6}><CFormInput type="date" label="Akhir Berlaku (Opsional)" value={rate.endDate} min={rate.startDate} onChange={e => changeRate(index, 'endDate', e.target.value)} disabled={saving || !rate.isNew} /></CCol>
-                    </CRow>
-                    {!rate.isNew && <div className="small text-body-secondary mt-2">Tarif yang sudah tersimpan dipertahankan sebagai riwayat. Untuk tarif baru, gunakan tombol Tambah Tarif.</div>}
-                  </CCardBody>
-                </CCard>
-              ))}
+                        </CCol>
+                        <CCol xs={12} md={3}>
+                          <CFormInput type="date" label={<span>Mulai Berlaku <span className="text-danger">*</span></span>} value={group.startDate} onChange={e => changeGroupField(group.groupId, 'startDate', e.target.value)} required disabled={saving || !group.serviceId} />
+                        </CCol>
+                        <CCol xs={12} md={3}>
+                          <CFormInput type="date" label="Akhir Berlaku (Opsional)" value={group.endDate} min={group.startDate} onChange={e => changeGroupField(group.groupId, 'endDate', e.target.value)} disabled={saving || !group.serviceId} />
+                        </CCol>
+                      </CRow>
+
+                      {!group.serviceId ? (
+                        <div className="small text-body-secondary py-2">Pilih layanan untuk menampilkan daftar tahapan proses.</div>
+                      ) : group.rates.length === 0 ? (
+                        <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
+                      ) : (
+                        <>
+                          <div className="small fw-semibold mb-2">Tahapan Proses</div>
+                          <div className="table-responsive">
+                            <table className="table table-sm align-middle mb-0">
+                              <thead>
+                                <tr>
+                                  <th>Tahapan Proses</th>
+                                  <th style={{ width: '150px' }}>Satuan</th>
+                                  <th style={{ width: '260px' }}>Nominal Insentif (Rp)</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {group.rates.map(rate => (
+                                  <tr key={rate.processStageId}>
+                                    <td className="fw-medium">{rate.processStageName}</td>
+                                    <td>{service?.unit?.symbol || '-'}</td>
+                                    <td>
+                                      <CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required disabled={saving} />
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
+                      )}
+                    </CCardBody>
+                  </CCard>
+                )
+              })}
               <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                 <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>Batal</CButton>
                 <CButton color="primary" size="sm" type="submit" disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan'}</CButton>
