@@ -4,7 +4,7 @@ import { CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient, { getDeduped } from '../../../../services/api'
 
-const initialValues = { name: '', serviceTypeId: '', unitId: '', minimumOrder: '1', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
+const initialValues = { name: '', serviceTypeId: '', unitId: '', hasMinimumOrder: true, minimumOrder: '1', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
 const formatRupiah = (value) => value === '' || value === undefined ? '' : new Intl.NumberFormat('id-ID').format(Number(value))
 
 const ServiceForm = () => {
@@ -85,6 +85,7 @@ const ServiceForm = () => {
           name: service?.name || '',
           serviceTypeId: selectedType,
           unitId: service?.unitId || '',
+          hasMinimumOrder: service ? Boolean(service.hasMinimumOrder ?? true) : true,
           minimumOrder: String(service?.minimumOrder ?? 1),
           duration: String(service?.duration || 1),
           durationUnit: service?.durationUnit || 'Hari',
@@ -152,7 +153,7 @@ const ServiceForm = () => {
     event.preventDefault()
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
     if (!values.unitId) { setError('Silakan pilih satuan layanan.'); return }
-    if (!values.minimumOrder || Number(values.minimumOrder) < 0.01) { setError('Minimal order harus lebih dari 0.'); return }
+    if (values.hasMinimumOrder && (!values.minimumOrder || Number(values.minimumOrder) < 0.01)) { setError('Minimal order harus lebih dari 0.'); return }
     const activeOutlets = outlets.filter((outlet) => outlet.isActive)
     if (!activeOutlets.length) { setError('Belum ada outlet aktif pada Master Outlet.'); return }
     if (activeOutlets.some((outlet) => !values.prices[outlet.outletId] || Number(values.prices[outlet.outletId]) <= 0)) {
@@ -164,7 +165,8 @@ const ServiceForm = () => {
       name: values.name.trim(),
       serviceTypeId: values.serviceTypeId,
       unitId: values.unitId,
-      minimumOrder: Number(values.minimumOrder),
+      hasMinimumOrder: Boolean(values.hasMinimumOrder),
+      minimumOrder: values.hasMinimumOrder ? Number(values.minimumOrder) : 1,
       duration: Number(values.duration),
       durationUnit: values.durationUnit,
       isActive: Boolean(values.isActive),
@@ -281,17 +283,23 @@ const ServiceForm = () => {
                     {!units.length && <div className="form-text text-warning">Belum ada satuan aktif pada Master Satuan.</div>}
                   </CCol>
                   <CCol xs={12} md={6}>
-                    <CFormInput
-                      label={<span>Minimal Order <span className="text-danger">*</span></span>}
-                      type="number"
-                      min="0.01"
-                      step="0.01"
-                      placeholder="Contoh: 3"
-                      value={values.minimumOrder}
-                      onChange={change('minimumOrder')}
-                      required
-                    />
-                    <div className="form-text">Jumlah minimum pesanan dalam satuan layanan yang dipilih.</div>
+                    <div className="form-check mb-2">
+                      <input className="form-check-input" type="checkbox" id="hasMinimumOrder" checked={Boolean(values.hasMinimumOrder)} onChange={change('hasMinimumOrder')} disabled={saving} />
+                      <label className="form-check-label fw-semibold" htmlFor="hasMinimumOrder">Terapkan Minimal Order</label>
+                    </div>
+                    {values.hasMinimumOrder && <>
+                      <CFormInput
+                        label={<span>Minimal Order <span className="text-danger">*</span></span>}
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Contoh: 3"
+                        value={values.minimumOrder}
+                        onChange={change('minimumOrder')}
+                        required
+                      />
+                      <div className="form-text">Jumlah minimum pesanan dalam satuan layanan yang dipilih.</div>
+                    </>}
                   </CCol>
                   <CCol xs={12} md={6}>
                     <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
