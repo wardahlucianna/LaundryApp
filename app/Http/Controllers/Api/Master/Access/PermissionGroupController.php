@@ -60,8 +60,9 @@ class PermissionGroupController extends Controller
     public function show(PermissionGroup $permissionGroup)
     {
         $group = $permissionGroup->fresh();
+        $group->loadCount('features');
 
-        // Only fields needed to populate the edit group form.
+        // Fields used by the edit form and group detail view.
         return response()->json([
             'data' => [
                 'groupFeatureId' => $group->groupFeatureId,
@@ -69,6 +70,7 @@ class PermissionGroupController extends Controller
                 'icon' => $group->icon,
                 'ordering' => $group->ordering,
                 'isActive' => $group->isActive,
+                'features_count' => $group->features_count,
             ],
         ]);
     }
@@ -81,7 +83,9 @@ class PermissionGroupController extends Controller
             'ordering' => ['required', 'integer', 'min:1'],
             'isActive' => ['sometimes', 'boolean'],
         ]);
-        return response()->json(['data' => PermissionGroup::create($data)], 201);
+        PermissionGroup::create($data);
+
+        return response()->json(['message' => 'Kelompok fitur berhasil ditambahkan.'], 201);
     }
 
     public function update(Request $request, PermissionGroup $permissionGroup)
@@ -93,7 +97,8 @@ class PermissionGroupController extends Controller
             'isActive' => ['sometimes', 'boolean'],
         ]);
         $permissionGroup->update($data);
-        return response()->json(['data' => $permissionGroup->fresh()]);
+
+        return response()->json(['message' => 'Kelompok fitur berhasil diperbarui.']);
     }
 
     public function destroy(PermissionGroup $permissionGroup)

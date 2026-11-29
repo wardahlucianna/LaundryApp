@@ -43,8 +43,6 @@ class PermissionFeatureController extends Controller
             'last_page' => $paginator->lastPage(),
             'per_page' => $paginator->perPage(),
             'total' => $paginator->total(),
-            'from' => $paginator->firstItem(),
-            'to' => $paginator->lastItem(),
         ]);
     }
 
@@ -78,7 +76,9 @@ class PermissionFeatureController extends Controller
             'menuType' => ['required', Rule::in(['sidebar', 'topbar'])],
             'isActive' => ['sometimes', 'boolean'],
         ]);
-        return response()->json(['data' => PermissionFeature::create($data)], 201);
+        PermissionFeature::create($data);
+
+        return response()->json(['message' => 'Fitur berhasil ditambahkan.'], 201);
     }
 
     public function update(Request $request, PermissionFeature $permissionFeature)
@@ -92,7 +92,8 @@ class PermissionFeatureController extends Controller
             'isActive' => ['sometimes', 'boolean'],
         ]);
         $permissionFeature->update($data);
-        return response()->json(['data' => $permissionFeature->fresh('group')]);
+
+        return response()->json(['message' => 'Fitur berhasil diperbarui.']);
     }
 
     public function destroy(PermissionFeature $permissionFeature)
@@ -101,7 +102,6 @@ class PermissionFeatureController extends Controller
         if ($roleCount > 0) {
             return response()->json([
                 'message' => "Fitur tidak dapat dihapus karena masih terhubung dengan {$roleCount} role permission. Lepaskan relasi fitur dari role terlebih dahulu.",
-                'related_roles_count' => $roleCount,
             ], 409);
         }
         $permissionFeature->delete();
