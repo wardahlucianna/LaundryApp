@@ -159,6 +159,16 @@ class IncentiveSchemeController extends Controller
                 if ($this->isPeriodUsed($existing->incentivePeriodId)) {
                     throw ValidationException::withMessages(['periods' => 'Periode ini sudah digunakan dalam transaksi sehingga tidak dapat dikoreksi. Tambahkan periode tarif baru.']);
                 }
+                $newEnd = $periodData['endDate'] ?? '9999-12-31';
+                $overlap = $scheme->periods()
+                    ->where('incentivePeriodId', '!=', $existing->incentivePeriodId)
+                    ->whereDate('startDate', '<=', $newEnd)
+                    ->where(function ($query) use ($periodData) {
+                        $query->whereNull('endDate')->orWhereDate('endDate', '>=', $periodData['startDate']);
+                    })->exists();
+                if ($overlap) {
+                    throw ValidationException::withMessages(['periods' => 'Periode tarif tidak boleh tumpang tindih dengan periode lain.']);
+                }
                 $existing->update([
                     'startDate' => $periodData['startDate'],
                     'endDate' => $periodData['endDate'] ?? null,
