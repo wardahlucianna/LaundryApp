@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('services', function (Blueprint $table) {
-            $table->decimal('minimumOrder', 10, 2)->default(1.00)->after('name');
+            $table->unsignedInteger('minimumOrder')->default(1)->after('name');
         });
     }
 
