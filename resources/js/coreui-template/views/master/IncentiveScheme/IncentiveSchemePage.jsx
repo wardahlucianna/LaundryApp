@@ -94,7 +94,7 @@ const IncentiveSchemePage = () => {
     if (!window.confirm(`Hapus skema "${row.name}" beserta seluruh riwayat tarifnya?`)) return
     try {
       await apiClient.delete(`/incentive-schemes/${row.incentiveSchemeId}`)
-      setNotice('Skema insentif berhasil dihapus.')
+      setNotice('Skema insentif berhasil dinonaktifkan.')
       await load()
     } catch (e) {
       setError(e.response?.data?.message || 'Gagal menghapus skema insentif.')
@@ -169,7 +169,7 @@ const IncentiveSchemePage = () => {
                   <CTableDataCell className="fw-semibold">{row.name}</CTableDataCell>
                   <CTableDataCell>{row.details_count} tarif</CTableDataCell>
                   <CTableDataCell><CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge></CTableDataCell>
-                  <CTableDataCell className="text-center"><div className="d-inline-flex gap-2"><CButton size="sm" color="primary" variant="outline" onClick={() => edit(row.incentiveSchemeId)}>Ubah</CButton><CButton size="sm" color="danger" variant="outline" onClick={() => remove(row)}>Hapus</CButton></div></CTableDataCell>
+                  <CTableDataCell className="text-center"><div className="d-inline-flex gap-2"><CButton size="sm" color="primary" variant="outline" onClick={() => edit(row.incentiveSchemeId)}>Ubah</CButton><CButton size="sm" color="danger" variant="outline" onClick={() => remove(row)}>Nonaktifkan</CButton></div></CTableDataCell>
                 </CTableRow>) : <CTableRow><CTableDataCell colSpan={4} className="text-center text-body-secondary py-4">Belum ada skema insentif.</CTableDataCell></CTableRow>}
               </CTableBody>
             </CTable>
