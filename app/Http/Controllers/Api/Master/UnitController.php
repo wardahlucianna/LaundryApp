@@ -11,7 +11,7 @@ class UnitController extends Controller
     public function options()
     {
         $units = Unit::query()
-            ->select(['unitId', 'name', 'symbol', 'isActive'])
+            ->select(['unitId', 'name', 'symbol'])
             ->where('isActive', true)
             ->orderBy('name')
             ->get()
@@ -19,7 +19,6 @@ class UnitController extends Controller
                 'unitId' => $item->unitId,
                 'name' => $item->name,
                 'symbol' => $item->symbol,
-                'isActive' => (bool) $item->isActive,
             ])
             ->values();
 
