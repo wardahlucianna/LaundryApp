@@ -22,6 +22,10 @@ return new class extends Migration
                 );
             });
         }
+
+        Schema::table('incentiveSchemeDetails', function (Blueprint $table) {
+            $table->string('calculationUnit', 20)->change();
+        });
     }
 
     public function down(): void
