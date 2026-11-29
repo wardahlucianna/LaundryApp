@@ -16,7 +16,7 @@ const ServiceForm = () => {
   const [outlets, setOutlets] = useState([])
   const [units, setUnits] = useState([])
   const [processStages, setProcessStages] = useState([])
-  const [serviceTypeDropdownOpen, setServiceTypeDropdownOpen] = useState(!id)
+  const [serviceTypeDropdownOpen, setServiceTypeDropdownOpen] = useState(false)
   const [serviceTypeSearch, setServiceTypeSearch] = useState('')
   const [unitDropdownOpen, setUnitDropdownOpen] = useState(false)
   const [unitSearch, setUnitSearch] = useState('')
