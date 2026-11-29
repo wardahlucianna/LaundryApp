@@ -122,8 +122,11 @@ const ServiceList = () => {
       await apiClient.delete(`/services/${deleteTarget.serviceId}`)
       setNotice(`Layanan "${deleteTarget.name}" berhasil dihapus.`)
       setDeleteTarget(null)
-      setPage(1)
-      await loadServices()
+      if (page === 1) {
+        await loadServices()
+      } else {
+        setPage(1)
+      }
     } catch (deleteError) {
       setError(deleteError.response?.data?.message || 'Gagal menghapus layanan.')
     } finally {
