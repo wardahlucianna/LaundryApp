@@ -19,7 +19,14 @@ class Role extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (Role $role) => $role->roleId ??= (string) Str::uuid());
+        static::creating(function (Role $role) {
+            $role->roleId ??= (string) Str::uuid();
+            $role->createBy ??= auth()->id();
+        });
+
+        static::updating(function (Role $role) {
+            $role->updateBy = auth()->id();
+        });
     }
 
     public function features()
