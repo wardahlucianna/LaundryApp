@@ -330,8 +330,9 @@ const PosisiFormPage = () => {
         <CCardHeader
           className="d-flex align-items-center py-3"
           style={{
-            backgroundColor: 'var(--cui-tertiary-bg)',
-            borderBottom: '1px solid var(--cui-border-color)',
+            backgroundColor: '#EAF1F8',
+            borderBottom: '1px solid #D4DFEC',
+            color: '#192F4D',
           }}
         >
           <strong className="fs-5">
