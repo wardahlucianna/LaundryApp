@@ -13,7 +13,7 @@ class PermissionFeatureController extends Controller
     {
         // Daftar fitur hanya mengirim field yang dipakai tabel FE.
         $query = PermissionFeature::query()
-            ->select(['featureId', 'groupFeatureId', 'name', 'path', 'ordering', 'menuType', 'isActive'])
+            ->select(['featureId', 'groupFeatureId', 'name', 'path', 'menuType', 'isActive'])
             ->with(['group' => fn ($groupQuery) => $groupQuery->select(['groupFeatureId', 'name'])])
             ->withCount('roles')
             ->orderBy('ordering')
@@ -32,7 +32,6 @@ class PermissionFeatureController extends Controller
             'data' => $paginator->getCollection()->map(fn ($feature) => [
                 'featureId' => $feature->featureId,
                 'name' => $feature->name,
-                'ordering' => $feature->ordering,
                 'group' => $feature->group ? ['name' => $feature->group->name] : null,
                 'path' => $feature->path,
                 'menuType' => $feature->menuType,
