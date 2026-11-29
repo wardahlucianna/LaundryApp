@@ -109,7 +109,7 @@ class ServiceController extends Controller
     private function syncPrices(Service $service, array $prices): void
     {
         $submittedIds = collect($prices)->pluck('outletId')->all();
-        $service->outletPrices()->whereNotIn('outletId', $submittedIds)->delete();
+        $service->outletPrices()\n            ->whereHas('outlet', fn ($query) => $query->where('isActive', true))\n            ->whereNotIn('outletId', $submittedIds)\n            ->delete();
 
         foreach ($prices as $price) {
             ServiceOutletPrice::updateOrCreate(
