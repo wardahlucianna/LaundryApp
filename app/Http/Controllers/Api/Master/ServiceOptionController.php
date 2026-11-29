@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\Master;
+namespace App\Http\Controllers\Api\Master;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Master\\Service;
+use App\Http\Controllers\Controller;
+use App\Models\Master\Service;
 
 class ServiceOptionController extends Controller
 {
