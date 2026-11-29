@@ -20,7 +20,14 @@ class ServiceOutletPrice extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (ServiceOutletPrice $price) => $price->serviceOutletPriceId ??= (string) Str::uuid());
+        static::creating(function (ServiceOutletPrice $price) {
+            $price->serviceOutletPriceId ??= (string) Str::uuid();
+            $price->createBy ??= auth()->id();
+        });
+
+        static::updating(function (ServiceOutletPrice $price) {
+            $price->updateBy = auth()->id();
+        });
     }
 
     public function outlet()
