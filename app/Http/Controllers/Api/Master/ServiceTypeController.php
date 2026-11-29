@@ -12,7 +12,7 @@ class ServiceTypeController extends Controller
     public function options()
     {
         $serviceTypes = ServiceType::query()
-            ->select(['serviceTypeId', 'name', 'icon', 'isActive'])
+            ->select(['serviceTypeId', 'name', 'icon'])
             ->where('isActive', true)
             ->orderBy('name')
             ->get()
@@ -20,7 +20,6 @@ class ServiceTypeController extends Controller
                 'serviceTypeId' => $item->serviceTypeId,
                 'name' => $item->name,
                 'icon' => $item->icon,
-                'isActive' => (bool) $item->isActive,
             ])
             ->values();
 
