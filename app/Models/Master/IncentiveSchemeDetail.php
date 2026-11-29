@@ -15,7 +15,7 @@ class IncentiveSchemeDetail extends Model
     const UPDATED_AT = 'updatedAt';
 
     protected $fillable = [
-        'incentiveSchemeId', 'serviceTypeId', 'processStageId',
+        'incentiveSchemeId', 'serviceId', 'serviceTypeId', 'processStageId',
         'calculationUnit', 'amount', 'startDate', 'endDate',
     ];
 
@@ -28,6 +28,11 @@ class IncentiveSchemeDetail extends Model
     protected static function booted(): void
     {
         static::creating(fn (IncentiveSchemeDetail $detail) => $detail->incentiveSchemeDetailId ??= (string) Str::uuid());
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class, 'serviceId', 'serviceId');
     }
 
     public function serviceType()
