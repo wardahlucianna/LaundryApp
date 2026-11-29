@@ -153,7 +153,7 @@ const ServiceForm = () => {
     event.preventDefault()
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
     if (!values.unitId) { setError('Silakan pilih satuan layanan.'); return }
-    if (values.hasMinimumOrder && (!values.minimumOrder || Number(values.minimumOrder) < 0.01)) { setError('Minimal order harus lebih dari 0.'); return }
+    if (values.hasMinimumOrder && (!values.minimumOrder || !Number.isInteger(Number(values.minimumOrder)) || Number(values.minimumOrder) < 1)) { setError('Minimal order harus berupa bilangan bulat minimal 1.'); return }
     const activeOutlets = outlets.filter((outlet) => outlet.isActive)
     if (!activeOutlets.length) { setError('Belum ada outlet aktif pada Master Outlet.'); return }
     if (activeOutlets.some((outlet) => !values.prices[outlet.outletId] || Number(values.prices[outlet.outletId]) <= 0)) {
@@ -166,7 +166,7 @@ const ServiceForm = () => {
       serviceTypeId: values.serviceTypeId,
       unitId: values.unitId,
       hasMinimumOrder: Boolean(values.hasMinimumOrder),
-      minimumOrder: values.hasMinimumOrder ? Number(values.minimumOrder) : 1,
+      minimumOrder: values.hasMinimumOrder ? parseInt(values.minimumOrder, 10) : 1,
       duration: Number(values.duration),
       durationUnit: values.durationUnit,
       isActive: Boolean(values.isActive),
@@ -295,8 +295,8 @@ const ServiceForm = () => {
                       <CFormInput
                         label={<span>Minimal Order <span className="text-danger">*</span></span>}
                         type="number"
-                        min="0.01"
-                        step="0.01"
+                        min="1"
+                        step="1"
                         placeholder="Contoh: 3"
                         value={values.minimumOrder}
                         onChange={change('minimumOrder')}
