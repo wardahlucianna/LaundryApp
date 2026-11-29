@@ -26,7 +26,7 @@ const IncentiveSchemeForm = () => {
     const load = async () => {
       setLoading(true)
       try {
-        const requests = [apiClient.get('/services?isActive=1&per_page=100', { signal: controller.signal })]
+        const requests = [apiClient.get('/services/incentive-options', { signal: controller.signal })]
         if (id) requests.push(apiClient.get(`/incentive-schemes/${id}`, { signal: controller.signal }))
         const results = await Promise.all(requests)
         if (!active) return
@@ -165,7 +165,6 @@ const IncentiveSchemeForm = () => {
                             options={[
                               { label: rate.serviceId ? 'Pilih tahapan proses' : 'Pilih layanan terlebih dahulu', value: '' },
                               ...(options.services.find(x => x.serviceId === rate.serviceId)?.processStages || [])
-                                .filter(stage => stage.isActive)
                                 .map(stage => ({ label: stage.name, value: stage.processStageId })),
                             ]}
                             required
