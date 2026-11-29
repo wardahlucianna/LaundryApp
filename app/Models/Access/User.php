@@ -32,7 +32,14 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-        static::creating(fn (User $user) => $user->userId ??= (string) Str::uuid());
+        static::creating(function (User $user) {
+            $user->userId ??= (string) Str::uuid();
+            $user->createBy ??= auth()->id();
+        });
+
+        static::updating(function (User $user) {
+            $user->updateBy = auth()->id();
+        });
     }
 
     public function role()
