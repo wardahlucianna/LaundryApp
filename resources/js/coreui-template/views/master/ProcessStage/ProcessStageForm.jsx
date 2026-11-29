@@ -127,7 +127,7 @@ const ProcessStageForm = () => {
                       disabled={saving}
                     />
                   </CCol>
-                  <CCol xs={12}>
+                  <CCol xs={12} md={6}>
                     <CFormTextarea
                       label="Deskripsi"
                       rows={3}
