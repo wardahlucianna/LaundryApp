@@ -125,7 +125,7 @@ const GroupFeatureForm = () => {
     setLoadFailed(false)
     setError('')
 
-    request(`/permission-groups/${id}`)
+    request(`/permission-groups/${id}/form`)
       .then((payload) => {
         const found = payload?.data?.data || payload?.data || payload
 
