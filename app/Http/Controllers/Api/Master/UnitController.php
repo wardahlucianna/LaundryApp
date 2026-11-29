@@ -8,6 +8,24 @@ use Illuminate\Http\Request;
 
 class UnitController extends Controller
 {
+    public function options()
+    {
+        $units = Unit::query()
+            ->select(['unitId', 'name', 'symbol', 'isActive'])
+            ->where('isActive', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($item) => [
+                'unitId' => $item->unitId,
+                'name' => $item->name,
+                'symbol' => $item->symbol,
+                'isActive' => (bool) $item->isActive,
+            ])
+            ->values();
+
+        return response()->json(['data' => $units]);
+    }
+
     public function index(Request $request)
     {
         $query = Unit::query()
