@@ -42,6 +42,7 @@ class FeatureSeeder extends Seeder
                 ['Master Data', 'Manajemen Pelanggan', '/customers', 40],
                 ['Master Data', 'Satuan', '/units', 45],
                 ['Master Data', 'Jenis Layanan', '/service-types', 46],
+                ['Master Data', 'Tahapan Proses', '/process-stages', 47],
                 ['Transaksi', 'Pembayaran', '/payments', 50],
                 ['Operasional', 'Antar Jemput', '/deliveries', 60],
                 ['Laporan', 'Laporan', '/reports', 70],

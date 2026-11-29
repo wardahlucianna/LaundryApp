@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Master\Access\PermissionFeatureController;
 use App\Http\Controllers\Api\Master\Access\PermissionGroupController;
 use App\Http\Controllers\Api\Master\Access\RoleController;
 use App\Http\Controllers\Api\Master\OutletController;
+use App\Http\Controllers\Api\Master\ProcessStageController;
 use App\Http\Controllers\Api\Master\ServiceTypeController;
 use App\Http\Controllers\Api\Master\ServiceController;
 use App\Http\Controllers\Api\Master\UnitController;
@@ -22,6 +23,12 @@ Route::middleware('auth:web')->group(function () {
     Route::get('/units/{unit}', [UnitController::class, 'show'])->middleware('permission:UNIT_VIEW');
     Route::put('/units/{unit}', [UnitController::class, 'update'])->middleware('permission:UNIT_MANAGE');
     Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->middleware('permission:UNIT_MANAGE');
+
+    Route::get('/process-stages', [ProcessStageController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
+    Route::post('/process-stages', [ProcessStageController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');
+    Route::get('/process-stages/{processStage}', [ProcessStageController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');
+    Route::put('/process-stages/{processStage}', [ProcessStageController::class, 'update'])->middleware('permission:SERVICE_TYPE_MANAGE');
+    Route::delete('/process-stages/{processStage}', [ProcessStageController::class, 'destroy'])->middleware('permission:SERVICE_TYPE_MANAGE');
 
     Route::get('/services', [ServiceController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::post('/services', [ServiceController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');

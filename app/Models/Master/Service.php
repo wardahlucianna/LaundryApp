@@ -42,4 +42,16 @@ class Service extends Model
     {
         return $this->hasMany(ServiceOutletPrice::class, 'serviceId', 'serviceId');
     }
+
+    public function processStages()
+    {
+        return $this->belongsToMany(
+            ProcessStage::class,
+            'serviceProcessStages',
+            'serviceId',
+            'processStageId',
+            'serviceId',
+            'processStageId'
+        )->withPivot(['serviceProcessStageId', 'sequence'])->withTimestamps('createdAt', 'updatedAt');
+    }
 }

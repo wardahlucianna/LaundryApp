@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             FeatureSeeder::class,
             ServiceTypeFeatureSeeder::class,
             UnitSeeder::class,
+            ProcessStageSeeder::class,
         ]);
     }
 }

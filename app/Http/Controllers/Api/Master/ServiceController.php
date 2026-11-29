@@ -18,6 +18,7 @@ class ServiceController extends Controller
                 'serviceType:serviceTypeId,name,icon',
                 'unit:unitId,name,symbol',
                 'outletPrices.outlet:outletId,name',
+                'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
             ])
             ->orderBy('name');
 
@@ -50,19 +51,24 @@ class ServiceController extends Controller
     {
         $data = $this->validatedData($request);
         $service = DB::transaction(function () use ($data) {
-            $service = Service::create(collect($data)->except('prices')->all());
+            $service = Service::create(collect($data)->except(['prices', 'processStageIds'])->all());
             $this->syncPrices($service, $data['prices']);
+            $this->syncProcessStages($service, $data['processStageIds']);
             return $service;
         });
 
         return response()->json(['data' => $this->resource($service->fresh()->load([
-            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol', 'outletPrices.outlet:outletId,name',
+            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol',
+            'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
         ]))], 201);
     }
 
     public function show(Service $service)
     {
-        $service->load(['serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol', 'outletPrices.outlet:outletId,name']);
+        $service->load([
+            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol',
+            'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
+        ]);
         return response()->json(['data' => $this->resource($service)]);
     }
 
@@ -70,13 +76,15 @@ class ServiceController extends Controller
     {
         $data = $this->validatedData($request, $service);
         $service = DB::transaction(function () use ($data, $service) {
-            $service->update(collect($data)->except('prices')->all());
+            $service->update(collect($data)->except(['prices', 'processStageIds'])->all());
             $this->syncPrices($service, $data['prices']);
+            $this->syncProcessStages($service, $data['processStageIds']);
             return $service;
         });
 
         return response()->json(['data' => $this->resource($service->fresh()->load([
-            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol', 'outletPrices.outlet:outletId,name',
+            'serviceType:serviceTypeId,name,icon', 'unit:unitId,name,symbol',
+            'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
         ]))]);
     }
 
@@ -103,6 +111,8 @@ class ServiceController extends Controller
             'prices' => ['required', 'array', 'min:1'],
             'prices.*.outletId' => ['required', 'uuid', 'distinct', 'exists:outlets,outletId'],
             'prices.*.price' => ['required', 'numeric', 'min:1', 'max:999999999999.99'],
+            'processStageIds' => ['present', 'array'],
+            'processStageIds.*' => ['required', 'uuid', 'distinct', 'exists:processStages,processStageId'],
         ]);
     }
 
@@ -119,6 +129,17 @@ class ServiceController extends Controller
                 ['serviceId' => $service->serviceId, 'outletId' => $price['outletId']],
                 ['price' => $price['price']],
             );
+        }
+    }
+
+    private function syncProcessStages(Service $service, array $processStageIds): void
+    {
+        $service->processStages()->detach();
+        foreach (array_values($processStageIds) as $index => $processStageId) {
+            $service->processStages()->attach($processStageId, [
+                'serviceProcessStageId' => (string) \Illuminate\Support\Str::uuid(),
+                'sequence' => $index + 1,
+            ]);
         }
     }
 
@@ -139,6 +160,12 @@ class ServiceController extends Controller
                 'outletId' => $price->outletId,
                 'outlet' => $price->outlet?->name,
                 'price' => (float) $price->price,
+            ])->values(),
+            'processStages' => $service->processStages->map(fn ($stage) => [
+                'processStageId' => $stage->processStageId,
+                'code' => $stage->code,
+                'name' => $stage->name,
+                'sequence' => (int) $stage->pivot->sequence,
             ])->values(),
         ];
     }

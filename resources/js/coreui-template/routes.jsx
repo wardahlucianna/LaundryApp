@@ -8,6 +8,8 @@ const ServiceTypeList = React.lazy(() => import('./views/master/ServiceType/Serv
 const ServiceTypeForm = React.lazy(() => import('./views/master/ServiceType/ServiceTypeForm'))
 const ServiceList = React.lazy(() => import('./views/master/Service/ServiceList'))
 const ServiceForm = React.lazy(() => import('./views/master/Service/ServiceForm'))
+const ProcessStageList = React.lazy(() => import('./views/master/ProcessStage/ProcessStageList'))
+const ProcessStageForm = React.lazy(() => import('./views/master/ProcessStage/ProcessStageForm'))
 const PosisiManagement = React.lazy(() => import('./views/access/Role/RoleList'))
 const PosisiFormPage = React.lazy(() => import('./views/access/Role/RoleForm'))
 const PosisiDetailPage = React.lazy(() => import('./views/access/Role/RoleDetail'))
@@ -32,6 +34,9 @@ export const routes = [
   { path: '/services', name: 'Master Layanan', element: ServiceList },
   { path: '/services/form', name: 'Tambah Layanan', element: ServiceForm },
   { path: '/services/form/:id', name: 'Ubah Layanan', element: ServiceForm },
+  { path: '/process-stages', name: 'Master Tahapan Proses', element: ProcessStageList },
+  { path: '/process-stages/form', name: 'Tambah Tahapan Proses', element: ProcessStageForm },
+  { path: '/process-stages/form/:id', name: 'Ubah Tahapan Proses', element: ProcessStageForm },
   { path: '/transactions', name: 'Transaksi', element: () => <Placeholder title="Transaksi" /> },
   { path: '/reports', name: 'Laporan', element: () => <Placeholder title="Laporan" /> },
   { path: '/settings', name: 'Pengaturan', element: () => <Placeholder title="Pengaturan" /> },

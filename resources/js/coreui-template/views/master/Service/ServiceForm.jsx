@@ -4,7 +4,7 @@ import { CAlert, CButton, CCard, CCardBody, CCardHeader, CCol, CForm, CFormInput
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient, { getDeduped } from '../../../../services/api'
 
-const initialValues = { name: '', serviceTypeId: '', unitId: '', duration: '1', durationUnit: 'Hari', prices: {}, isActive: true }
+const initialValues = { name: '', serviceTypeId: '', unitId: '', duration: '1', durationUnit: 'Hari', prices: {}, processStageIds: [], isActive: true }
 const formatRupiah = (value) => value === '' || value === undefined ? '' : new Intl.NumberFormat('id-ID').format(Number(value))
 
 const ServiceForm = () => {
@@ -15,6 +15,7 @@ const ServiceForm = () => {
   const [serviceTypes, setServiceTypes] = useState([])
   const [outlets, setOutlets] = useState([])
   const [units, setUnits] = useState([])
+  const [processStages, setProcessStages] = useState([])
   const [masterLoading, setMasterLoading] = useState(true)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -24,20 +25,23 @@ const ServiceForm = () => {
     const load = async () => {
       setMasterLoading(true)
       try {
-        const [typeResponse, outletResponse, unitResponse, serviceResponse] = await Promise.all([
+        const [typeResponse, outletResponse, unitResponse, stageResponse, serviceResponse] = await Promise.all([
           getDeduped('/service-types?isActive=1&per_page=100'),
           getDeduped('/outlets?per_page=100'),
           getDeduped('/units?isActive=1&per_page=100'),
+          getDeduped('/process-stages?isActive=1&per_page=100'),
           id ? apiClient.get(`/services/${id}`) : Promise.resolve(null),
         ])
         if (!active) return
         const types = typeResponse.data?.data || []
         const outletRows = outletResponse.data?.data || []
         const unitRows = unitResponse.data?.data || []
+        const stageRows = stageResponse.data?.data || []
         const service = serviceResponse?.data?.data || null
         setServiceTypes(types)
         setOutlets(outletRows)
         setUnits(unitRows)
+        setProcessStages(stageRows)
 
         const priceMap = {}
         ;(service?.prices || []).forEach((price) => { priceMap[price.outletId] = String(price.price) })
@@ -49,6 +53,7 @@ const ServiceForm = () => {
           duration: String(service?.duration || 1),
           durationUnit: service?.durationUnit || 'Hari',
           prices: Object.fromEntries(outletRows.map((outlet) => [outlet.outletId, priceMap[outlet.outletId] || ''])),
+          processStageIds: (service?.processStages || []).map((stage) => stage.processStageId),
           isActive: service ? Boolean(service.isActive) : true,
         })
         setError('')
@@ -72,6 +77,21 @@ const ServiceForm = () => {
     prices: { ...current.prices, [outletId]: value.replace(/[^0-9]/g, '') },
   }))
 
+  const toggleProcessStage = (stageId) => setValues((current) => ({
+    ...current,
+    processStageIds: current.processStageIds.includes(stageId)
+      ? current.processStageIds.filter((id) => id !== stageId)
+      : [...current.processStageIds, stageId],
+  }))
+
+  const moveProcessStage = (index, direction) => setValues((current) => {
+    const next = [...current.processStageIds]
+    const target = index + direction
+    if (target < 0 || target >= next.length) return current
+    ;[next[index], next[target]] = [next[target], next[index]]
+    return { ...current, processStageIds: next }
+  })
+
   const save = async (event) => {
     event.preventDefault()
     if (!values.serviceTypeId) { setError('Silakan pilih jenis layanan terlebih dahulu.'); return }
@@ -91,6 +111,7 @@ const ServiceForm = () => {
       durationUnit: values.durationUnit,
       isActive: Boolean(values.isActive),
       prices: activeOutlets.map((outlet) => ({ outletId: outlet.outletId, price: Number(values.prices[outlet.outletId]) })),
+      processStageIds: values.processStageIds,
     }
 
     setSaving(true)
@@ -134,6 +155,35 @@ const ServiceForm = () => {
                     <div className="d-flex gap-2"><CFormInput type="number" min="1" max="3650" placeholder="Contoh: 2" value={values.duration} onChange={change('duration')} required /><CFormSelect value={values.durationUnit} onChange={change('durationUnit')} style={{ maxWidth: 150 }} options={[{ label: 'Jam', value: 'Jam' }, { label: 'Hari', value: 'Hari' }]} /></div>
                   </CCol>
                 </CRow>
+              </div>
+              <div className="border-top pt-4 mb-4">
+                <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                  <div><div className="fw-semibold">Tahapan Proses</div><div className="small text-body-secondary">Pilih tahapan yang digunakan layanan ini, lalu atur urutannya. Tahapan dikelola melalui Master Tahapan Proses.</div></div>
+                  <CButton color="secondary" size="sm" variant="outline" type="button" onClick={() => navigate('/process-stages')}>Kelola Tahapan</CButton>
+                </div>
+                {processStages.length ? (
+                  <div className="d-flex flex-column gap-2">
+                    {processStages.map((stage) => {
+                      const selectedIndex = values.processStageIds.indexOf(stage.processStageId)
+                      const selected = selectedIndex >= 0
+                      return (
+                        <div key={stage.processStageId} className="border rounded p-3 d-flex align-items-center gap-3">
+                          <input className="form-check-input mt-0" type="checkbox" checked={selected} onChange={() => toggleProcessStage(stage.processStageId)} id={`stage-${stage.processStageId}`} />
+                          <label htmlFor={`stage-${stage.processStageId}`} className="flex-grow-1 mb-0">
+                            <span className="fw-semibold">{stage.name}</span>
+                            {stage.description && <span className="d-block small text-body-secondary">{stage.description}</span>}
+                          </label>
+                          {selected && <div className="d-flex align-items-center gap-1">
+                            <span className="badge bg-primary me-1">{selectedIndex + 1}</span>
+                            <CButton size="sm" color="secondary" variant="outline" type="button" disabled={selectedIndex === 0} onClick={() => moveProcessStage(selectedIndex, -1)} aria-label={`Naikkan ${stage.name}`}>↑</CButton>
+                            <CButton size="sm" color="secondary" variant="outline" type="button" disabled={selectedIndex === values.processStageIds.length - 1} onClick={() => moveProcessStage(selectedIndex, 1)} aria-label={`Turunkan ${stage.name}`}>↓</CButton>
+                          </div>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : <CAlert color="warning" className="mb-0">Belum ada tahapan proses aktif. Tambahkan melalui Master Tahapan Proses.</CAlert>}
+                <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan ini akan digunakan sebagai alur proses layanan.</div>
               </div>
               <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div><div className="fw-semibold">Harga per Outlet</div><div className="small text-body-secondary">Outlet diambil dari Master Outlet. Harga outlet aktif wajib diisi.</div></div><span className="small text-body-secondary">Harga dapat berbeda antar outlet</span></div>

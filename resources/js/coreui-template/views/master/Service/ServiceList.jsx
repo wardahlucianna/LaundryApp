@@ -109,6 +109,7 @@ const ServiceList = () => {
     { key: 'name', title: 'Nama Layanan', render: (row) => <div><div className="fw-semibold">{row.name}</div><small className="text-body-secondary">{row.serviceType?.name || '-'}</small></div> },
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit?.symbol || row.unit?.name || '-' },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => `${row.duration} ${row.durationUnit}` },
+    { key: 'processStages', title: 'Tahapan Proses', render: (row) => row.processStages?.length ? <small>{row.processStages.map((stage) => stage.name).join(' → ')}</small> : <small className="text-body-secondary">Belum diatur</small> },
     { key: 'status', title: 'Status', width: 100, render: (row) => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
     {
       key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center',
@@ -173,6 +174,9 @@ const ServiceList = () => {
               <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Estimasi Pengerjaan</div><div className="fw-semibold">{detailService.duration} {detailService.durationUnit}</div></CCol>
               <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Status</div><CBadge color={detailService.isActive ? 'success' : 'secondary'}>{detailService.isActive ? 'Aktif' : 'Nonaktif'}</CBadge></CCol>
             </CRow>
+            <div className="border-top pt-3"><div className="fw-semibold mb-2">Alur Tahapan Proses</div>
+              {detailService.processStages?.length ? <div className="d-flex flex-wrap align-items-center gap-2">{detailService.processStages.map((stage, index) => <React.Fragment key={stage.processStageId}><span className="badge bg-light text-dark border">{index + 1}. {stage.name}</span>{index < detailService.processStages.length - 1 && <span className="text-body-secondary">→</span>}</React.Fragment>)}</div> : <div className="text-body-secondary small">Belum ada tahapan proses yang dipetakan.</div>}
+            </div>
             <div className="border-top pt-3"><div className="fw-semibold mb-2">Harga per Outlet</div>
               {detailService.prices?.length ? <div className="d-flex flex-column gap-2">{detailService.prices.map((price) => <div key={price.outletId} className="d-flex justify-content-between align-items-center border rounded px-3 py-2"><span>{price.outlet}</span><span className="fw-semibold">{formatRupiah(price.price)}</span></div>)}</div> : <div className="text-body-secondary small">Belum ada informasi harga outlet.</div>}
             </div>
