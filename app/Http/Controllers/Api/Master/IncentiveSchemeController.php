@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers\Api\Master;
+
+use App\Http\Controllers\Controller;
+use App\Models\Master\IncentiveScheme;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class IncentiveSchemeController extends Controller
+{
+    public function options()
+    {
+        return response()->json(['data' => IncentiveScheme::query()
+            ->where('isActive', true)->orderBy('name')
+            ->get(['incentiveSchemeId', 'name'])]);
+    }
+
+    public function formOptions()
+    {
+        return response()->json([
+            'serviceTypes' => DB::table('serviceTypes')->where('isActive', true)
+                ->orderBy('name')->get(['serviceTypeId', 'name']),
+            'processStages' => DB::table('processStages')->where('isActive', true)
+                ->orderBy('name')->get(['processStageId', 'name']),
+        ]);
+    }
+
+    public function index(Request $request)
+    {
+        $query = IncentiveScheme::query()->withCount('details')->orderBy('name');
+        if ($search = trim($request->string('search')->toString())) {
+            $query->where('name', 'ilike', "%{$search}%");
+        }
+        if ($request->has('isActive')) {
+            $query->where('isActive', $request->boolean('isActive'));
+        }
+        $paginator = $query->paginate(min(max($request->integer('per_page', 10), 1), 100));
+
+        return response()->json([
+            'data' => $paginator->getCollection()->map(fn ($scheme) => [
+                'incentiveSchemeId' => $scheme->incentiveSchemeId,
+                'name' => $scheme->name,
+                'isActive' => (bool) $scheme->isActive,
+                'details_count' => $scheme->details_count,
+            ])->values(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validatedData($request);
+        $scheme = DB::transaction(function () use ($data) {
+            $scheme = IncentiveScheme::create($data['scheme']);
+            $this->syncRates($scheme, $data['details']);
+            return $scheme;
+        });
+
+        return response()->json(['data' => $this->resource($scheme->fresh()), 'message' => 'Skema insentif berhasil dibuat.'], 201);
+    }
+
+    public function show(IncentiveScheme $incentiveScheme)
+    {
+        return response()->json(['data' => $this->resource($incentiveScheme)]);
+    }
+
+    public function update(Request $request, IncentiveScheme $incentiveScheme)
+    {
+        $data = $this->validatedData($request, $incentiveScheme);
+        DB::transaction(function () use ($incentiveScheme, $data) {
+            $incentiveScheme->update($data['scheme']);
+            $this->syncRates($incentiveScheme, $data['details']);
+        });
+
+        return response()->json(['data' => $this->resource($incentiveScheme->fresh()), 'message' => 'Skema insentif berhasil diperbarui.']);
+    }
+
+    public function destroy(IncentiveScheme $incentiveScheme)
+    {
+        $incentiveScheme->delete();
+        return response()->json(['message' => 'Skema insentif berhasil dihapus.']);
+    }
+
+    private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('incentiveSchemes', 'name')->ignore($scheme?->incentiveSchemeId, 'incentiveSchemeId')],
+            'isActive' => ['required', 'boolean'],
+            'details' => ['required', 'array', 'min:1'],
+            'details.*.serviceTypeId' => ['required', 'uuid', 'exists:serviceTypes,serviceTypeId'],
+            'details.*.processStageId' => ['required', 'uuid', 'exists:processStages,processStageId'],
+            'details.*.calculationUnit' => ['required', Rule::in(['Kg', 'Piece'])],
+            'details.*.amount' => ['required', 'numeric', 'min:0'],
+            'details.*.startDate' => ['required', 'date'],
+            'details.*.endDate' => ['nullable', 'date', 'after_or_equal:details.*.startDate'],
+        ]);
+
+        foreach ($validated['details'] as $index => $rate) {
+            foreach (array_slice($validated['details'], $index + 1, null, true) as $other) {
+                if ($rate['serviceTypeId'] !== $other['serviceTypeId'] || $rate['processStageId'] !== $other['processStageId']) continue;
+                $aEnd = $rate['endDate'] ?? '9999-12-31';
+                $bEnd = $other['endDate'] ?? '9999-12-31';
+                if ($rate['startDate'] <= $bEnd && $other['startDate'] <= $aEnd) {
+                    throw ValidationException::withMessages(['details' => 'Periode tarif untuk jenis layanan dan tahapan yang sama tidak boleh tumpang tindih.']);
+                }
+            }
+        }
+
+        return [
+            'scheme' => ['name' => $validated['name'], 'isActive' => $validated['isActive']],
+            'details' => $validated['details'],
+        ];
+    }
+
+    private function syncRates(IncentiveScheme $scheme, array $rates): void
+    {
+        // Keep history: existing rates are not overwritten or deleted.
+        foreach ($rates as $rate) {
+            $same = $scheme->details()
+                ->where('serviceTypeId', $rate['serviceTypeId'])
+                ->where('processStageId', $rate['processStageId'])
+                ->whereDate('startDate', $rate['startDate'])
+                ->first();
+
+            if ($same) {
+                $same->update([
+                    'calculationUnit' => $rate['calculationUnit'],
+                    'amount' => $rate['amount'],
+                    'endDate' => $rate['endDate'] ?? null,
+                ]);
+                continue;
+            }
+
+            $scheme->details()->create($rate);
+        }
+    }
+
+    private function resource(IncentiveScheme $scheme): array
+    {
+        return [
+            'incentiveSchemeId' => $scheme->incentiveSchemeId,
+            'name' => $scheme->name,
+            'isActive' => (bool) $scheme->isActive,
+            'details' => $scheme->details()->with(['serviceType:serviceTypeId,name', 'processStage:processStageId,name'])
+                ->orderBy('startDate')->get()->map(fn ($rate) => [
+                    'incentiveSchemeDetailId' => $rate->incentiveSchemeDetailId,
+                    'serviceTypeId' => $rate->serviceTypeId,
+                    'serviceTypeName' => $rate->serviceType?->name,
+                    'processStageId' => $rate->processStageId,
+                    'processStageName' => $rate->processStage?->name,
+                    'calculationUnit' => $rate->calculationUnit,
+                    'amount' => (string) $rate->amount,
+                    'startDate' => $rate->startDate?->format('Y-m-d'),
+                    'endDate' => $rate->endDate?->format('Y-m-d'),
+                ])->values(),
+        ];
+    }
+}
