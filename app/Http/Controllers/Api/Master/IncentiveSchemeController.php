@@ -193,11 +193,13 @@ class IncentiveSchemeController extends Controller
             'incentiveSchemeId' => $scheme->incentiveSchemeId,
             'name' => $scheme->name,
             'isActive' => (bool) $scheme->isActive,
-            'details' => $scheme->details()->with(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'processStage:processStageId,name'])
+            'details' => $scheme->details()->with(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'serviceType:serviceTypeId,name', 'processStage:processStageId,name'])
                 ->orderBy('startDate')->get()->map(fn ($rate) => [
                     'incentiveSchemeDetailId' => $rate->incentiveSchemeDetailId,
                     'serviceId' => $rate->serviceId,
                     'serviceName' => $rate->service?->name,
+                    'serviceTypeName' => $rate->serviceType?->name,
+                    'processStageName' => $rate->processStage?->name,
                     'unitName' => $rate->service?->unit?->name,
                     'unitSymbol' => $rate->calculationUnit,
                     'processStageId' => $rate->processStageId,
