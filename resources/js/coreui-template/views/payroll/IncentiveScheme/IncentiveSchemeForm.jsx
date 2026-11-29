@@ -345,7 +345,7 @@ const IncentiveSchemeForm = () => {
                         <strong>Periode Tarif {periodIndex + 1}</strong>
                         <CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi Periode</CButton>
                       </div>
-                      {!isEditingThisPeriod && (
+                      {editingPeriodId !== period.incentivePeriodId && (
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Mulai Berlaku</label>
