@@ -12,15 +12,12 @@ class OutletController extends Controller
     public function options()
     {
         $outlets = Outlet::query()
-            ->select(['outletId', 'name', 'isActive', 'isPrimary'])
-            ->orderByDesc('isPrimary')
+            ->select(['outletId', 'name'])
             ->orderBy('name')
             ->get()
             ->map(fn ($item) => [
                 'outletId' => $item->outletId,
                 'name' => $item->name,
-                'isActive' => (bool) $item->isActive,
-                'isPrimary' => (bool) $item->isPrimary,
             ])
             ->values();
 
