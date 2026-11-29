@@ -15,14 +15,14 @@ class ServiceOptionController extends Controller
     public function incentiveOptions(Request $request)
     {
         $currentSchemeId = $request->query('incentiveSchemeId');
-        $usedServiceIds = IncentiveScheme::query()
-            ->when($currentSchemeId, fn ($query) => $query->where('incentiveSchemeId', '!=', $currentSchemeId))
-            ->pluck('serviceId');
+        $usedServices = IncentiveScheme::query()
+            ->select('serviceId')
+            ->when($currentSchemeId, fn ($query) => $query->where('incentiveSchemeId', '!=', $currentSchemeId));
 
         $services = Service::query()
             ->select(['serviceId', 'name', 'unitId'])
             ->where('isActive', true)
-            ->whereNotIn('serviceId', $usedServiceIds)
+            ->whereNotIn('serviceId', $usedServices)
             ->with([
                 'unit:unitId,symbol',
                 'processStages' => fn ($query) => $query
