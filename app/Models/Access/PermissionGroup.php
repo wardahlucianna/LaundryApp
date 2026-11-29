@@ -27,6 +27,18 @@ class PermissionGroup extends Model
         static::updating(function (PermissionGroup $group) {
             $group->updateBy = auth()->id();
         });
+
+        static::created(function (PermissionGroup $group) {
+            $updatedAt = $group->getUpdatedAtColumn();
+
+            $group->getConnection()
+                ->table($group->getTable())
+                ->where($group->getKeyName(), $group->getKey())
+                ->update([$updatedAt => null]);
+
+            $group->setAttribute($updatedAt, null);
+            $group->syncOriginal();
+        });
     }
 
     public function features()
