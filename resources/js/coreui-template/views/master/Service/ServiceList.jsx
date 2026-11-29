@@ -12,6 +12,8 @@ import GlobalPagination from '../../../components/data/GlobalPagination'
 import ConfirmModal from '../../../components/ConfirmModal'
 import { getDeduped } from '../../../../services/api'
 
+const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
+
 
 const ServiceList = () => {
   const navigate = useNavigate()
