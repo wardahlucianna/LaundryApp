@@ -41,7 +41,7 @@ Route::middleware('auth:web')->group(function () {
     Route::put('/process-stages/{processStage}', [ProcessStageController::class, 'update'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::delete('/process-stages/{processStage}', [ProcessStageController::class, 'destroy'])->middleware('permission:SERVICE_TYPE_MANAGE');
 
-    Route::get('/services/form-options', ServiceFormOptionsController::class)->middleware(['permission:SERVICE_TYPE_VIEW', 'permission:UNIT_VIEW', 'permission:ROLE_VIEW']);
+    Route::get('/services/form-options', ServiceFormOptionsController::class)->middleware(['permission:SERVICE_TYPE_VIEW', 'permission:UNIT_VIEW', 'permission:ROLE_VIEW']);\n    Route::get('/services/incentive-options', [ServiceOptionController::class, 'incentiveOptions'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::get('/services', [ServiceController::class, 'index'])->middleware('permission:SERVICE_TYPE_VIEW');
     Route::post('/services', [ServiceController::class, 'store'])->middleware('permission:SERVICE_TYPE_MANAGE');
     Route::get('/services/{service}', [ServiceController::class, 'show'])->middleware('permission:SERVICE_TYPE_VIEW');
