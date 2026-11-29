@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             UnitSeeder::class,
             ProcessStageSeeder::class,
             ProcessStageFeatureSeeder::class,
+            IncentiveSchemeFeatureSeeder::class,
         ]);
     }
 }
