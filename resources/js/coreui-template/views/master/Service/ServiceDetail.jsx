@@ -70,10 +70,24 @@ const ServiceDetail = () => {
   const selectedStages = service?.processStages || []
   const priceByOutlet = new Map((service?.prices || []).map((price) => [price.outletId, price]))
 
+  const headingActions = (
+    <>
+      <CButton color="secondary" size="sm" variant="outline" onClick={() => navigate('/services')}>
+        <CIcon icon={cilArrowLeft} className="me-1" />Kembali
+      </CButton>
+      {service && (
+        <CButton color="primary" size="sm" onClick={() => navigate(`/services/form/${service.serviceId}`)}>
+          <CIcon icon={cilPencil} className="me-1" />Ubah Layanan
+        </CButton>
+      )}
+    </>
+  )
+
   return (
     <MasterPageLayout
       title="Detail Layanan"
       className="role-form-page"
+      headingActions={headingActions}
       error={error}
       onClearError={() => setError('')}
     >
@@ -207,14 +221,6 @@ const ServiceDetail = () => {
                 </CRow>
               </div>
 
-              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                <CButton color="secondary" size="sm" variant="outline" type="button" onClick={() => navigate('/services')}>
-                  <CIcon icon={cilArrowLeft} className="me-1" />Kembali
-                </CButton>
-                <CButton color="primary" size="sm" type="button" onClick={() => navigate(`/services/form/${service.serviceId}`)}>
-                  <CIcon icon={cilPencil} className="me-1" />Ubah Layanan
-                </CButton>
-              </div>
             </>
           ) : (
             <div className="text-center text-body-secondary py-4">Data layanan tidak ditemukan.</div>
