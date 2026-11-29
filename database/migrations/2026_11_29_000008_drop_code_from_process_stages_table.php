@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('processStages', function (Blueprint $table) {
-            $table->dropUnique('processStages_code_unique');
+            // PostgreSQL automatically removes indexes and constraints dependent on this column.
             $table->dropColumn('code');
         });
     }
