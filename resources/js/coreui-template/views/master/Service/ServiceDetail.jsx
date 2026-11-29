@@ -28,6 +28,8 @@ const ServiceDetail = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const [service, setService] = useState(null)
+  const [serviceTypes, setServiceTypes] = useState([])
+  const [units, setUnits] = useState([])
   const [outlets, setOutlets] = useState([])
   const [processStages, setProcessStages] = useState([])
   const [loading, setLoading] = useState(true)
@@ -35,23 +37,25 @@ const ServiceDetail = () => {
 
   useEffect(() => {
     let active = true
-    const controller = new AbortController()
-
     const load = async () => {
       setLoading(true)
       setError('')
       try {
-        const [serviceResponse, outletsResponse, stagesResponse] = await Promise.all([
-          apiClient.get(`/services/${id}`, { signal: controller.signal }),
+        const [serviceResponse, typesResponse, unitsResponse, outletsResponse, stagesResponse] = await Promise.all([
+          getDeduped(`/services/${id}`),
+          getDeduped('/service-types/options'),
+          getDeduped('/units/options'),
           getDeduped('/outlets/options'),
           getDeduped('/process-stages/options'),
         ])
         if (!active) return
         setService(serviceResponse.data?.data || null)
+        setServiceTypes(typesResponse.data?.data || [])
+        setUnits(unitsResponse.data?.data || [])
         setOutlets(outletsResponse.data?.data || [])
         setProcessStages(stagesResponse.data?.data || [])
       } catch (loadError) {
-        if (!active || loadError.code === 'ERR_CANCELED') return
+        if (!active) return
         setError(loadError.response?.data?.message || 'Gagal memuat detail layanan.')
       } finally {
         if (active) setLoading(false)
@@ -61,10 +65,11 @@ const ServiceDetail = () => {
     load()
     return () => {
       active = false
-      controller.abort()
     }
   }, [id])
 
+  const selectedServiceType = serviceTypes.find((type) => type.serviceTypeId === service?.serviceTypeId)
+  const selectedUnit = units.find((unit) => unit.unitId === service?.unitId)
   const selectedStageIds = new Set((service?.processStages || []).map((stage) => stage.processStageId))
   const selectedStages = service?.processStages || []
   const availableStages = processStages.filter((stage) => !selectedStageIds.has(stage.processStageId))
@@ -96,7 +101,7 @@ const ServiceDetail = () => {
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
                     <ReadOnlyField label="Jenis Layanan">
-                      {service.serviceType?.icon || '🧺'} {service.serviceType?.name || '-'}
+                      {selectedServiceType ? `${selectedServiceType.icon || '🧺'} ${selectedServiceType.name}` : '-'}
                     </ReadOnlyField>
                   </CCol>
                   <CCol xs={12} md={6}>
@@ -104,7 +109,7 @@ const ServiceDetail = () => {
                   </CCol>
                   <CCol xs={12} md={6}>
                     <ReadOnlyField label="Satuan">
-                      {service.unit?.name || '-'}{service.unit?.symbol ? ` (${service.unit.symbol})` : ''}
+                      {selectedUnit ? `${selectedUnit.name}${selectedUnit.symbol ? ` (${selectedUnit.symbol})` : ''}` : '-'}
                     </ReadOnlyField>
                   </CCol>
                   <CCol xs={12} md={6}>
