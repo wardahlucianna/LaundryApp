@@ -96,7 +96,7 @@ const ProcessStageList = () => {
     <MasterPageLayout title="Master Tahapan Proses" className="role-list-page" notice={notice} error={error} onClearNotice={() => setNotice('')} onClearError={() => setError('')}>
       <CCard className="role-panel role-list-panel mb-4">
         <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div><strong className="fs-5">Daftar Tahapan Proses</strong><div className="small text-body-secondary mt-1">Kelola tahapan yang dapat digunakan kembali pada berbagai layanan.</div></div>
+          <div><strong className="fs-5">Daftar Tahapan Proses</strong></div>
           <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/process-stages/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Tahapan</CButton>
         </CCardHeader>
         <CCardBody>
