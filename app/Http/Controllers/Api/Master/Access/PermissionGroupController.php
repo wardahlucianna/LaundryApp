@@ -33,6 +33,41 @@ class PermissionGroupController extends Controller
         return response()->json(['data' => $groups]);
     }
 
+    /**
+     * Daftar khusus halaman Manajemen Kelompok Fitur.
+     * Field disesuaikan dengan kolom yang ditampilkan pada tabel FE.
+     */
+    public function managementIndex(Request $request)
+    {
+        $perPage = min(max($request->integer('per_page', 100), 1), 100);
+
+        $groups = PermissionGroup::query()
+            ->select(['groupFeatureId', 'icon', 'name', 'ordering', 'isActive'])
+            ->withCount('features')
+            ->orderBy('ordering')
+            ->orderBy('name')
+            ->limit($perPage)
+            ->get();
+
+        return response()->json(['data' => $groups]);
+    }
+
+    /**
+     * Detail khusus form tambah/ubah Kelompok Fitur.
+     */
+    public function managementForm(PermissionGroup $permissionGroup)
+    {
+        return response()->json([
+            'data' => [
+                'groupFeatureId' => $permissionGroup->groupFeatureId,
+                'name' => $permissionGroup->name,
+                'icon' => $permissionGroup->icon,
+                'ordering' => $permissionGroup->ordering,
+                'isActive' => $permissionGroup->isActive,
+            ],
+        ]);
+    }
+
     public function options(Request $request)
     {
         $selectedId = $request->query('selectedId');
