@@ -12,7 +12,7 @@ class IncentiveSchemeFeatureSeeder extends Seeder
     public function run(): void
     {
         $group = PermissionGroup::firstOrCreate(
-            ['name' => 'Master Data'],
+            ['name' => 'Penggajian'],
             ['icon' => 'cilPeople', 'isActive' => true],
         );
 
