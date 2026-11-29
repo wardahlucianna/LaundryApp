@@ -14,16 +14,20 @@ class IncentiveScheme extends Model
     const CREATED_AT = 'createdAt';
     const UPDATED_AT = 'updatedAt';
 
-    protected $fillable = ['name', 'description', 'isActive', 'createBy', 'updateBy'];
-    protected $casts = ['isActive' => 'boolean'];
+    protected $fillable = ['serviceId', 'createBy', 'updateBy'];
 
     protected static function booted(): void
     {
         static::creating(fn (IncentiveScheme $scheme) => $scheme->incentiveSchemeId ??= (string) Str::uuid());
     }
 
-    public function details()
+    public function service()
     {
-        return $this->hasMany(IncentiveSchemeDetail::class, 'incentiveSchemeId', 'incentiveSchemeId');
+        return $this->belongsTo(Service::class, 'serviceId', 'serviceId');
+    }
+
+    public function periods()
+    {
+        return $this->hasMany(IncentivePeriod::class, 'incentiveSchemeId', 'incentiveSchemeId');
     }
 }
