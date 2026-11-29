@@ -47,7 +47,6 @@ const FeatureFormPage = () => {
 
   const [feature, setFeature] = useState(null)
   const [groups, setGroups] = useState([])
-  const [groupsLoaded, setGroupsLoaded] = useState(false)
   const [groupOptionsLoading, setGroupOptionsLoading] = useState(false)
   const [groupSearch, setGroupSearch] = useState('')
   const [groupDropdownOpen, setGroupDropdownOpen] = useState(false)
@@ -162,7 +161,6 @@ const FeatureFormPage = () => {
         const loadedFeature = featurePayload?.data?.data || featurePayload?.data || featurePayload || null
 
         setGroups([])
-        setGroupsLoaded(false)
         setFeature(loadedFeature)
 
         const selectedGroupId = String(loadedFeature?.groupFeatureId ?? '')
@@ -192,7 +190,6 @@ const FeatureFormPage = () => {
                 ? [rows]
                 : []
             setGroups(groupRows)
-            setGroupsLoaded(true)
           })
           .catch((groupLoadError) => {
             if (active) {
