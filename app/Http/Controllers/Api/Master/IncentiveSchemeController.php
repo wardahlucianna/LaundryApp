@@ -143,6 +143,21 @@ class IncentiveSchemeController extends Controller
                 throw ValidationException::withMessages(['periods' => 'Periode tarif tidak ditemukan pada layanan ini.']);
             }
             if (!$existing) {
+                // Jika periode sebelumnya tidak memiliki tanggal akhir, tutup otomatis
+                // sehari sebelum periode baru mulai agar rentang tarif berurutan.
+                $previousOpenPeriod = $scheme->periods()
+                    ->whereNull('endDate')
+                    ->whereDate('startDate', '<', $periodData['startDate'])
+                    ->orderByDesc('startDate')
+                    ->first();
+
+                if ($previousOpenPeriod) {
+                    $previousOpenPeriod->update([
+                        'endDate' => Carbon::parse($periodData['startDate'])->subDay()->toDateString(),
+                        'updateBy' => $actorId,
+                    ]);
+                }
+
                 $newEnd = $periodData['endDate'] ?? '9999-12-31';
                 $overlap = $scheme->periods()
                     ->whereDate('startDate', '<=', $newEnd)
@@ -152,7 +167,7 @@ class IncentiveSchemeController extends Controller
                     })
                     ->exists();
                 if ($overlap) {
-                    throw ValidationException::withMessages(['periods' => 'Periode tarif tidak boleh tumpang tindih dengan periode yang sudah tersimpan.']);
+                    throw ValidationException::withMessages(['periods' => 'Rentang tanggal periode baru masih bertabrakan dengan periode lain. Periksa tanggal mulai dan akhir periode yang sudah tersimpan.']);
                 }
             }
             if ($existing) {
