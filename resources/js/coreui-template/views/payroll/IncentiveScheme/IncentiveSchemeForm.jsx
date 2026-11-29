@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CAlert, CButton, CCard, CCardBody, CCardHeader, CCol,
-  CForm, CFormInput, CFormSelect, CRow, CSpinner,
+  CForm, CFormInput, CRow, CSpinner,
 } from '@coreui/react'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient from '../../../../services/api'
@@ -25,6 +25,8 @@ const IncentiveSchemeForm = () => {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false)
+  const [serviceSearch, setServiceSearch] = useState('')
 
   useEffect(() => {
     let active = true
@@ -32,7 +34,7 @@ const IncentiveSchemeForm = () => {
     const load = async () => {
       setLoading(true)
       try {
-        const requests = [apiClient.get('/services/incentive-options', { signal: controller.signal })]
+        const requests = [apiClient.get('/services/incentive-options', { params: id ? { incentiveSchemeId: id } : {}, signal: controller.signal })]
         if (id) requests.push(apiClient.get(`/incentive-schemes/${id}`, { signal: controller.signal }))
         const results = await Promise.all(requests)
         if (!active) return
@@ -49,12 +51,13 @@ const IncentiveSchemeForm = () => {
               processStageName: rate.processStageName || '',
               amount: rate.amount ?? '',
               isNew: false,
+              enabled: true,
             })),
           }))
           setValues({
             serviceId: scheme.serviceId || '',
             periods,
-            rateGroups: [{ ...createRateGroup(), serviceId: scheme.serviceId || '' }],
+            rateGroups: [],
           })
         } else {
           setValues(initialValues())
@@ -79,6 +82,7 @@ const IncentiveSchemeForm = () => {
       processStageId: stage.processStageId,
       processStageName: stage.name,
       amount: '',
+      enabled: false,
       startDate,
       endDate,
       isNew: true,
@@ -116,6 +120,13 @@ const IncentiveSchemeForm = () => {
       rates: group.rates.map(rate => ({ ...rate, [key]: value })),
     } : group),
   }))
+  const toggleGroupRate = (groupId, processStageId, enabled) => setValues(current => ({
+    ...current,
+    rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
+      ...group,
+      rates: group.rates.map(rate => rate.processStageId === processStageId ? { ...rate, enabled } : rate),
+    } : group),
+  }))
   const changeGroupRate = (groupId, processStageId, amount) => setValues(current => ({
     ...current,
     rateGroups: current.rateGroups.map(group => group.groupId === groupId ? {
@@ -130,12 +141,18 @@ const IncentiveSchemeForm = () => {
     setSaving(true)
     setError('')
     try {
+      const hasValidRates = (values.rateGroups || []).some(group => group.rates.some(rate => rate.enabled && rate.amount !== ''))
+      if (!hasValidRates) {
+        setError('Pilih minimal satu tahapan proses dan isi nominal insentifnya.')
+        setSaving(false)
+        return
+      }
       const payload = {
         serviceId: selectedServiceId,
         periods: (values.rateGroups || []).map(group => ({
           startDate: group.startDate,
           endDate: group.endDate || null,
-          rates: (group.rates || []).map(rate => ({
+          rates: (group.rates || []).filter(rate => rate.enabled).map(rate => ({
             processStageId: rate.processStageId,
             amount: Number(rate.amount),
           })),
@@ -163,14 +180,23 @@ const IncentiveSchemeForm = () => {
               {error && <CAlert color="danger">{error}</CAlert>}
               <CRow className="g-3 mb-4">
                 <CCol xs={12} md={6}>
-                  <CFormSelect
-                    label={<span>Layanan <span className="text-danger">*</span></span>}
-                    value={selectedServiceId}
-                    onChange={e => changeService(e.target.value)}
-                    options={[{ label: 'Pilih layanan', value: '' }, ...options.services.map(item => ({ label: item.name, value: item.serviceId }))]}
-                    required
-                    disabled={saving || Boolean(values.periods?.length)}
-                  />
+                  <label className="form-label">Layanan <span className="text-danger">*</span></label>
+                  <div className="position-relative">
+                    <button type="button" className="form-select text-start" onClick={() => setServiceDropdownOpen(open => !open)} disabled={saving || Boolean(values.periods?.length)}>
+                      {options.services.find(item => item.serviceId === selectedServiceId)?.name || 'Pilih layanan'}
+                    </button>
+                    {serviceDropdownOpen && !values.periods?.length && (
+                      <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 20, maxHeight: 280, overflowY: 'auto' }}>
+                        <input className="form-control form-control-sm mb-2" placeholder="Cari layanan..." value={serviceSearch} onChange={e => setServiceSearch(e.target.value)} autoFocus />
+                        {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).map(item => (
+                          <button key={item.serviceId} type="button" className="dropdown-item rounded py-2" onClick={() => { changeService(item.serviceId); setServiceDropdownOpen(false); setServiceSearch('') }}>
+                            {item.name}
+                          </button>
+                        ))}
+                        {options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase())).length === 0 && <div className="small text-body-secondary px-2 py-2">Layanan tidak ditemukan.</div>}
+                      </div>
+                    )}
+                  </div>
                   <div className="form-text">Satu pengaturan insentif hanya berlaku untuk satu layanan.</div>
                 </CCol>
               </CRow>
@@ -209,9 +235,9 @@ const IncentiveSchemeForm = () => {
                 <div className="mb-3">
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <strong>Periode Tarif</strong>
-                    <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
+                    {id && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
                       Tambah Periode Tarif
-                    </CButton>
+                    </CButton>}
                   </div>
 
                   {(values.rateGroups || []).map((group, groupIndex) => {
@@ -249,10 +275,15 @@ const IncentiveSchemeForm = () => {
                               <tbody>
                                 {group.rates.map(rate => (
                                   <tr key={rate.processStageId}>
-                                    <td>{rate.processStageName}</td>
+                                    <td>
+                                      <label className="d-flex align-items-center gap-2 mb-0">
+                                        <input className="form-check-input mt-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} />
+                                        <span>{rate.processStageName}</span>
+                                      </label>
+                                    </td>
                                     <td>{service?.unit?.symbol || '-'}</td>
                                     <td>
-                                      <CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required disabled={saving} />
+                                      <CFormInput type="number" min="0" step="0.01" size="sm" placeholder="Masukkan nominal" value={rate.amount} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value)} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} />
                                     </td>
                                   </tr>
                                 ))}
