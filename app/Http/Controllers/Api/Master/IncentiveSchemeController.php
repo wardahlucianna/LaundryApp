@@ -195,7 +195,7 @@ class IncentiveSchemeController extends Controller
                     'serviceId' => $rate->serviceId,
                     'serviceName' => $rate->service?->name,
                     'unitName' => $rate->service?->unit?->name,
-                    'unitSymbol' => $rate->service?->unit?->symbol,
+                    'unitSymbol' => $rate->calculationUnit,
                     'processStageId' => $rate->processStageId,
                     'processStageName' => $rate->processStage?->name,
                     'calculationUnit' => $rate->calculationUnit,
