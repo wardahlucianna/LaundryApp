@@ -12,8 +12,6 @@ import GlobalPagination from '../../../components/data/GlobalPagination'
 import ConfirmModal from '../../../components/ConfirmModal'
 import { getDeduped } from '../../../../services/api'
 
-const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
-const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value || 0))
 
 const ServiceList = () => {
   const navigate = useNavigate()
