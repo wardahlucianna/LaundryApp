@@ -73,7 +73,21 @@ class PermissionGroupController extends Controller
             $query->where('isActive', $request->boolean('isActive'));
         }
 
-        return response()->json($query->paginate($perPage));
+        $paginator = $query->paginate($perPage);
+
+        return response()->json([
+            'current_page' => $paginator->currentPage(),
+            'data' => $paginator->getCollection()->map(fn (PermissionGroup $group) => [
+                'groupFeatureId' => $group->groupFeatureId,
+                'icon' => $group->icon,
+                'name' => $group->name,
+                'isActive' => $group->isActive,
+                'features_count' => $group->features_count,
+            ]),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+        ]);
     }
 
     /**
