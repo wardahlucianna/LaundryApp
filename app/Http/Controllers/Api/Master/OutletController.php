@@ -63,7 +63,16 @@ class OutletController extends Controller
 
     public function show(Outlet $outlet)
     {
-        return response()->json(['data' => $outlet]);
+        return response()->json([
+            'data' => [
+                'outletId' => $outlet->outletId,
+                'name' => $outlet->name,
+                'address' => $outlet->address,
+                'whatsapp' => $outlet->whatsapp,
+                'isPrimary' => (bool) $outlet->isPrimary,
+                'isActive' => (bool) $outlet->isActive,
+            ],
+        ]);
     }
 
     public function update(Request $request, Outlet $outlet)
