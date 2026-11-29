@@ -139,7 +139,7 @@ const ServiceList = () => {
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * pageSize + index + 1 },
     { key: 'name', title: 'Nama Layanan', render: (row) => <div><div className="fw-semibold">{row.name}</div><small className="text-body-secondary">{row.serviceType?.name || '-'}</small></div> },
     { key: 'unit', title: 'Satuan', width: 90, render: (row) => row.unit?.symbol || row.unit?.name || '-' },
-    { key: 'minimumOrder', title: 'Minimal Order', width: 130, render: (row) => `${formatQuantity(row.minimumOrder)} ${row.unit?.symbol || row.unit?.name || ''}`.trim() },
+    { key: 'minimumOrder', title: 'Minimal Order', width: 130, render: (row) => row.hasMinimumOrder ? `${formatQuantity(row.minimumOrder)} ${row.unit?.symbol || row.unit?.name || ''}`.trim() : '-' },
     { key: 'duration', title: 'Estimasi', width: 110, render: (row) => `${row.duration} ${row.durationUnit}` },
     { key: 'processStages', title: 'Tahapan Proses', render: (row) => row.processStages?.length ? <small>{row.processStages.map((stage) => stage.name).join(' → ')}</small> : <small className="text-body-secondary">Belum diatur</small> },
     { key: 'status', title: 'Status', width: 100, render: (row) => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
@@ -205,7 +205,7 @@ const ServiceList = () => {
               <CCol xs={12} md={6}><div className="small text-body-secondary mb-1">Nama Layanan</div><div className="fw-semibold">{detailService.name}</div></CCol>
               <CCol xs={12} md={6}><div className="small text-body-secondary mb-1">Jenis Layanan</div><div className="fw-semibold">{detailService.serviceType?.name || '-'}</div></CCol>
               <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Satuan</div><div className="fw-semibold">{detailService.unit?.symbol || detailService.unit?.name || '-'}</div></CCol>
-              <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Minimal Order</div><div className="fw-semibold">{formatQuantity(detailService.minimumOrder)} {detailService.unit?.symbol || detailService.unit?.name || ''}</div></CCol>
+              <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Minimal Order</div><div className="fw-semibold">{detailService.hasMinimumOrder ? `${formatQuantity(detailService.minimumOrder)} ${detailService.unit?.symbol || detailService.unit?.name || ''}` : 'Tidak diberlakukan'}</div></CCol>
               <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Estimasi Pengerjaan</div><div className="fw-semibold">{detailService.duration} {detailService.durationUnit}</div></CCol>
               <CCol xs={12} md={4}><div className="small text-body-secondary mb-1">Status</div><CBadge color={detailService.isActive ? 'success' : 'secondary'}>{detailService.isActive ? 'Aktif' : 'Nonaktif'}</CBadge></CCol>
             </CRow>
