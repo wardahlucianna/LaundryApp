@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models\Master;
+namespace App\\Models\\Master;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Support\\Str;
 
 class ServiceType extends Model
 {
@@ -14,7 +14,7 @@ class ServiceType extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['name', 'isActive'];
+    protected $fillable = ['name', 'icon', 'isActive'];
 
     protected $casts = [
         'isActive' => 'boolean',
