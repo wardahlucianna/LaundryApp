@@ -91,13 +91,13 @@ const IncentiveSchemePage = () => {
   }
 
   const remove = async (row) => {
-    if (!window.confirm(`Hapus skema "${row.name}" beserta seluruh riwayat tarifnya?`)) return
+    if (!window.confirm(`Nonaktifkan skema "${row.name}"? Riwayat tarif tetap disimpan.`)) return
     try {
       await apiClient.delete(`/incentive-schemes/${row.incentiveSchemeId}`)
       setNotice('Skema insentif berhasil dinonaktifkan.')
       await load()
     } catch (e) {
-      setError(e.response?.data?.message || 'Gagal menghapus skema insentif.')
+      setError(e.response?.data?.message || 'Gagal menonaktifkan skema insentif.')
     }
   }
 
