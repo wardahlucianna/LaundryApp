@@ -130,7 +130,12 @@ class RoleController extends Controller
         unset($data['featureIds']);
 
         DB::transaction(function () use ($role, $data, $featureIds) {
-            $role->update($data);
+            // Set audit fields for every successful PUT, including requests
+            // that only synchronize feature access and do not change role data.
+            $role->fill($data);
+            $role->updateBy = auth()->id();
+            $role->updatedAt = now();
+            $role->save();
 
             if ($featureIds !== null) {
                 if (strtoupper(trim($role->name)) === 'SUPER ADMIN') {
