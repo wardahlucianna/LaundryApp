@@ -108,6 +108,13 @@ class IncentiveSchemeController extends Controller
             throw ValidationException::withMessages(['details' => 'Tambahkan minimal satu tarif insentif.']);
         }
 
+        $serviceIds = collect($validated['details'])->pluck('serviceId')->unique();
+        if ($serviceIds->count() > 1) {
+            throw ValidationException::withMessages([
+                'details' => 'Satu pengaturan insentif hanya boleh menggunakan satu layanan. Tambahkan periode tarif untuk layanan yang sama.',
+            ]);
+        }
+
         foreach ($validated['details'] as $index => $rate) {
             if (!empty($rate['endDate']) && $rate['endDate'] < $rate['startDate']) {
                 throw ValidationException::withMessages(['details' => 'Tanggal akhir tarif tidak boleh lebih awal dari tanggal mulai berlaku.']);
