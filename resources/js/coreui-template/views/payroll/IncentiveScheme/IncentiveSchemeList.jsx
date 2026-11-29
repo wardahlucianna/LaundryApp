@@ -36,7 +36,7 @@ const IncentiveSchemeList = () => {
       setRows(data.data || [])
       setPagination({ current_page: data.current_page || 1, last_page: data.last_page || 1, total: data.total || 0 })
     } catch (e) {
-      setError(e.response?.data?.message || e.message || 'Gagal memuat skema insentif.')
+      setError(e.response?.data?.message || e.message || 'Gagal memuat master insentif.')
     } finally {
       setLoading(false)
     }
@@ -80,7 +80,7 @@ const IncentiveSchemeList = () => {
       setNotice('Skema insentif berhasil dinonaktifkan. Riwayat tarif tetap disimpan.')
       await load()
     } catch (e) {
-      setError(e.response?.data?.message || 'Gagal menonaktifkan skema insentif.')
+      setError(e.response?.data?.message || 'Gagal menonaktifkan master insentif.')
     } finally {
       setDeactivating(false)
     }
@@ -88,12 +88,12 @@ const IncentiveSchemeList = () => {
 
   const columns = [
     { key: 'number', title: 'No.', width: 60, render: (_row, index) => (pagination.current_page - 1) * 10 + index + 1 },
-    { key: 'name', title: 'Nama Skema Insentif', render: row => <span className="fw-semibold">{row.name}</span> },
+    { key: 'name', title: 'Nama Master Insentif', render: row => <span className="fw-semibold">{row.name}</span> },
     { key: 'details', title: 'Jumlah Tarif', width: 130, render: row => `${row.details_count || 0} tarif` },
     { key: 'status', title: 'Status', width: 120, render: row => <CBadge color={row.isActive ? 'success' : 'secondary'}>{row.isActive ? 'Aktif' : 'Nonaktif'}</CBadge> },
     { key: 'actions', title: 'Aksi', width: 120, className: 'text-center', headerClassName: 'text-center', render: row => <div className="table-actions d-inline-flex gap-2">
-      <CButton color="primary" variant="outline" size="sm" title="Ubah skema insentif" aria-label={`Ubah ${row.name}`} onClick={() => navigate(`/incentive-schemes/form/${row.incentiveSchemeId}`)}><CIcon icon={cilPencil} /></CButton>
-      <CButton color="danger" variant="outline" size="sm" title="Nonaktifkan skema" aria-label={`Nonaktifkan ${row.name}`} disabled={!row.isActive} onClick={() => setTarget(row)}><CIcon icon={cilBan} /></CButton>
+      <CButton color="primary" variant="outline" size="sm" title="Ubah master insentif" aria-label={`Ubah ${row.name}`} onClick={() => navigate(`/incentive-schemes/form/${row.incentiveSchemeId}`)}><CIcon icon={cilPencil} /></CButton>
+      <CButton color="danger" variant="outline" size="sm" title="Nonaktifkan master" aria-label={`Nonaktifkan ${row.name}`} disabled={!row.isActive} onClick={() => setTarget(row)}><CIcon icon={cilBan} /></CButton>
     </div> },
   ]
 
@@ -102,14 +102,14 @@ const IncentiveSchemeList = () => {
       <div className="role-list-page">
         <CCard className="role-panel role-list-panel mb-4">
           <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <strong className="fs-5">Daftar Skema Insentif</strong>
-            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/incentive-schemes/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Skema Insentif</CButton>
+            <strong className="fs-5">Daftar Master Insentif</strong>
+            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/incentive-schemes/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Master Insentif</CButton>
           </CCardHeader>
           <CCardBody>
             <CRow className="mb-3"><CCol xs={12}>
               <div className="d-flex flex-column gap-2 w-100">
                 <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 w-100">
-                  <CFormInput className="flex-grow-1 w-auto" placeholder="Cari nama skema insentif" value={searchInput} onChange={e => setSearchInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), applySearch())} />
+                  <CFormInput className="flex-grow-1 w-auto" placeholder="Cari nama master insentif" value={searchInput} onChange={e => setSearchInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), applySearch())} />
                   <CFormSelect style={{ maxWidth: 160 }} value={statusInput} onChange={e => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: '1' }, { label: 'Nonaktif', value: '0' }]} />
                 </div>
                 <div className="d-flex flex-wrap align-items-center gap-2 pb-3 border-bottom">
@@ -118,12 +118,12 @@ const IncentiveSchemeList = () => {
                 </div>
               </div>
             </CCol></CRow>
-            <GlobalTable columns={columns} rows={rows} rowKey="incentiveSchemeId" loading={loading} emptyMessage="Data skema insentif belum tersedia." hover responsive className="role-table" />
+            <GlobalTable columns={columns} rows={rows} rowKey="incentiveSchemeId" loading={loading} emptyMessage="Data master insentif belum tersedia." hover responsive className="role-table" />
             <GlobalPagination currentPage={pagination.current_page} lastPage={pagination.last_page} total={pagination.total} perPage={10} onPageChange={setPage} loading={loading} />
           </CCardBody>
         </CCard>
       </div>
-      <ConfirmModal visible={Boolean(target)} title="Konfirmasi Nonaktifkan Skema" message={target ? `Yakin ingin menonaktifkan skema insentif "${target.name}"? Riwayat tarif tetap disimpan.` : ''} confirmText="Nonaktifkan" cancelText="Batal" color="danger" loading={deactivating} onConfirm={deactivate} onCancel={() => setTarget(null)} />
+      <ConfirmModal visible={Boolean(target)} title="Konfirmasi Nonaktifkan Skema" message={target ? `Yakin ingin menonaktifkan master insentif "${target.name}"? Riwayat tarif tetap disimpan.` : ''} confirmText="Nonaktifkan" cancelText="Batal" color="danger" loading={deactivating} onConfirm={deactivate} onCancel={() => setTarget(null)} />
     </MasterPageLayout>
   )
 }
