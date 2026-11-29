@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Master\ProcessStage;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ProcessStageController extends Controller
 {
@@ -15,8 +14,7 @@ class ProcessStageController extends Controller
 
         if ($search = trim($request->string('search')->toString())) {
             $query->where(fn ($builder) => $builder
-                ->where('name', 'ilike', "%{$search}%")
-                ->orWhere('code', 'ilike', "%{$search}%"));
+                ->where('name', 'ilike', "%{$search}%"));
         }
 
         if ($request->has('isActive')) {
@@ -72,10 +70,6 @@ class ProcessStageController extends Controller
     private function validatedData(Request $request, ?ProcessStage $processStage = null): array
     {
         return $request->validate([
-            'code' => [
-                'required', 'string', 'max:30',
-                Rule::unique('processStages', 'code')->ignore($processStage?->processStageId, 'processStageId'),
-            ],
             'name' => [
                 'required', 'string', 'max:100',
                 Rule::unique('processStages', 'name')->ignore($processStage?->processStageId, 'processStageId'),
