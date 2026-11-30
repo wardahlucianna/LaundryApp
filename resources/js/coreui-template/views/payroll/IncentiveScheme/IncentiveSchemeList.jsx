@@ -8,8 +8,7 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
 import ConfirmModal from '../../../components/ConfirmModal'
-import apiClient from '../../../../services/api'
-import { getCached } from '../../../../services/api'
+import apiClient, { getCached } from '../../../../services/api'
 
 const IncentiveSchemeList = () => {
   const navigate = useNavigate()
@@ -92,7 +91,7 @@ const IncentiveSchemeList = () => {
                 <CFormInput placeholder="Cari nama layanan..." value={searchInput} onChange={e => setSearchInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && applyFilters()} />
               </CCol>
               <CCol xs={12} md={3}>
-                <CFormSelect value={statusInput} onChange={e => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: 'active' }, { label: 'Belum Aktif', value: 'inactive' }]} />
+                <CFormSelect value={statusInput} onChange={e => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: 'active' }, { label: 'Tidak Aktif', value: 'inactive' }]} />
               </CCol>
               <CCol xs={12} md={3} className="d-flex gap-2">
                 <CButton color="primary" size="sm" className="role-compact-button" onClick={applyFilters}><CIcon icon={cilSearch} className="me-1" />Cari</CButton>
