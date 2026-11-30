@@ -485,7 +485,7 @@ const IncentiveSchemeForm = () => {
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Akhir Berlaku</label>
                             <div className="position-relative">
-                              <div className="form-control bg-body-secondary d-flex align-items-center" style={{ minHeight: '52px', paddingRight: '3rem' }}>{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
+                              <div className="form-control bg-body-secondary d-flex align-items-center" style={{ minHeight: '44px', height: '44px', padding: '0 3rem 0 0.75rem', boxSizing: 'border-box' }}>{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
                               <span className="position-absolute top-50 end-0 translate-middle-y me-3 d-flex align-items-center justify-content-center text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none', width: '20px', height: '24px', lineHeight: 1 }}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
                               </span>
