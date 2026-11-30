@@ -109,9 +109,8 @@ const IncentiveSchemeDetail = () => {
                       <div className="border rounded p-3">
                         <div className="fw-semibold mb-3">Rincian Tarif per Tahapan Proses</div>
                         <div className="d-flex flex-column gap-2">
-                          {period.rates.map((rate, rateIndex) => (
+                          {period.rates.map(rate => (
                             <div key={rate.incentivePeriodDetailId || rate.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
-                              <span className="badge bg-primary">{rateIndex + 1}</span>
                               <div className="flex-grow-1 min-w-0">
                                 <div className="fw-semibold">{rate.processStageName || '-'}</div>
                                 <div className="small text-body-secondary">Nominal insentif per {detail.unitSymbol || 'satuan'}</div>
