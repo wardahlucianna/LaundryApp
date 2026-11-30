@@ -592,9 +592,6 @@ const IncentiveSchemeForm = () => {
                       <div key={group.groupId} className="border rounded p-3 mb-3">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <strong>Periode Tarif Baru</strong>
-                          <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
-                            <CIcon icon={cilArrowLeft} className="me-1" />Kembali
-                          </CButton>
                         </div>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
@@ -630,7 +627,10 @@ const IncentiveSchemeForm = () => {
                             </tbody>
                           </table>
                         </div>
-                        <div className="d-flex justify-content-end mt-3">
+                        <div className="d-flex justify-content-end align-items-center gap-2 mt-3">
+                          <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
+                            <CIcon icon={cilArrowLeft} className="me-1" />Kembali
+                          </CButton>
                           <CButton size="sm" color="primary" type="button" onClick={event => save(event, group.groupId)} disabled={saving}>{saving ? <><CSpinner size="sm" className="me-2" />Menyimpan...</> : 'Simpan Periode'}</CButton>
                         </div>
                       </div>
