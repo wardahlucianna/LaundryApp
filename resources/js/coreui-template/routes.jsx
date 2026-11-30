@@ -2,6 +2,7 @@ import React from 'react'
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const IncentiveSchemeList = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeList'))
 const IncentiveSchemeForm = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeForm'))
+const IncentiveSchemeDetail = React.lazy(() => import('./views/payroll/IncentiveScheme/IncentiveSchemeDetail'))
 const CustomerList = React.lazy(() => import('./views/master/Customer/CustomerList'))
 const CustomerForm = React.lazy(() => import('./views/master/Customer/CustomerForm'))
 const PointRewardSettingsForm = React.lazy(() => import('./views/settings/PointRewardSettings/PointRewardSettingsForm'))
@@ -33,6 +34,7 @@ export const routes = [
   { path: '/point-reward-settings', name: 'Pengaturan Poin & Reward', element: PointRewardSettingsForm },
   { path: '/outlets', name: 'Manajemen Outlet', element: OutletList },
   { path: '/incentive-schemes', name: 'Master Insentif', element: IncentiveSchemeList },
+  { path: '/incentive-schemes/detail/:id', name: 'Detail Tarif Insentif', element: IncentiveSchemeDetail },
   { path: '/incentive-schemes/form', name: 'Tambah Skema Insentif', element: IncentiveSchemeForm },
   { path: '/incentive-schemes/form/:id', name: 'Ubah Skema Insentif', element: IncentiveSchemeForm },
   { path: '/outlets/form', name: 'Tambah Outlet', element: OutletForm },
