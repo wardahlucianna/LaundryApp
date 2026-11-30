@@ -6,6 +6,23 @@ import { cilArrowLeft, cilPencil } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import { getDeduped } from '../../../../services/api'
 
+const getPeriodStatus = period => {
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  if (period.startDate <= today && (!period.endDate || period.endDate >= today)) return 'active'
+  if (period.startDate > today) return 'upcoming'
+  return 'ended'
+}
+
+const sortPeriods = periods => [...periods].sort((a, b) => {
+  const priority = { active: 0, upcoming: 1, ended: 2 }
+  const aStatus = getPeriodStatus(a)
+  const bStatus = getPeriodStatus(b)
+  if (priority[aStatus] !== priority[bStatus]) return priority[aStatus] - priority[bStatus]
+  if (aStatus === 'ended') return String(b.endDate || b.startDate).localeCompare(String(a.endDate || a.startDate))
+  return String(a.startDate).localeCompare(String(b.startDate))
+})
+
 const formatDate = value => {
   if (!value) return 'Tidak dibatasi'
   const [year, month, day] = String(value).split('-')
