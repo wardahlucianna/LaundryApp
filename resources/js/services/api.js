@@ -15,8 +15,47 @@ export const apiBase = !configuredBase
 const pendingGetRequests = new Map()
 const cachedGetResponses = new Map()
 const GET_CACHE_TTL = 2 * 60 * 1000
+const PERSISTENT_GET_CACHE_PREFIX = 'sunriseLaundry:get-cache:'
 
-export const clearGetCache = () => cachedGetResponses.clear()
+const readPersistentCache = (key) => {
+  try {
+    const raw = localStorage.getItem(`${PERSISTENT_GET_CACHE_PREFIX}${key}`)
+    if (!raw) return null
+
+    const cached = JSON.parse(raw)
+    if (!cached || cached.expiresAt <= Date.now() || !Object.hasOwn(cached, 'data')) {
+      localStorage.removeItem(`${PERSISTENT_GET_CACHE_PREFIX}${key}`)
+      return null
+    }
+
+    return cached
+  } catch {
+    return null
+  }
+}
+
+const writePersistentCache = (key, data, expiresAt) => {
+  try {
+    localStorage.setItem(
+      `${PERSISTENT_GET_CACHE_PREFIX}${key}`,
+      JSON.stringify({ data, expiresAt }),
+    )
+  } catch {
+    // Storage may be unavailable or full; the in-memory cache still works.
+  }
+}
+
+export const clearGetCache = () => {
+  cachedGetResponses.clear()
+
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PERSISTENT_GET_CACHE_PREFIX))
+      .forEach((key) => localStorage.removeItem(key))
+  } catch {
+    // Ignore storage access errors.
+  }
+}
 
 export const getCached = async (url, config = {}, ttl = GET_CACHE_TTL) => {
   const key = `${url}:${JSON.stringify(config.params || {})}`
@@ -24,8 +63,23 @@ export const getCached = async (url, config = {}, ttl = GET_CACHE_TTL) => {
   if (cached && cached.expiresAt > Date.now()) return cached.response
   if (cached) cachedGetResponses.delete(key)
 
+  const persistent = readPersistentCache(key)
+  if (persistent) {
+    const response = {
+      data: persistent.data,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+    }
+    cachedGetResponses.set(key, { response, expiresAt: persistent.expiresAt })
+    return response
+  }
+
   const response = await getDeduped(url, config)
-  cachedGetResponses.set(key, { response, expiresAt: Date.now() + ttl })
+  const expiresAt = Date.now() + ttl
+  cachedGetResponses.set(key, { response, expiresAt })
+  writePersistentCache(key, response.data, expiresAt)
   return response
 }
 
@@ -64,6 +118,7 @@ apiClient.interceptors.response.use(
     const isLoginRequest = requestUrl.includes('/auth/login') || requestUrl.includes('/login')
 
     if (status === 401 && !isLoginRequest) {
+      clearGetCache()
       localStorage.removeItem('auth_token')
       localStorage.removeItem('access_token')
       localStorage.removeItem('token')
