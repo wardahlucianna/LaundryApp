@@ -6,7 +6,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilArrowLeft, cilPencil } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
-import apiClient, { getDeduped } from '../../../../services/api'
+import { getDeduped } from '../../../../services/api'
 
 const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
 const formatRupiah = (value) => new Intl.NumberFormat('id-ID').format(Number(value || 0))
@@ -28,9 +28,6 @@ const ServiceDetail = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const [service, setService] = useState(null)
-  const [serviceTypes, setServiceTypes] = useState([])
-  const [units, setUnits] = useState([])
-  const [outlets, setOutlets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -40,17 +37,9 @@ const ServiceDetail = () => {
       setLoading(true)
       setError('')
       try {
-        const [serviceResponse, typesResponse, unitsResponse, outletsResponse] = await Promise.all([
-          getDeduped(`/services/${id}`),
-          getDeduped('/service-types/options'),
-          getDeduped('/units/options'),
-          getDeduped('/outlets/options'),
-        ])
+        const serviceResponse = await getDeduped(`/services/${id}`)
         if (!active) return
         setService(serviceResponse.data?.data || null)
-        setServiceTypes(typesResponse.data?.data || [])
-        setUnits(unitsResponse.data?.data || [])
-        setOutlets(outletsResponse.data?.data || [])
       } catch (loadError) {
         if (!active) return
         setError(loadError.response?.data?.message || 'Gagal memuat detail layanan.')
@@ -65,8 +54,9 @@ const ServiceDetail = () => {
     }
   }, [id])
 
-  const selectedServiceType = serviceTypes.find((type) => type.serviceTypeId === service?.serviceTypeId)
-  const selectedUnit = units.find((unit) => unit.unitId === service?.unitId)
+  const selectedServiceType = service?.serviceType
+  const selectedUnit = service?.unit
+  const outlets = service?.outlets || []
   const selectedStages = service?.processStages || []
   const priceByOutlet = new Map((service?.prices || []).map((price) => [price.outletId, price]))
 
