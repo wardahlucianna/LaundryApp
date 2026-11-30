@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\Master\Service;
+use App\Models\Master\IncentiveScheme;
 use App\Models\Master\ServiceOutletPrice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,32 @@ class ServiceController extends Controller
         $service->load([
             'outletPrices.outlet:outletId,name', 'processStages' => fn ($builder) => $builder->orderBy('serviceProcessStages.sequence'),
         ]);
-        return response()->json(['data' => $this->resource($service, false)]);
+
+        $today = now()->toDateString();
+        $activeScheme = IncentiveScheme::query()
+            ->where('serviceId', $service->serviceId)
+            ->with(['periods' => fn ($query) => $query
+                ->whereDate('startDate', '<=', $today)
+                ->where(fn ($periodQuery) => $periodQuery
+                    ->whereNull('endDate')
+                    ->orWhereDate('endDate', '>=', $today))
+                ->with('details.processStage')
+                ->orderByDesc('startDate')])
+            ->first();
+
+        $activePeriod = $activeScheme?->periods->first();
+        $data = $this->resource($service, false);
+        $data['activeIncentive'] = $activePeriod ? [
+            'startDate' => $activePeriod->startDate?->format('Y-m-d'),
+            'endDate' => $activePeriod->endDate?->format('Y-m-d'),
+            'rates' => $activePeriod->details->map(fn ($detail) => [
+                'processStageId' => $detail->processStageId,
+                'processStageName' => $detail->processStage?->name,
+                'amount' => (int) $detail->amount,
+            ])->values(),
+        ] : null;
+
+        return response()->json(['data' => $data]);
     }
 
     public function update(Request $request, Service $service)
