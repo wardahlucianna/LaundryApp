@@ -372,7 +372,16 @@ const IncentiveSchemeForm = () => {
                           <strong>Periode Tarif {periodIndex + 1}</strong>
                           {isPeriodActive(period) && <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Aktif</span>}
                         </div>
-                        <CButton size="sm" color="primary" variant="outline" onClick={() => editPeriod(period)} disabled={saving || Boolean(editingPeriodId)}>Koreksi Periode</CButton>
+                        <CButton
+                          size="sm"
+                          color="primary"
+                          variant="outline"
+                          onClick={() => editPeriod(period)}
+                          disabled={saving || Boolean(editingPeriodId) || Boolean(period.endDate && period.endDate < today())}
+                          title={period.endDate && period.endDate < today() ? 'Riwayat tarif yang sudah berakhir tidak dapat dikoreksi.' : undefined}
+                        >
+                          Koreksi Periode
+                        </CButton>
                       </div>
                       {editingPeriodId !== period.incentivePeriodId && (
                         <CRow className="g-3 mb-3">
