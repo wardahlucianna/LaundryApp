@@ -432,6 +432,30 @@ const IncentiveSchemeForm = () => {
                         >
                           Koreksi Periode
                         </CButton>
+                        {period.startDate > today() && (
+                          <CButton
+                            size="sm"
+                            color="danger"
+                            variant="outline"
+                            type="button"
+                            disabled={saving}
+                            onClick={async () => {
+                              if (!window.confirm('Hapus periode tarif yang belum berlaku ini?')) return
+                              setSaving(true)
+                              setError('')
+                              try {
+                                await apiClient.delete(`/incentive-schemes/${id}/periods/${period.incentivePeriodId}`)
+                                window.location.reload()
+                              } catch (e) {
+                                setError(e.response?.data?.message || 'Gagal menghapus periode tarif.')
+                              } finally {
+                                setSaving(false)
+                              }
+                            }}
+                          >
+                            Hapus Periode
+                          </CButton>
+                        )}
                       </div>
                       {editingPeriodId !== period.incentivePeriodId && (
                         <CRow className="g-2 mb-2">
@@ -559,7 +583,10 @@ const IncentiveSchemeForm = () => {
                     const service = options.services.find(item => item.serviceId === selectedServiceId)
                     return (
                       <div key={group.groupId} className="border rounded p-3 mb-3">
-                        <strong className="d-block mb-3">Periode Tarif Baru</strong>
+                        <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
+                          <strong>Periode Tarif Baru</strong>
+                          <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Batal</CButton>
+                        </div>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
                             <DatePicker label="Mulai Berlaku" value={group.startDate} onChange={date => changeGroupField(group.groupId, 'startDate', date)} required disabled={saving} />
