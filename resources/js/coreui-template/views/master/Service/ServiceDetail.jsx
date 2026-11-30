@@ -150,25 +150,22 @@ const ServiceDetail = () => {
                       Periode berlaku: {service.activeIncentive.startDate || '-'} s.d. {service.activeIncentive.endDate || 'Tidak dibatasi'}
                     </div>
                     {service.activeIncentive.rates?.length ? (
-                      <div className="table-responsive border rounded">
-                        <table className="table table-sm align-middle mb-0">
-                          <thead>
-                            <tr>
-                              <th>Tahapan Proses</th>
-                              <th className="text-end">Nominal Insentif</th>
-                              <th>Satuan</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {service.activeIncentive.rates.map(rate => (
-                              <tr key={rate.processStageId}>
-                                <td>{rate.processStageName || '-'}</td>
-                                <td className="text-end fw-semibold">Rp {formatRupiah(rate.amount)}</td>
-                                <td>{selectedUnit?.symbol || '-'}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                      <div className="border rounded p-3">
+                        <div className="fw-semibold mb-3">Rincian Tarif Insentif</div>
+                        <div className="d-flex flex-column gap-2">
+                          {service.activeIncentive.rates.map((rate, index) => (
+                            <div key={rate.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
+                              <span className="badge bg-primary">{index + 1}</span>
+                              <div className="flex-grow-1 min-w-0">
+                                <div className="fw-semibold">{rate.processStageName || '-'}</div>
+                                <div className="small text-body-secondary">Nominal insentif per {selectedUnit?.symbol || 'satuan'}</div>
+                              </div>
+                              <div className="text-end fw-semibold text-primary text-nowrap">
+                                Rp {formatRupiah(rate.amount)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ) : (
                       <CAlert color="info" className="mb-0">Periode insentif aktif belum memiliki rincian tarif.</CAlert>
