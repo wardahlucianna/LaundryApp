@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CButton, CCard, CCardBody, CCardHeader, CModal, CModalBody, CModalFooter, CModalHeader, CModalTitle, CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilPencil, cilPlus, cilEye } from '@coreui/icons'
+import { cilPencil, cilPlus } from '@coreui/icons'
+import { eye } from '../../../assets/icons/eye'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
@@ -64,7 +65,7 @@ const IncentiveSchemeList = () => {
     { key: 'service', title: 'Layanan', render: row => <span className="fw-semibold">{row.service_name || '-'}</span> },
     { key: 'periods', title: 'Periode Tarif', width: 140, render: row => `${row.period_count || 0} periode` },
     { key: 'details', title: 'Jumlah Tarif Tahapan', width: 180, render: row => `${row.details_count || 0} tarif` },
-    { key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center', render: row => <div className="table-actions d-inline-flex gap-2"><CButton color="info" variant="outline" size="sm" title="Lihat detail tarif" aria-label="Lihat detail tarif" onClick={() => showDetail(row)}><CIcon icon={cilEye} /></CButton><CButton color="primary" variant="outline" size="sm" title="Ubah tarif layanan" aria-label="Ubah tarif layanan" onClick={() => navigate('/incentive-schemes/form/' + row.incentiveSchemeId)}><CIcon icon={cilPencil} /></CButton></div> },
+    { key: 'actions', title: 'Aksi', width: 150, className: 'text-center', headerClassName: 'text-center', render: row => <div className="table-actions d-inline-flex gap-2"><CButton color="info" variant="outline" size="sm" title="Lihat detail tarif" aria-label="Lihat detail tarif" onClick={() => showDetail(row)}><CIcon icon={eye} /></CButton><CButton color="primary" variant="outline" size="sm" title="Ubah tarif layanan" aria-label="Ubah tarif layanan" onClick={() => navigate('/incentive-schemes/form/' + row.incentiveSchemeId)}><CIcon icon={cilPencil} /></CButton></div> },
   ]
 
   return (
