@@ -648,8 +648,8 @@ const IncentiveSchemeForm = () => {
         visible={Boolean(deletePeriodTarget)}
         title="Konfirmasi Hapus Periode Tarif"
         message={deletePeriodTarget ? 'Yakin ingin menghapus periode tarif yang belum berlaku ini?' : ''}
-        confirmText="Hapus"
-        cancelText="Batal"
+        confirmText={deletingPeriod ? 'Menghapus...' : 'Ya, Hapus'}
+        cancelText="Tidak"
         color="danger"
         loading={deletingPeriod}
         onConfirm={async () => {
