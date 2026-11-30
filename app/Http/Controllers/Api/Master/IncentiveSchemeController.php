@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\Master\IncentiveScheme;
+use App\Models\Master\IncentivePeriod;
 use App\Models\Master\Service;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -86,6 +87,24 @@ class IncentiveSchemeController extends Controller
         });
 
         return response()->json(['data' => $this->resource($incentiveScheme), 'message' => 'Tarif insentif berhasil diperbarui.']);
+    }
+
+    public function destroyPeriod(IncentiveScheme $incentiveScheme, IncentivePeriod $incentivePeriod)
+    {
+        abort_unless($incentivePeriod->incentiveSchemeId === $incentiveScheme->incentiveSchemeId, 404);
+
+        if (Carbon::parse($incentivePeriod->startDate)->lte(Carbon::today())) {
+            throw ValidationException::withMessages([
+                'period' => 'Periode tarif yang sudah mulai berlaku tidak dapat dihapus.',
+            ]);
+        }
+
+        DB::transaction(function () use ($incentivePeriod) {
+            $incentivePeriod->details()->delete();
+            $incentivePeriod->delete();
+        });
+
+        return response()->json(['message' => 'Periode tarif mendatang berhasil dihapus.']);
     }
 
     public function destroy(IncentiveScheme $incentiveScheme)
