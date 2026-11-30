@@ -7,6 +7,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilArrowLeft, cilPencil, cilTrash } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
+import ConfirmModal from '../../../components/ConfirmModal'
 import apiClient, { getCached } from '../../../../services/api'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -140,6 +141,8 @@ const IncentiveSchemeForm = () => {
   const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false)
   const [serviceSearch, setServiceSearch] = useState('')
   const [editingPeriodId, setEditingPeriodId] = useState('')
+  const [deletePeriodTarget, setDeletePeriodTarget] = useState(null)
+  const [deletingPeriod, setDeletingPeriod] = useState(false)
   const serviceDropdownRef = useRef(null)
 
   useEffect(() => {
@@ -450,19 +453,7 @@ const IncentiveSchemeForm = () => {
                             variant="outline"
                             type="button"
                             disabled={saving}
-                            onClick={async () => {
-                              if (!window.confirm('Hapus periode tarif yang belum berlaku ini?')) return
-                              setSaving(true)
-                              setError('')
-                              try {
-                                await apiClient.delete(`/incentive-schemes/${id}/periods/${period.incentivePeriodId}`)
-                                window.location.reload()
-                              } catch (e) {
-                                setError(e.response?.data?.message || 'Gagal menghapus periode tarif.')
-                              } finally {
-                                setSaving(false)
-                              }
-                            }}
+                            onClick={() => setDeletePeriodTarget(period)}
                             aria-label="Hapus Periode"
                             title="Hapus Periode"
                           >
@@ -651,6 +642,30 @@ const IncentiveSchemeForm = () => {
           )}
         </CCardBody>
       </CCard>
+      <ConfirmModal
+        visible={Boolean(deletePeriodTarget)}
+        title="Konfirmasi Hapus Periode Tarif"
+        message={deletePeriodTarget ? 'Yakin ingin menghapus periode tarif yang belum berlaku ini?' : ''}
+        confirmText="Hapus"
+        cancelText="Batal"
+        color="danger"
+        loading={deletingPeriod}
+        onConfirm={async () => {
+          if (!deletePeriodTarget || deletingPeriod) return
+          setDeletingPeriod(true)
+          setError('')
+          try {
+            await apiClient.delete(`/incentive-schemes/${id}/periods/${deletePeriodTarget.incentivePeriodId}`)
+            setDeletePeriodTarget(null)
+            window.location.reload()
+          } catch (e) {
+            setError(e.response?.data?.message || 'Gagal menghapus periode tarif.')
+          } finally {
+            setDeletingPeriod(false)
+          }
+        }}
+        onCancel={() => !deletingPeriod && setDeletePeriodTarget(null)}
+      />
     </MasterPageLayout>
   )
 }
