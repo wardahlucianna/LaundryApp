@@ -90,6 +90,7 @@ class IncentiveSchemeController extends Controller
         $actorId = $request->user()?->getAuthIdentifier();
 
         DB::transaction(function () use ($incentiveScheme, $data, $actorId) {
+            $incentiveScheme->forceFill(['updateBy' => $actorId])->save();
             $this->createPeriods($incentiveScheme, $data['periods'], $actorId);
         });
 
@@ -244,10 +245,11 @@ class IncentiveSchemeController extends Controller
                 $submittedStageIds = collect($periodData['rates'])->pluck('processStageId')->all();
                 $existing->details()->whereNotIn('processStageId', $submittedStageIds)->delete();
                 foreach ($periodData['rates'] as $rate) {
-                    $existing->details()->updateOrCreate(
-                        ['processStageId' => $rate['processStageId']],
-                        ['amount' => (int) $rate['amount'], 'updateBy' => $actorId]
-                    );
+                    $detail = $existing->details()->firstOrNew([
+                        'processStageId' => $rate['processStageId'],
+                    ]);
+                    $detail->amount = (int) $rate['amount'];
+                    $detail->save();
                 }
                 continue;
             }
