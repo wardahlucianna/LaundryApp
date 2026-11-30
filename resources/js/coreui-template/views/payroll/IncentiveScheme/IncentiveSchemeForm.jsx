@@ -78,9 +78,22 @@ const DatePicker = ({ label, value, onChange, min, required = false, disabled = 
   return (
     <div className="position-relative" ref={pickerRef}>
       <label className="form-label fw-semibold">{label}{required && <span className="text-danger"> *</span>}</label>
-      <CButton type="button" color="secondary" variant="outline" className="d-flex align-items-center justify-content-between w-100 text-start bg-body" disabled={disabled} aria-expanded={open} onClick={() => setOpen(current => !current)}>
-        <span className={value ? '' : 'text-body-secondary'}>{value ? formatDate(value) : 'Pilih tanggal'}</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+      <CButton
+        type="button"
+        color="secondary"
+        variant="outline"
+        className="d-flex align-items-center justify-content-between w-100 text-start bg-body"
+        style={{ minHeight: '52px', padding: '0.75rem 0.875rem', lineHeight: 1.5 }}
+        disabled={disabled}
+        aria-expanded={open}
+        onClick={() => setOpen(current => !current)}
+      >
+        <span className={value ? '' : 'text-body-secondary'} style={{ display: 'flex', alignItems: 'center', minHeight: '24px' }}>
+          {value ? formatDate(value) : 'Pilih tanggal'}
+        </span>
+        <span className="d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: '20px', height: '24px', lineHeight: 1 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
+        </span>
       </CButton>
       {required && <input tabIndex={-1} aria-hidden="true" required value={value} onChange={() => {}} className="position-absolute opacity-0" style={{ width: 1, height: 1, bottom: 0, left: 0 }} />}
       {open && (
@@ -388,8 +401,8 @@ const IncentiveSchemeForm = () => {
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Mulai Berlaku</label>
                             <div className="position-relative">
-                              <div className="form-control bg-body-secondary">{formatDate(period.startDate) || '-'}</div>
-                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                              <div className="form-control bg-body-secondary d-flex align-items-center" style={{ minHeight: '52px', paddingRight: '3rem' }}>{formatDate(period.startDate) || '-'}</div>
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 d-flex align-items-center justify-content-center text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none', width: '20px', height: '24px', lineHeight: 1 }}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
                               </span>
                             </div>
@@ -397,8 +410,8 @@ const IncentiveSchemeForm = () => {
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Akhir Berlaku</label>
                             <div className="position-relative">
-                              <div className="form-control bg-body-secondary">{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
-                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                              <div className="form-control bg-body-secondary d-flex align-items-center" style={{ minHeight: '52px', paddingRight: '3rem' }}>{period.endDate ? formatDate(period.endDate) : 'Tidak dibatasi'}</div>
+                              <span className="position-absolute top-50 end-0 translate-middle-y me-3 d-flex align-items-center justify-content-center text-body-secondary" aria-hidden="true" style={{ pointerEvents: 'none', width: '20px', height: '24px', lineHeight: 1 }}>
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>
                               </span>
                             </div>
