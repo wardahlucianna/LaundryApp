@@ -27,9 +27,12 @@ class IncentiveSchemeController extends Controller
     {
         $query = IncentiveScheme::query()
             ->with('service:serviceId,name')
-            ->withCount([
-                'periods as period_count',
-                'periods.details as details_count',
+            ->withCount(['periods as period_count'])
+            ->addSelect([
+                'details_count' => DB::table('incentivePeriods')
+                    ->join('incentivePeriodDetails', 'incentivePeriodDetails.incentivePeriodId', '=', 'incentivePeriods.incentivePeriodId')
+                    ->selectRaw('COUNT(*)')
+                    ->whereColumn('incentivePeriods.incentiveSchemeId', 'incentiveSchemes.incentiveSchemeId'),
             ])
             ->orderBy('createdAt', 'desc');
         if ($search = trim($request->string('search')->toString())) {
