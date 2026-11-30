@@ -105,7 +105,7 @@ const IncentiveSchemeList = () => {
           </CCardBody>
         </CCard>
       </div>
-      <ConfirmModal visible={Boolean(deleteTarget)} title="Konfirmasi Hapus Tarif Insentif" message={deleteTarget ? `Yakin ingin menghapus seluruh pengaturan tarif insentif untuk layanan \"${deleteTarget.service_name}\" beserta semua periodenya?` : ''} confirmText={deleting ? 'Menghapus...' : 'Hapus'} cancelText="Batal" color="danger" loading={deleting} onConfirm={confirmDelete} onCancel={() => !deleting && setDeleteTarget(null)} />
+      <ConfirmModal visible={Boolean(deleteTarget)} title="Konfirmasi Hapus Tarif Insentif" message={deleteTarget ? `Yakin ingin menghapus seluruh pengaturan tarif insentif untuk layanan \"${deleteTarget.service_name}\" beserta semua periodenya?` : ''} confirmText={deleting ? 'Menghapus...' : 'Ya, Hapus'} cancelText="Tidak" color="danger" loading={deleting} onConfirm={confirmDelete} onCancel={() => !deleting && setDeleteTarget(null)} />
     </MasterPageLayout>
   )
 }
