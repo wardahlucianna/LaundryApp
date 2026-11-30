@@ -455,14 +455,14 @@ const IncentiveSchemeForm = () => {
                                       <tbody>
                                         {group.rates.map(rate => (
                                           <tr key={rate.processStageId}>
-                                            <td className="ps-3 py-3">
+                                            <td className="ps-3 py-2">
                                               <label className="d-flex align-items-center gap-3 mb-0" style={{ cursor: saving ? 'default' : 'pointer' }}>
                                                 <input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', borderWidth: '2px', accentColor: '#0d6efd', backgroundColor: rate.enabled ? '#0d6efd' : 'var(--cui-form-check-bg)', borderColor: rate.enabled ? '#0d6efd' : '#6c757d', cursor: saving ? 'default' : 'pointer' }} />
                                                 <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
                                               </label>
                                             </td>
-                                            <td className="py-3 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
-                                            <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
+                                            <td className="py-2 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
+                                            <td className="pe-3 py-2"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                           </tr>
                                         ))}
                                       </tbody>
@@ -549,9 +549,9 @@ const IncentiveSchemeForm = () => {
                             <tbody>
                               {group.rates.map(rate => (
                                 <tr key={rate.processStageId}>
-                                  <td className="ps-3 py-3"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
-                                  <td className="py-3 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
-                                  <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
+                                  <td className="ps-3 py-2"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
+                                  <td className="py-2 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
+                                  <td className="pe-3 py-2"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
                               ))}
                             </tbody>
