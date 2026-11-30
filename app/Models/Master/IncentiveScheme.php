@@ -18,7 +18,26 @@ class IncentiveScheme extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (IncentiveScheme $scheme) => $scheme->incentiveSchemeId ??= (string) Str::uuid());
+        static::creating(function (IncentiveScheme $scheme) {
+            $scheme->incentiveSchemeId ??= (string) Str::uuid();
+            $scheme->createBy ??= auth()->id();
+        });
+
+        static::updating(function (IncentiveScheme $scheme) {
+            $scheme->updateBy = auth()->id();
+        });
+
+        static::created(function (IncentiveScheme $scheme) {
+            $updatedAt = $scheme->getUpdatedAtColumn();
+
+            $scheme->getConnection()
+                ->table($scheme->getTable())
+                ->where($scheme->getKeyName(), $scheme->getKey())
+                ->update([$updatedAt => null]);
+
+            $scheme->setAttribute($updatedAt, null);
+            $scheme->syncOriginal();
+        });
     }
 
     public function service()
