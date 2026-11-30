@@ -85,7 +85,7 @@ const DatePicker = ({ label, value, onChange, min, required = false, disabled = 
         color="secondary"
         variant="outline"
         className="d-flex align-items-center justify-content-between w-100 text-start bg-body"
-        style={{ minHeight: '52px', padding: '0.75rem 0.875rem', lineHeight: 1.5 }}
+        style={{ minHeight: '38px', height: '38px', padding: '0.375rem 0.75rem', lineHeight: 1.5 }}
         disabled={disabled}
         aria-expanded={open}
         onClick={() => setOpen(current => !current)}
