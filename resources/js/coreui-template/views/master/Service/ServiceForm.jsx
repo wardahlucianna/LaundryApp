@@ -404,7 +404,7 @@ const ServiceForm = () => {
                       </div>
                     </CCol>
                   </CRow>
-                ) : <CAlert color="warning" className="mb-0">Belum ada tahapan proses. Tambahkan melalui Master Tahapan Proses.</CAlert>}
+                ) : optionStatus.processStages === 'loading' ? <div className="small text-body-secondary py-2"><CSpinner size="sm" className="me-2" />Memuat tahapan proses...</div> : <CAlert color="warning" className="mb-0">Belum ada tahapan proses. Tambahkan melalui Master Tahapan Proses.</CAlert>}
                 <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
               </div>
               <div className="border-top pt-4 mb-4">
@@ -416,7 +416,7 @@ const ServiceForm = () => {
                       <div className="input-group"><span className="input-group-text">Rp</span><CFormInput id={`price-${outlet.outletId}`} type="text" inputMode="numeric" placeholder="Masukkan harga" value={formatRupiah(values.prices[outlet.outletId] ?? '')} onChange={(event) => changePrice(outlet.outletId, event.target.value)} required aria-label={`Harga ${outlet.name}`} /></div>
                     </div>
                   </CCol>
-                ))}</CRow> : <CAlert color="warning" className="mb-0">Belum ada outlet. Tambahkan outlet melalui Master Outlet terlebih dahulu.</CAlert>}
+                ))}</CRow> : optionStatus.outlets === 'loading' ? <div className="small text-body-secondary py-2"><CSpinner size="sm" className="me-2" />Memuat daftar outlet...</div> : <CAlert color="warning" className="mb-0">Belum ada outlet. Tambahkan outlet melalui Master Outlet terlebih dahulu.</CAlert>}
               </div>
               <div className="border-top pt-4"><CRow className="g-3"><CCol xs={12} md={6}><div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100"><div className="role-status-copy"><div className="fw-semibold mb-1">Status</div><div className="role-status-note">Layanan aktif dapat digunakan dalam transaksi.</div></div><CFormSwitch className={`role-status-switch ${values.isActive ? 'is-active' : 'is-inactive'}`} label={values.isActive ? 'Aktif' : 'Nonaktif'} checked={Boolean(values.isActive)} onChange={change('isActive')} /></div></CCol></CRow></div>
               <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/services')}>Batal</CButton><CButton color="primary" size="sm" type="submit" disabled={saving || !requiredDataReady || !serviceTypes.length || !units.length || !outlets.length}>{saving ? 'Menyimpan...' : !requiredDataReady ? 'Memuat data...' : 'Simpan'}</CButton></div>
