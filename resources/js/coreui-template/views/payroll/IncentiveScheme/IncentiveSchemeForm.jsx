@@ -439,12 +439,17 @@ const IncentiveSchemeForm = () => {
                                   <CAlert color="warning" className="mb-0">Layanan ini belum memiliki tahapan proses aktif.</CAlert>
                                 ) : (
                                   <div className="table-responsive border rounded-3 overflow-hidden">
-                                    <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
+                                    <table className="table table-hover role-table incentive-rate-table align-middle mb-0" style={{ width: '100%', tableLayout: 'fixed' }}>
+                              <colgroup>
+                                <col style={{ width: '42%' }} />
+                                <col style={{ width: '16%' }} />
+                                <col style={{ width: '42%' }} />
+                              </colgroup>
                                       <thead>
                                         <tr>
-                                          <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
-                                          <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '150px' }}>Satuan</th>
-                                          <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
+                                          <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                          <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Satuan</th>
+                                          <th className="py-3 pe-3 text-uppercase text-body-secondary text-end" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Nominal Insentif (Rp)</th>
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -456,7 +461,7 @@ const IncentiveSchemeForm = () => {
                                                 <span className={rate.enabled ? 'fw-semibold' : ''} style={rate.enabled ? { color: '#0d6efd' } : undefined}>{rate.processStageName}</span>
                                               </label>
                                             </td>
-                                            <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
+                                            <td className="py-3 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
                                             <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                           </tr>
                                         ))}
@@ -474,20 +479,25 @@ const IncentiveSchemeForm = () => {
                         </div>
                       ) : (
                         <div className="table-responsive border rounded-3 overflow-hidden">
-                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
+                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0" style={{ width: '100%', tableLayout: 'fixed' }}>
+                              <colgroup>
+                                <col style={{ width: '42%' }} />
+                                <col style={{ width: '16%' }} />
+                                <col style={{ width: '42%' }} />
+                              </colgroup>
                             <thead>
                               <tr>
-                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
-                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Satuan</th>
-                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Nominal Insentif</th>
+                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Satuan</th>
+                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Nominal Insentif</th>
                               </tr>
                             </thead>
                             <tbody>
                               {period.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3 fw-semibold">{rate.processStageName || '-'}</td>
-                                  <td className="py-3"><span>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
-                                  <td className="pe-3 py-3"><span className="d-inline-flex align-items-center rounded-2 px-2 py-1 fw-semibold text-primary" style={{ backgroundColor: "var(--cui-primary-bg-subtle)", minWidth: "120px", justifyContent: "flex-end" }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
+                                  <td className="py-3 text-center"><span>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span></td>
+                                  <td className="pe-3 py-3 text-end"><span className="d-inline-flex align-items-center justify-content-end rounded-2 px-2 py-1 fw-semibold text-primary" style={{ backgroundColor: "var(--cui-primary-bg-subtle)", minWidth: "150px" }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span></td>
                                 </tr>
                               ))}
                             </tbody>
@@ -519,19 +529,24 @@ const IncentiveSchemeForm = () => {
                           </CCol>
                         </CRow>
                         <div className="table-responsive border rounded-3 overflow-hidden">
-                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0">
+                          <table className="table table-hover role-table incentive-rate-table align-middle mb-0" style={{ width: '100%', tableLayout: 'fixed' }}>
+                              <colgroup>
+                                <col style={{ width: '42%' }} />
+                                <col style={{ width: '16%' }} />
+                                <col style={{ width: '42%' }} />
+                              </colgroup>
                             <thead>
                               <tr>
-                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
-                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '150px' }}>Satuan</th>
-                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "var(--cui-tertiary-bg)", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }} style={{ width: '280px' }}>Nominal Insentif (Rp)</th>
+                                <th className="py-3 ps-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Tahapan Proses</th>
+                                <th className="py-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Satuan</th>
+                                <th className="py-3 pe-3 text-uppercase text-body-secondary" style={{ backgroundColor: "#EAF1F8", color: "#385575", letterSpacing: "0.04em", fontSize: "0.72rem", fontWeight: 700 }}>Nominal Insentif (Rp)</th>
                               </tr>
                             </thead>
                             <tbody>
                               {group.rates.map(rate => (
                                 <tr key={rate.processStageId}>
                                   <td className="ps-3 py-3"><label className="d-flex align-items-center gap-3 mb-0"><input className="form-check-input mt-0 flex-shrink-0" type="checkbox" checked={Boolean(rate.enabled)} onChange={e => toggleGroupRate(group.groupId, rate.processStageId, e.target.checked)} disabled={saving} style={{ width: '1.25rem', height: '1.25rem', accentColor: '#0d6efd' }} /><span className={rate.enabled ? 'fw-semibold text-primary' : ''}>{rate.processStageName}</span></label></td>
-                                  <td className="py-3"><span>{service?.unit?.symbol || '-'}</span></td>
+                                  <td className="py-3 text-center"><span>{service?.unit?.symbol || '-'}</span></td>
                                   <td className="pe-3 py-3"><CFormInput type="text" inputMode="numeric" size="sm" placeholder="Masukkan nominal (Rp)" value={formatRupiah(rate.amount)} onChange={e => changeGroupRate(group.groupId, rate.processStageId, e.target.value.replace(/\D/g, ''))} required={Boolean(rate.enabled)} disabled={saving || !rate.enabled} /></td>
                                 </tr>
                               ))}
