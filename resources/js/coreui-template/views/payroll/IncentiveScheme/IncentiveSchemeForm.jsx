@@ -497,7 +497,7 @@ const IncentiveSchemeForm = () => {
                                 <tr key={rate.processStageId}>
                                   <td className="ps-4 py-3 fw-semibold" style={{ color: '#263B53', backgroundColor: rateIndex % 2 ? '#FAFCFE' : '#FFFFFF', borderBottom: '1px solid #EDF1F5' }}>{rate.processStageName || '-'}</td>
                                   <td className="py-3 text-center" style={{ backgroundColor: rateIndex % 2 ? '#FAFCFE' : '#FFFFFF', borderBottom: '1px solid #EDF1F5' }}>
-                                    <span className="d-inline-flex align-items-center rounded-pill px-3 py-1 small fw-semibold" style={{ color: '#52677F', backgroundColor: '#F1F5F9' }}>{options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}</span>
+                                    {options.services.find(item => item.serviceId === selectedServiceId)?.unit?.symbol || '-'}
                                   </td>
                                   <td className="pe-4 py-3 text-end" style={{ backgroundColor: rateIndex % 2 ? '#FAFCFE' : '#FFFFFF', borderBottom: '1px solid #EDF1F5' }}>
                                     <span className="d-inline-flex align-items-center justify-content-center rounded-2 px-3 py-2 fw-bold" style={{ color: '#245B91', backgroundColor: '#EAF3FC', border: '1px solid #D7E7F7', minWidth: '170px', fontVariantNumeric: 'tabular-nums' }}>Rp {Number(rate.amount || 0).toLocaleString('id-ID')}</span>
