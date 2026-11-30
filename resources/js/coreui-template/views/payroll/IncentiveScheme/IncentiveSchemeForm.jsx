@@ -231,7 +231,7 @@ const IncentiveSchemeForm = () => {
 
   const headingActions = (
     <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>
-      Kembali
+      <CIcon icon={cilArrowLeft} className="me-1" />Kembali
     </CButton>
   )
 
