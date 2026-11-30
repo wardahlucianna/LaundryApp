@@ -77,10 +77,15 @@ const IncentiveSchemeDetail = () => {
               </div>
               <div className="border-top pt-4">
                 <div className="fw-semibold mb-3">Daftar Periode Tarif</div>
-                {(detail.periods || []).length ? detail.periods.map((period, index) => (
+                {(detail.periods || []).length ? sortPeriods(detail.periods).map((period, index) => (
                   <div key={period.incentivePeriodId} className="border rounded p-3 mb-3">
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                      <strong>Periode Tarif {index + 1}</strong>
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <strong>Periode Tarif {index + 1}</strong>
+                        {getPeriodStatus(period) === 'active' && <span className="badge bg-success">Aktif</span>}
+                        {getPeriodStatus(period) === 'upcoming' && <span className="badge bg-info text-dark">Akan Datang</span>}
+                        {getPeriodStatus(period) === 'ended' && <span className="badge bg-secondary">Berakhir</span>}
+                      </div>
                       <span className="small text-body-secondary">{formatDate(period.startDate)} s.d. {formatDate(period.endDate)}</span>
                     </div>
                     {(period.rates || []).length ? (
