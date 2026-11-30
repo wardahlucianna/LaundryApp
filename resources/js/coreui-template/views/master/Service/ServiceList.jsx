@@ -10,7 +10,7 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
 import ConfirmModal from '../../../components/ConfirmModal'
-import { getCached, getDeduped } from '../../../../services/api'
+import { clearGetCache, getCached, getDeduped } from '../../../../services/api'
 
 const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
 
@@ -160,7 +160,7 @@ const ServiceList = () => {
         <CCard className="role-panel role-list-panel mb-4">
           <CCardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div><strong className="fs-5">Daftar Layanan</strong><div className="small text-body-secondary mt-1">Kelola layanan dan jenis layanan pada setiap outlet.</div></div>
-            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/services/form', { state: { serviceType: activeType === 'Semua' ? '' : activeType } })}><CIcon icon={cilPlus} className="me-1" />Tambah Layanan</CButton>
+            <CButton color="primary" size="sm" className="role-compact-button" onClick={() => { clearGetCache(); navigate('/services/form', { state: { serviceType: activeType === 'Semua' ? '' : activeType } }) }}><CIcon icon={cilPlus} className="me-1" />Tambah Layanan</CButton>
           </CCardHeader>
           <CCardBody>
             <div className="mb-4">
