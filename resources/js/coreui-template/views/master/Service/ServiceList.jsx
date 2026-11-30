@@ -10,7 +10,7 @@ import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import GlobalTable from '../../../components/data/GlobalTable'
 import GlobalPagination from '../../../components/data/GlobalPagination'
 import ConfirmModal from '../../../components/ConfirmModal'
-import { getDeduped } from '../../../../services/api'
+import { getCached, getDeduped } from '../../../../services/api'
 
 const formatQuantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })
 
@@ -66,7 +66,7 @@ const ServiceList = () => {
 
   useEffect(() => {
     let active = true
-    getDeduped('/service-types/options')
+    getCached('/service-types/options')
       .then((response) => {
         if (!active) return
         const types = response.data?.data || []
