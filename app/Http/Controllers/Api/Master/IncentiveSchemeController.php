@@ -263,7 +263,12 @@ class IncentiveSchemeController extends Controller
 
     private function resource(IncentiveScheme $scheme): array
     {
-        $scheme->load(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'periods.details.processStage']);
+        $scheme->load(['service:serviceId,name,unitId', 'service.unit:unitId,name,symbol', 'service.processStages', 'periods.details.processStage']);
+        $stageOrder = $scheme->service?->processStages
+            ->sortBy(fn ($stage) => $stage->pivot?->sequence ?? PHP_INT_MAX)
+            ->pluck('processStageId')
+            ->values() ?? collect();
+
         return [
             'incentiveSchemeId' => $scheme->incentiveSchemeId,
             'serviceId' => $scheme->serviceId,
@@ -274,7 +279,8 @@ class IncentiveSchemeController extends Controller
                 'incentivePeriodId' => $period->incentivePeriodId,
                 'startDate' => $period->startDate?->format('Y-m-d'),
                 'endDate' => $period->endDate?->format('Y-m-d'),
-                'rates' => $period->details->map(fn ($detail) => [
+                'status' => Carbon::today()->toDateString() >= $period->startDate?->toDateString() && (!$period->endDate || Carbon::today()->toDateString() <= $period->endDate->toDateString()) ? 'active' : (Carbon::today()->toDateString() < $period->startDate?->toDateString() ? 'upcoming' : 'ended'),
+                'rates' => $period->details->sortBy(fn ($detail) => ($position = $stageOrder->search($detail->processStageId)) === false ? PHP_INT_MAX : $position)->map(fn ($detail) => [
                     'incentivePeriodDetailId' => $detail->incentivePeriodDetailId,
                     'processStageId' => $detail->processStageId,
                     'processStageName' => $detail->processStage?->name,
