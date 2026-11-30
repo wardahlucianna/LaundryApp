@@ -86,16 +86,18 @@ const IncentiveSchemeList = () => {
             <CButton color="primary" size="sm" className="role-compact-button" onClick={() => navigate('/incentive-schemes/form')}><CIcon icon={cilPlus} className="me-1" />Tambah Insentif</CButton>
           </CCardHeader>
           <CCardBody>
-            <CRow className="g-2 mb-3">
-              <CCol xs={12} md={6}>
-                <CFormInput placeholder="Cari nama layanan..." value={searchInput} onChange={e => setSearchInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && applyFilters()} />
-              </CCol>
-              <CCol xs={12} md={3}>
-                <CFormSelect value={statusInput} onChange={e => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: 'active' }, { label: 'Tidak Aktif', value: 'inactive' }]} />
-              </CCol>
-              <CCol xs={12} md={3} className="d-flex gap-2">
-                <CButton color="primary" size="sm" className="role-compact-button" onClick={applyFilters}><CIcon icon={cilSearch} className="me-1" />Cari</CButton>
-                <CButton color="secondary" variant="outline" size="sm" className="role-compact-button" onClick={resetFilters}><CIcon icon={cilReload} className="me-1" />Reset</CButton>
+            <CRow className="mb-3">
+              <CCol xs={12}>
+                <div className="d-flex flex-column gap-2 w-100">
+                  <div className="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 w-100">
+                    <CFormInput className="flex-grow-1 w-auto" placeholder="Cari nama layanan" value={searchInput} onChange={e => setSearchInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), applyFilters())} />
+                    <CFormSelect style={{ maxWidth: 160 }} value={statusInput} onChange={e => setStatusInput(e.target.value)} options={[{ label: 'Semua Status', value: '' }, { label: 'Aktif', value: 'active' }, { label: 'Tidak Aktif', value: 'inactive' }]} />
+                  </div>
+                  <div className="d-flex flex-wrap align-items-center gap-2 pb-3 border-bottom">
+                    <CButton color="primary" size="sm" className="role-search-button role-compact-button" onClick={applyFilters}><CIcon icon={cilSearch} className="me-1" />Cari</CButton>
+                    <CButton color="secondary" variant="outline" size="sm" className="role-reset-button role-compact-button" onClick={resetFilters}><CIcon icon={cilReload} className="me-1" />Reset</CButton>
+                  </div>
+                </div>
               </CCol>
             </CRow>
             <GlobalTable columns={columns} rows={rows} rowKey="incentiveSchemeId" loading={loading} emptyMessage="Tarif insentif belum tersedia." hover responsive className="role-table" />
@@ -103,7 +105,7 @@ const IncentiveSchemeList = () => {
           </CCardBody>
         </CCard>
       </div>
-      <ConfirmModal visible={Boolean(deleteTarget)} title="Konfirmasi Hapus Tarif Insentif" message={deleteTarget ? `Yakin ingin menghapus seluruh pengaturan tarif insentif untuk layanan \"${deleteTarget.service_name}\" beserta semua periodenya?` : ''} confirmText={deleting ? 'Menghapus...' : 'Hapus'} cancelText="Batal" color="danger" onConfirm={confirmDelete} onCancel={() => !deleting && setDeleteTarget(null)} />
+      <ConfirmModal visible={Boolean(deleteTarget)} title="Konfirmasi Hapus Tarif Insentif" message={deleteTarget ? `Yakin ingin menghapus seluruh pengaturan tarif insentif untuk layanan \"${deleteTarget.service_name}\" beserta semua periodenya?` : ''} confirmText={deleting ? 'Menghapus...' : 'Hapus'} cancelText="Batal" color="danger" loading={deleting} onConfirm={confirmDelete} onCancel={() => !deleting && setDeleteTarget(null)} />
     </MasterPageLayout>
   )
 }
