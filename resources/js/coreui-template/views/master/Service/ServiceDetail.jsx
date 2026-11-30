@@ -115,8 +115,8 @@ const ServiceDetail = () => {
                     <div>
                       <label className="form-label">Estimasi Pengerjaan <span className="text-danger">*</span></label>
                       <div className="d-flex gap-2">
-                        <CFormInput type="number" value={service.duration ?? ''} readOnly aria-label="Durasi pengerjaan" />
-                        <CFormInput value={service.durationUnit || 'Hari'} readOnly aria-label="Satuan durasi" style={{ maxWidth: 150 }} />
+                        <CFormInput type="number" value={service.duration ?? ''} readOnly disabled aria-label="Durasi pengerjaan" />
+                        <CFormInput value={service.durationUnit || 'Hari'} readOnly disabled aria-label="Satuan durasi" style={{ maxWidth: 150 }} />
                       </div>
                     </div>
                   </CCol>
@@ -155,7 +155,6 @@ const ServiceDetail = () => {
                         <div className="d-flex flex-column gap-2">
                           {service.activeIncentive.rates.map((rate, index) => (
                             <div key={rate.processStageId} className="border rounded p-2 d-flex align-items-center gap-2">
-                              <span className="badge bg-primary">{index + 1}</span>
                               <div className="flex-grow-1 min-w-0">
                                 <div className="fw-semibold">{rate.processStageName || '-'}</div>
                                 <div className="small text-body-secondary">Nominal insentif per {selectedUnit?.symbol || 'satuan'}</div>
