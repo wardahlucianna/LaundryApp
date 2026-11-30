@@ -22,7 +22,15 @@ const ServiceForm = () => {
   const [unitSearch, setUnitSearch] = useState('')
   const serviceTypeDropdownRef = useRef(null)
   const unitDropdownRef = useRef(null)
-  const [masterLoading, setMasterLoading] = useState(true)
+  const [optionStatus, setOptionStatus] = useState({
+    serviceTypes: 'loading',
+    units: 'loading',
+    outlets: 'loading',
+    processStages: 'loading',
+    service: id ? 'loading' : 'success',
+  })
+  const outletsRef = useRef([])
+  const serviceRef = useRef(null)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -59,50 +67,66 @@ const ServiceForm = () => {
 
   useEffect(() => {
     let active = true
-    const load = async () => {
-      setMasterLoading(true)
-      try {
-        const [typesResponse, unitsResponse, outletsResponse, stagesResponse, serviceResponse] = await Promise.all([
-          getCached('/service-types/options'),
-          getCached('/units/options'),
-          getCached('/outlets/options'),
-          getCached('/process-stages/options'),
-          id ? getDeduped(`/services/${id}`) : Promise.resolve(null),
-        ])
-        if (!active) return
-        const types = typesResponse.data?.data || []
-        const unitRows = unitsResponse.data?.data || []
-        const outletRows = outletsResponse.data?.data || []
-        const stageRows = stagesResponse.data?.data || []
-        const service = serviceResponse?.data?.data || null
-        setServiceTypes(types)
-        setOutlets(outletRows)
-        setUnits(unitRows)
-        setProcessStages(stageRows)
 
-        const priceMap = {}
-        ;(service?.prices || []).forEach((price) => { priceMap[price.outletId] = String(price.price) })
-        const selectedType = service?.serviceTypeId || ''
-        setValues({
-          name: service?.name || '',
-          serviceTypeId: selectedType,
-          unitId: service?.unitId || '',
-          hasMinimumOrder: service ? Boolean(service.hasMinimumOrder ?? true) : true,
-          minimumOrder: String(service?.minimumOrder ?? 1),
-          duration: String(service?.duration || 1),
-          durationUnit: service?.durationUnit || 'Hari',
-          prices: Object.fromEntries(outletRows.map((outlet) => [outlet.outletId, priceMap[outlet.outletId] || ''])),
-          processStageIds: (service?.processStages || []).map((stage) => stage.processStageId),
-          isActive: service ? Boolean(service.isActive) : true,
-        })
-        setError('')
+    const loadOption = async (key, url, setter, transform = (response) => response.data?.data || []) => {
+      try {
+        const response = await getCached(url)
+        if (!active) return
+        const rows = transform(response)
+        setter(rows)
+        if (key === 'outlets') {
+          outletsRef.current = rows
+          const priceMap = {}
+          ;(serviceRef.current?.prices || []).forEach((price) => { priceMap[price.outletId] = String(price.price) })
+          setValues((current) => ({
+            ...current,
+            prices: Object.fromEntries(rows.map((outlet) => [outlet.outletId, priceMap[outlet.outletId] || ''])),
+          }))
+        }
+        setOptionStatus((current) => ({ ...current, [key]: 'success' }))
       } catch (loadError) {
-        if (active) setError(loadError.response?.data?.message || 'Gagal memuat data master atau detail layanan.')
-      } finally {
-        if (active) setMasterLoading(false)
+        if (!active) return
+        setOptionStatus((current) => ({ ...current, [key]: 'error' }))
+        setError((current) => current || loadError.response?.data?.message || `Gagal memuat data ${key === 'serviceTypes' ? 'jenis layanan' : key === 'processStages' ? 'tahapan proses' : key === 'outlets' ? 'outlet' : 'satuan'}.`)
       }
     }
-    load()
+
+    loadOption('serviceTypes', '/service-types/options', setServiceTypes)
+    loadOption('units', '/units/options', setUnits)
+    loadOption('outlets', '/outlets/options', setOutlets)
+    loadOption('processStages', '/process-stages/options', setProcessStages)
+
+    if (id) {
+      getDeduped(`/services/${id}`)
+        .then((response) => {
+          if (!active) return
+          const service = response.data?.data || null
+          serviceRef.current = service
+          setValues((current) => ({
+            ...current,
+            name: service?.name || '',
+            serviceTypeId: service?.serviceTypeId || '',
+            unitId: service?.unitId || '',
+            hasMinimumOrder: Boolean(service?.hasMinimumOrder ?? true),
+            minimumOrder: String(service?.minimumOrder ?? 1),
+            duration: String(service?.duration || 1),
+            durationUnit: service?.durationUnit || 'Hari',
+            processStageIds: (service?.processStages || []).map((stage) => stage.processStageId),
+            isActive: service ? Boolean(service.isActive) : true,
+            prices: Object.fromEntries(outletsRef.current.map((outlet) => {
+              const price = (service?.prices || []).find((item) => item.outletId === outlet.outletId)
+              return [outlet.outletId, price ? String(price.price) : '']
+            })),
+          }))
+          setOptionStatus((current) => ({ ...current, service: 'success' }))
+        })
+        .catch((loadError) => {
+          if (!active) return
+          setOptionStatus((current) => ({ ...current, service: 'error' }))
+          setError(loadError.response?.data?.message || 'Gagal memuat detail layanan.')
+        })
+    }
+
     return () => { active = false }
   }, [id])
 
@@ -203,6 +227,8 @@ const ServiceForm = () => {
   }
 
   const visibleOutlets = outlets
+  const requiredDataReady = Object.values(optionStatus).every((status) => status === 'success')
+  const loadingLabel = (status) => status === 'loading' ? <span className="small text-body-secondary ms-2"><CSpinner size="sm" className="me-1" />Memuat...</span> : status === 'error' ? <span className="small text-danger ms-2">Gagal dimuat</span> : null
 
   return (
     <MasterPageLayout title={id ? 'Ubah Layanan' : 'Tambah Layanan'} className="role-form-page" error={error} onClearError={() => setError('')}>
@@ -213,13 +239,12 @@ const ServiceForm = () => {
             color: '#192F4D',
           }}><strong className="fs-5">{id ? 'Ubah Layanan' : 'Tambah Layanan'}</strong></CCardHeader>
         <CCardBody className="p-4">
-          {masterLoading ? <div className="d-flex align-items-center gap-2 py-3 text-body-secondary"><CSpinner size="sm" />Memuat data master dan layanan...</div> : (
-            <CForm onSubmit={save}>
+          <CForm onSubmit={save}>
               <div className="mb-4">
                 <div className="fw-semibold mb-3">Informasi Layanan</div>
                 <CRow className="g-3">
                   <CCol xs={12} md={6}>
-                    <label className="form-label">Jenis Layanan <span className="text-danger">*</span></label>
+                    <label className="form-label">Jenis Layanan <span className="text-danger">*</span>{loadingLabel(optionStatus.serviceTypes)}</label>
                     <div className="position-relative" ref={serviceTypeDropdownRef}>
                       <CButton
                         type="button"
@@ -228,7 +253,7 @@ const ServiceForm = () => {
                         className="d-flex align-items-center justify-content-between w-100 text-start"
                         aria-label="Pilih jenis layanan"
                         aria-expanded={serviceTypeDropdownOpen}
-                        disabled={masterLoading || saving}
+                        disabled={optionStatus.serviceTypes !== 'success' || saving}
                         onClick={() => {
                           setServiceTypeDropdownOpen((open) => !open)
                           setUnitDropdownOpen(false)
@@ -260,7 +285,7 @@ const ServiceForm = () => {
                   </CCol>
                   <CCol xs={12} md={6}><CFormInput label={<span>Nama Layanan <span className="text-danger">*</span></span>} placeholder="Masukkan nama layanan" value={values.name} onChange={change('name')} maxLength={120} required /></CCol>
                   <CCol xs={12} md={6}>
-                    <label className="form-label">Satuan <span className="text-danger">*</span></label>
+                    <label className="form-label">Satuan <span className="text-danger">*</span>{loadingLabel(optionStatus.units)}</label>
                     <div className="position-relative" ref={unitDropdownRef}>
                       <CButton
                         type="button"
@@ -269,7 +294,7 @@ const ServiceForm = () => {
                         className="d-flex align-items-center justify-content-between w-100 text-start"
                         aria-label="Pilih satuan"
                         aria-expanded={unitDropdownOpen}
-                        disabled={masterLoading || saving}
+                        disabled={optionStatus.units !== 'success' || saving}
                         onClick={() => {
                           setUnitDropdownOpen((open) => !open)
                           setServiceTypeDropdownOpen(false)
@@ -326,7 +351,7 @@ const ServiceForm = () => {
               </div>
               <div className="border-top pt-4 mb-4">
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                  <div><div className="fw-semibold">Tahapan Proses</div><div className="small text-body-secondary">Pilih tahapan yang digunakan layanan ini, lalu atur urutannya. Tahapan dikelola melalui Master Tahapan Proses.</div></div>
+                  <div><div className="fw-semibold">Tahapan Proses{loadingLabel(optionStatus.processStages)}</div><div className="small text-body-secondary">Pilih tahapan yang digunakan layanan ini, lalu atur urutannya. Tahapan dikelola melalui Master Tahapan Proses.</div></div>
                   <CButton color="secondary" size="sm" variant="outline" type="button" onClick={() => navigate('/process-stages')}>Kelola Tahapan</CButton>
                 </div>
                 {processStages.length ? (
@@ -383,7 +408,7 @@ const ServiceForm = () => {
                 <div className="small text-body-secondary mt-2">{values.processStageIds.length} tahapan dipilih. Urutan di atas berlaku khusus untuk layanan ini.</div>
               </div>
               <div className="border-top pt-4 mb-4">
-                <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div><div className="fw-semibold">Harga per Outlet</div><div className="small text-body-secondary">Outlet diambil dari Master Outlet. Harga outlet aktif wajib diisi.</div></div><span className="small text-body-secondary">Harga dapat berbeda antar outlet</span></div>
+                <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div><div className="fw-semibold">Harga per Outlet{loadingLabel(optionStatus.outlets)}</div><div className="small text-body-secondary">Outlet diambil dari Master Outlet. Harga outlet aktif wajib diisi.</div></div><span className="small text-body-secondary">Harga dapat berbeda antar outlet</span></div>
                 {visibleOutlets.length ? <CRow className="g-3">{visibleOutlets.map((outlet) => (
                   <CCol xs={12} md={6} key={outlet.outletId}>
                     <div className="border rounded p-3 h-100">
@@ -394,9 +419,8 @@ const ServiceForm = () => {
                 ))}</CRow> : <CAlert color="warning" className="mb-0">Belum ada outlet. Tambahkan outlet melalui Master Outlet terlebih dahulu.</CAlert>}
               </div>
               <div className="border-top pt-4"><CRow className="g-3"><CCol xs={12} md={6}><div className="role-status-box d-flex align-items-center justify-content-between rounded p-3 h-100"><div className="role-status-copy"><div className="fw-semibold mb-1">Status</div><div className="role-status-note">Layanan aktif dapat digunakan dalam transaksi.</div></div><CFormSwitch className={`role-status-switch ${values.isActive ? 'is-active' : 'is-inactive'}`} label={values.isActive ? 'Aktif' : 'Nonaktif'} checked={Boolean(values.isActive)} onChange={change('isActive')} /></div></CCol></CRow></div>
-              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/services')}>Batal</CButton><CButton color="primary" size="sm" type="submit" disabled={saving || !serviceTypes.length || !units.length || !outlets.length}>{saving ? 'Menyimpan...' : 'Simpan'}</CButton></div>
+              <div className="d-flex justify-content-end gap-2 mt-4 pt-3 border-top"><CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/services')}>Batal</CButton><CButton color="primary" size="sm" type="submit" disabled={saving || !requiredDataReady || !serviceTypes.length || !units.length || !outlets.length}>{saving ? 'Menyimpan...' : !requiredDataReady ? 'Memuat data...' : 'Simpan'}</CButton></div>
             </CForm>
-          )}
         </CCardBody>
       </CCard>
     </MasterPageLayout>
