@@ -4,6 +4,8 @@ import {
   CAlert, CButton, CCard, CCardBody, CCardHeader, CCol,
   CForm, CFormInput, CRow, CSpinner,
 } from '@coreui/react'
+import CIcon from '@coreui/icons-react'
+import { cilArrowLeft, cilPencil, cilTrash } from '@coreui/icons'
 import MasterPageLayout from '../../../components/layout/MasterPageLayout'
 import apiClient, { getCached } from '../../../../services/api'
 
@@ -429,8 +431,9 @@ const IncentiveSchemeForm = () => {
                           onClick={() => editPeriod(period)}
                           disabled={saving || Boolean(editingPeriodId) || Boolean(period.endDate && period.endDate < today())}
                           title={period.endDate && period.endDate < today() ? 'Riwayat tarif yang sudah berakhir tidak dapat dikoreksi.' : undefined}
+                          aria-label="Koreksi Periode"
                         >
-                          Koreksi Periode
+                          <CIcon icon={cilPencil} />
                         </CButton>
                         {period.startDate > today() && (
                           <CButton
@@ -452,8 +455,10 @@ const IncentiveSchemeForm = () => {
                                 setSaving(false)
                               }
                             }}
+                            aria-label="Hapus Periode"
+                            title="Hapus Periode"
                           >
-                            Hapus Periode
+                            <CIcon icon={cilTrash} />
                           </CButton>
                         )}
                       </div>
@@ -585,7 +590,9 @@ const IncentiveSchemeForm = () => {
                       <div key={group.groupId} className="border rounded p-3 mb-3">
                         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                           <strong>Periode Tarif Baru</strong>
-                          <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>Batal</CButton>
+                          <CButton size="sm" color="secondary" variant="outline" type="button" onClick={() => removeRateGroup(group.groupId)} disabled={saving}>
+                            <CIcon icon={cilArrowLeft} className="me-1" />Kembali
+                          </CButton>
                         </div>
                         <CRow className="g-3 mb-3">
                           <CCol xs={12} md={4}>
