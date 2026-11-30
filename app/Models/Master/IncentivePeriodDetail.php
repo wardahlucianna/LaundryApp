@@ -19,7 +19,26 @@ class IncentivePeriodDetail extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (IncentivePeriodDetail $detail) => $detail->incentivePeriodDetailId ??= (string) Str::uuid());
+        static::creating(function (IncentivePeriodDetail $detail) {
+            $detail->incentivePeriodDetailId ??= (string) Str::uuid();
+            $detail->createBy ??= auth()->id();
+        });
+
+        static::updating(function (IncentivePeriodDetail $detail) {
+            $detail->updateBy = auth()->id();
+        });
+
+        static::created(function (IncentivePeriodDetail $detail) {
+            $updatedAt = $detail->getUpdatedAtColumn();
+
+            $detail->getConnection()
+                ->table($detail->getTable())
+                ->where($detail->getKeyName(), $detail->getKey())
+                ->update([$updatedAt => null]);
+
+            $detail->setAttribute($updatedAt, null);
+            $detail->syncOriginal();
+        });
     }
 
     public function period()
