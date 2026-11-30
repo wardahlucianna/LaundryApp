@@ -84,11 +84,11 @@ const IncentiveSchemeDetail = () => {
                 <div className="row g-3">
                   <div className="col-12 col-md-6">
                     <label className="form-label">Nama Layanan</label>
-                    <div className="form-control bg-white fw-semibold text-body" style={{ borderColor: '#C7D5E5', fontSize: '0.98rem' }}>{detail.serviceName || '-'}</div>
+                    <div className="form-control bg-white fw-semibold text-body d-flex align-items-center justify-content-center text-center" style={{ borderColor: '#C7D5E5', fontSize: '0.9rem' }}>{detail.serviceName || '-'}</div>
                   </div>
                   <div className="col-12 col-md-6">
                     <label className="form-label">Satuan</label>
-                    <div className="form-control bg-white fw-semibold text-body" style={{ borderColor: '#C7D5E5', fontSize: '0.98rem' }}>{detail.unitName || '-'} {detail.unitSymbol ? `(${detail.unitSymbol})` : ''}</div>
+                    <div className="form-control bg-white fw-semibold text-body d-flex align-items-center justify-content-center text-center" style={{ borderColor: '#C7D5E5', fontSize: '0.9rem' }}>{detail.unitName || '-'} {detail.unitSymbol ? `(${detail.unitSymbol})` : ''}</div>
                   </div>
                 </div>
               </div>
