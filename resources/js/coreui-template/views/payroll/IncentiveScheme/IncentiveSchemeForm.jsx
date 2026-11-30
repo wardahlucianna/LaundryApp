@@ -141,6 +141,31 @@ const IncentiveSchemeForm = () => {
   const [editingPeriodId, setEditingPeriodId] = useState('')
   const [deletePeriodTarget, setDeletePeriodTarget] = useState(null)
   const [deletingPeriod, setDeletingPeriod] = useState(false)
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false)
+  const [serviceSearch, setServiceSearch] = useState('')
+  const serviceDropdownRef = useRef(null)
+
+  useEffect(() => {
+    if (!serviceDropdownOpen) return undefined
+    const handleOutsideClick = event => {
+      if (!serviceDropdownRef.current?.contains(event.target)) {
+        setServiceDropdownOpen(false)
+        setServiceSearch('')
+      }
+    }
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        setServiceDropdownOpen(false)
+        setServiceSearch('')
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [serviceDropdownOpen])
 
   useEffect(() => {
     let active = true
@@ -204,6 +229,7 @@ const IncentiveSchemeForm = () => {
   }
 
   const selectedServiceId = values.serviceId || values.rateGroups?.[0]?.serviceId || ''
+  const filteredServices = options.services.filter(item => item.name.toLowerCase().includes(serviceSearch.trim().toLowerCase()))
 
   const headingActions = (
     <CButton color="secondary" size="sm" variant="outline" type="button" disabled={saving} onClick={() => navigate('/incentive-schemes')}>
@@ -352,16 +378,33 @@ const IncentiveSchemeForm = () => {
               <CRow className="g-3 mb-4">
                 <CCol xs={12} md={6}>
                   <label className="form-label">Layanan <span className="text-danger">*</span></label>
-                  <CFormSelect
-                    value={selectedServiceId}
-                    onChange={event => changeService(event.target.value)}
-                    disabled={saving || Boolean(id) || Boolean(values.periods?.length)}
-                    options={[
-                      { label: 'Pilih layanan', value: '' },
-                      ...options.services.map(item => ({ label: item.name, value: item.serviceId })),
-                    ]}
-                    aria-label="Pilih layanan"
-                  />
+                  <div className="position-relative" ref={serviceDropdownRef}>
+                    <CButton
+                      type="button"
+                      color="secondary"
+                      variant="outline"
+                      className="d-flex align-items-center justify-content-between w-100 text-start"
+                      aria-label="Pilih layanan"
+                      aria-expanded={serviceDropdownOpen}
+                      disabled={saving || Boolean(id) || Boolean(values.periods?.length)}
+                      onClick={() => setServiceDropdownOpen(open => !open)}
+                    >
+                      <span className={selectedServiceId ? '' : 'text-body-secondary'}>
+                        {options.services.find(item => item.serviceId === selectedServiceId)?.name || 'Pilih Layanan'}
+                      </span>
+                      <span className="text-body-secondary">▾</span>
+                    </CButton>
+                    {serviceDropdownOpen && (
+                      <div className="position-absolute start-0 end-0 mt-1 p-2 bg-body border rounded shadow" style={{ zIndex: 1050, maxHeight: '280px', overflowY: 'auto' }} role="listbox" aria-label="Pilihan layanan">
+                        <CFormInput type="search" placeholder="Cari layanan..." value={serviceSearch} onChange={event => setServiceSearch(event.target.value)} className="mb-2" autoFocus aria-label="Cari layanan" />
+                        {filteredServices.length ? filteredServices.map(item => (
+                          <CButton key={item.serviceId} type="button" color={item.serviceId === selectedServiceId ? 'primary' : 'secondary'} variant={item.serviceId === selectedServiceId ? 'outline' : 'ghost'} className="d-block w-100 text-start mb-1" role="option" aria-selected={item.serviceId === selectedServiceId} onClick={() => { changeService(item.serviceId); setServiceDropdownOpen(false); setServiceSearch('') }}>
+                            {item.name}
+                          </CButton>
+                        )) : <div className="small text-body-secondary p-2">Layanan tidak ditemukan.</div>}
+                      </div>
+                    )}
+                  </div>
                   <div className="form-text">Satu pengaturan insentif hanya berlaku untuk satu layanan.</div>
                 </CCol>
               </CRow>
