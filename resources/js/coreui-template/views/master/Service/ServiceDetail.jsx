@@ -149,6 +149,46 @@ const ServiceDetail = () => {
                 </CRow>
               </div>
 
+              <div className="border-top pt-4 mb-4">
+                <div className="mb-3">
+                  <div className="fw-semibold">Insentif Aktif</div>
+                  <div className="small text-body-secondary">Tarif insentif yang berlaku untuk layanan ini pada hari ini.</div>
+                </div>
+                {service.activeIncentive ? (
+                  <>
+                    <div className="small text-body-secondary mb-3">
+                      Periode berlaku: {service.activeIncentive.startDate || '-'} s.d. {service.activeIncentive.endDate || 'Tidak dibatasi'}
+                    </div>
+                    {service.activeIncentive.rates?.length ? (
+                      <div className="table-responsive border rounded">
+                        <table className="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>Tahapan Proses</th>
+                              <th className="text-end">Nominal Insentif</th>
+                              <th>Satuan</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {service.activeIncentive.rates.map(rate => (
+                              <tr key={rate.processStageId}>
+                                <td>{rate.processStageName || '-'}</td>
+                                <td className="text-end fw-semibold">Rp {formatRupiah(rate.amount)}</td>
+                                <td>{selectedUnit?.symbol || '-'}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <CAlert color="info" className="mb-0">Periode insentif aktif belum memiliki rincian tarif.</CAlert>
+                    )}
+                  </>
+                ) : (
+                  <CAlert color="info" className="mb-0">Belum ada insentif yang aktif untuk layanan ini.</CAlert>
+                )}
+              </div>
+
               {selectedStages.length > 0 && (
                 <div className="border-top pt-4 mb-4">
                   <div className="mb-3">
