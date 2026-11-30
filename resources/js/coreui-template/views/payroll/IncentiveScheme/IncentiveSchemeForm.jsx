@@ -342,16 +342,11 @@ const IncentiveSchemeForm = () => {
           })),
         })),
       }
-      const response = await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
+      await apiClient({ url: id ? `/incentive-schemes/${id}` : '/incentive-schemes', method: id ? 'put' : 'post', data: payload })
       if (id) {
         window.location.reload()
       } else {
-        const savedId = response.data?.data?.incentiveSchemeId || response.data?.incentiveSchemeId || response.data?.data?.id
-        if (savedId) {
-          navigate(`/incentive-schemes/form/${savedId}`, { replace: true })
-        } else {
-          setError('Data berhasil disimpan, tetapi ID tarif tidak ditemukan pada respons. Silakan muat ulang halaman untuk memeriksa data.')
-        }
+        navigate('/incentive-schemes', { replace: true })
       }
     } catch (e) {
       const validation = e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : ''
