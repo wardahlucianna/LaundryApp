@@ -397,7 +397,7 @@ const IncentiveSchemeForm = () => {
                         </CButton>
                       </div>
                       {editingPeriodId !== period.incentivePeriodId && (
-                        <CRow className="g-3 mb-3">
+                        <CRow className="g-2 mb-2">
                           <CCol xs={12} md={4}>
                             <label className="form-label fw-semibold">Mulai Berlaku</label>
                             <div className="position-relative">
@@ -478,7 +478,7 @@ const IncentiveSchemeForm = () => {
                           })}
                         </div>
                       ) : (
-                        <div className="table-responsive border rounded-3 overflow-hidden">
+                        <div className="table-responsive border rounded-3 overflow-hidden mt-1">
                           <table className="table role-table incentive-rate-table align-middle mb-0" style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0 }}>
                             <colgroup>
                               <col style={{ width: '44%' }} />
