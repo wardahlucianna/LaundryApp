@@ -36,6 +36,13 @@ class IncentiveSchemeController extends Controller
                     ->whereColumn('incentivePeriods.incentiveSchemeId', 'incentiveSchemes.incentiveSchemeId'),
             ])
             ->orderBy('createdAt', 'desc');
+        if ($request->input('status') === 'active') {
+            $query->whereHas('periods', fn ($q) => $q->whereDate('startDate', '<=', Carbon::today())
+                ->where(fn ($dates) => $dates->whereNull('endDate')->orWhereDate('endDate', '>=', Carbon::today())));
+        } elseif ($request->input('status') === 'inactive') {
+            $query->whereDoesntHave('periods', fn ($q) => $q->whereDate('startDate', '<=', Carbon::today())
+                ->where(fn ($dates) => $dates->whereNull('endDate')->orWhereDate('endDate', '>=', Carbon::today())));
+        }
         if ($search = trim($request->string('search')->toString())) {
             $query->whereHas('service', fn ($q) => $q->where('name', 'ilike', "%{$search}%"));
         }
@@ -109,8 +116,23 @@ class IncentiveSchemeController extends Controller
 
     public function destroy(IncentiveScheme $incentiveScheme)
     {
-        $incentiveScheme->delete();
-        return response()->json(['message' => 'Master insentif berhasil dihapus.']);
+        foreach ($incentiveScheme->periods as $period) {
+            if ($this->isPeriodUsed($period->incentivePeriodId)) {
+                throw ValidationException::withMessages([
+                    'incentiveScheme' => 'Tarif insentif tidak dapat dihapus karena salah satu periodenya sudah digunakan pada transaksi. Pertahankan data tarif sebagai riwayat.',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($incentiveScheme) {
+            foreach ($incentiveScheme->periods as $period) {
+                $period->details()->delete();
+                $period->delete();
+            }
+            $incentiveScheme->delete();
+        });
+
+        return response()->json(['message' => 'Master insentif beserta seluruh periodenya berhasil dihapus.']);
     }
 
     private function validatedData(Request $request, ?IncentiveScheme $scheme = null): array
