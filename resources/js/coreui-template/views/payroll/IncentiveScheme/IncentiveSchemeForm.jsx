@@ -405,10 +405,17 @@ const IncentiveSchemeForm = () => {
                 </CCol>
               </CRow>
 
-              {selectedServiceId && (values.periods || []).length > 0 && (
+              {selectedServiceId && (values.periods || []).filter(period => !period.endDate || period.endDate >= today()).length > 0 && (
                 <div className="mb-4">
-                  <div className="fw-semibold mb-2">Riwayat Tarif</div>
-                  {(values.periods || []).map((period, periodIndex) => (
+                  <div className="fw-semibold mb-2">Periode Tarif</div>
+                  {[...(values.periods || []).filter(period => !period.endDate || period.endDate >= today())]
+                    .sort((a, b) => {
+                      const aActive = isPeriodActive(a)
+                      const bActive = isPeriodActive(b)
+                      if (aActive !== bActive) return aActive ? -1 : 1
+                      return String(a.startDate || '').localeCompare(String(b.startDate || ''))
+                    })
+                    .map((period, periodIndex) => (
                     <div key={period.incentivePeriodId || periodIndex} className="border rounded p-3 mb-3">
                       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                         <div className="d-flex align-items-center gap-2 flex-wrap">
