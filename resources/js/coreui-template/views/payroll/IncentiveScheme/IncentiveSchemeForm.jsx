@@ -424,6 +424,7 @@ const IncentiveSchemeForm = () => {
                           <strong>Periode Tarif {periodIndex + 1}</strong>
                           {isPeriodActive(period) && <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Aktif</span>}
                         </div>
+                        <div className="d-flex align-items-center gap-2 flex-shrink-0">
                         <CButton
                           size="sm"
                           color="primary"
@@ -461,6 +462,7 @@ const IncentiveSchemeForm = () => {
                             <CIcon icon={cilTrash} />
                           </CButton>
                         )}
+                        </div>
                       </div>
                       {editingPeriodId !== period.incentivePeriodId && (
                         <CRow className="g-2 mb-2">
