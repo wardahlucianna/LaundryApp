@@ -180,8 +180,10 @@ class IncentiveSchemeController extends Controller
                 }
             }
             if ($existing) {
-                if ($this->isPeriodUsed($existing->incentivePeriodId)) {
-                    throw ValidationException::withMessages(['periods' => 'Periode ini sudah digunakan dalam transaksi sehingga tidak dapat dikoreksi. Tambahkan periode tarif baru.']);
+                // Periode yang sudah berakhir menjadi riwayat dan tidak boleh dikoreksi.
+                // Periode aktif (endDate null atau belum lewat) dan periode mendatang tetap dapat diedit.
+                if ($existing->endDate && Carbon::parse($existing->endDate)->lt(Carbon::today())) {
+                    throw ValidationException::withMessages(['periods' => 'Riwayat tarif yang sudah berakhir tidak dapat dikoreksi. Tambahkan periode tarif baru untuk perubahan berikutnya.']);
                 }
                 $newEnd = $periodData['endDate'] ?? '9999-12-31';
                 $overlap = $scheme->periods()
