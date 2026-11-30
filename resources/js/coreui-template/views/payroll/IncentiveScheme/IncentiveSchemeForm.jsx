@@ -245,7 +245,37 @@ const IncentiveSchemeForm = () => {
 
   const editPeriod = period => {
     setEditingPeriodId(period.incentivePeriodId)
-    setValues(current => ({ ...current, rateGroups: [{ ...createRateGroup(), incentivePeriodId: period.incentivePeriodId, serviceId: current.serviceId, startDate: period.startDate, endDate: period.endDate, rates: period.rates.map(rate => ({ ...rate, enabled: true, isNew: false })) }] }))
+    setValues(current => {
+      const service = options.services.find(item => item.serviceId === current.serviceId)
+      const existingRates = period.rates || []
+      const isFuturePeriod = Boolean(period.startDate && period.startDate > today())
+      const rates = isFuturePeriod && service?.processStages?.length
+        ? service.processStages.map(stage => {
+          const existingRate = existingRates.find(rate => rate.processStageId === stage.processStageId)
+          return existingRate
+            ? { ...existingRate, enabled: true, isNew: false }
+            : {
+              processStageId: stage.processStageId,
+              processStageName: stage.name || '-',
+              amount: '',
+              enabled: false,
+              isNew: true,
+            }
+        })
+        : existingRates.map(rate => ({ ...rate, enabled: true, isNew: false }))
+
+      return {
+        ...current,
+        rateGroups: [{
+          ...createRateGroup(),
+          incentivePeriodId: period.incentivePeriodId,
+          serviceId: current.serviceId,
+          startDate: period.startDate,
+          endDate: period.endDate,
+          rates,
+        }],
+      }
+    })
   }
 
   const addRateGroup = () => setValues(current => {
