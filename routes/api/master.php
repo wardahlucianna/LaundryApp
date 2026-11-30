@@ -31,6 +31,7 @@ Route::middleware('auth:web')->group(function () {
     Route::post('/incentive-schemes', [IncentiveSchemeController::class, 'store'])->middleware('permission:INCENTIVE_MANAGE');
     Route::get('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'show'])->middleware('permission:INCENTIVE_VIEW');
     Route::put('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'update'])->middleware('permission:INCENTIVE_MANAGE');
+    Route::delete('/incentive-schemes/{incentiveScheme}/periods/{incentivePeriod}', [IncentiveSchemeController::class, 'destroyPeriod'])->middleware('permission:INCENTIVE_MANAGE');
     Route::delete('/incentive-schemes/{incentiveScheme}', [IncentiveSchemeController::class, 'destroy'])->middleware('permission:INCENTIVE_MANAGE');
     Route::get('/outlets/options', [OutletController::class, 'options'])->middleware('permission:ROLE_VIEW');
     Route::get('/outlets', [OutletController::class, 'index'])->middleware('permission:ROLE_VIEW');
