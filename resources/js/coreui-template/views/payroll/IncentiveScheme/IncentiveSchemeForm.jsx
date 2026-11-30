@@ -409,7 +409,14 @@ const IncentiveSchemeForm = () => {
 
               {selectedServiceId && (values.periods || []).filter(period => !period.endDate || period.endDate >= today()).length > 0 && (
                 <div className="mb-4">
-                  <div className="fw-semibold mb-2">Periode Tarif</div>
+                  <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div className="fw-semibold">Periode Tarif</div>
+                    {id && !editingPeriodId && !(values.rateGroups || []).length && (
+                      <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>
+                        Tambah Periode Tarif
+                      </CButton>
+                    )}
+                  </div>
                   {[...(values.periods || []).filter(period => !period.endDate || period.endDate >= today())]
                     .sort((a, b) => {
                       const aActive = isPeriodActive(a)
@@ -583,9 +590,6 @@ const IncentiveSchemeForm = () => {
 
               {selectedServiceId && !editingPeriodId && (
                 <div className="mb-3">
-                  <div className="d-flex justify-content-end align-items-center mb-3">
-                    {id && !(values.rateGroups || []).length && <CButton color="primary" variant="outline" size="sm" type="button" onClick={addRateGroup} disabled={saving}>Tambah Periode Tarif</CButton>}
-                  </div>
                   {(values.rateGroups || []).filter(group => !group.incentivePeriodId).map(group => {
                     const service = options.services.find(item => item.serviceId === selectedServiceId)
                     return (
